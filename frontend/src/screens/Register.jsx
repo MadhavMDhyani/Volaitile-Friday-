@@ -61,11 +61,11 @@ export const Register = () => {
   }
 
   return (
-    <div className="min-h-screen bg-transparent px-4 py-8 sm:px-6 sm:py-12 text-white flex items-center justify-center font-sans">
+    <div className="min-h-screen bg-transparent px-8 py-12 text-white flex items-center justify-center font-sans">
       <div className="w-full max-w-4xl">
-        <div className="grid w-full overflow-hidden rounded-3xl tile lg:grid-cols-[1.1fr_0.9fr]">
+        <div className="grid w-full overflow-hidden rounded-3xl tile grid-cols-[1.1fr_0.9fr]">
           {/* Brand Info Panel (Desktop) - 60ms stagger entrance */}
-          <div className="hidden p-8 sm:p-10 lg:flex lg:flex-col lg:justify-between border-r border-white/10 bg-white/[0.02]">
+          <div className="flex flex-col justify-between p-10 border-r border-white/10 bg-white/[0.02]">
             <div>
               <div className="animate-fade-up" style={{ animationDelay: '0ms' }}>
                 <Logo size="md" to={null} />
@@ -114,17 +114,9 @@ export const Register = () => {
           </div>
 
           {/* Form Panel - Fades in */}
-          <div className="flex flex-col justify-center p-6 sm:p-8 lg:p-10 animate-fade-in">
-            {/* Mobile Collapsed Header */}
-            <div className="mb-5 pb-3.5 border-b border-white/10 flex items-center justify-between lg:hidden">
-              <Logo size="sm" to={null} />
-              <span className="text-[11px] font-mono text-[rgba(255,255,255,0.55)]">
-                Engineering Workspace
-              </span>
-            </div>
-
+          <div className="flex flex-col justify-center p-10 animate-fade-in">
             <div className="mb-6">
-              <h2 className="text-xl font-medium tracking-tight text-white sm:text-2xl">
+              <h2 className="text-2xl font-medium tracking-tight text-white">
                 Create your account
               </h2>
               <p className="mt-1 text-xs text-text-muted">

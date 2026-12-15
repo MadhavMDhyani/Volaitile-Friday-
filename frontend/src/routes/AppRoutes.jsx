@@ -5,6 +5,7 @@ import PageTransition from '../components/PageTransition';
 import Skeleton from '../components/Skeleton';
 import Button from '../components/Button';
 import ScrollToTop from '../components/ScrollToTop';
+import DesktopOnlyGuard from '../components/DesktopOnlyGuard';
 
 // Lazy-load all screens
 const Home = lazy(() => import('../screens/Home'));
@@ -104,52 +105,54 @@ export const AppRoutes = () => {
   return (
     <BrowserRouter>
       <ScrollToTop />
-      <PageTransition>
-        <Suspense fallback={<ScreenFallback />}>
-          <Routes>
-            <Route path="/" element={<RootRoute />} />
-            <Route path="/welcome" element={<Landing />} />
-            <Route path="/about" element={<Landing />} />
-            <Route path="/features" element={<Landing />} />
-            <Route path="/how-it-works" element={<Landing />} />
-            <Route path="/why-friday" element={<Landing />} />
-            <Route path="/faq" element={<Landing />} />
-            <Route
-              path="/dashboard"
-              element={
-                <ProtectedRoute>
-                  <Dashboard />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/login"
-              element={
-                <GuestRoute>
-                  <Login />
-                </GuestRoute>
-              }
-            />
-            <Route
-              path="/register"
-              element={
-                <GuestRoute>
-                  <Register />
-                </GuestRoute>
-              }
-            />
-            <Route
-              path="/project/:projectId"
-              element={
-                <ProtectedRoute>
-                  <Project />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="*" element={<NotFoundPage />} />
-          </Routes>
-        </Suspense>
-      </PageTransition>
+      <DesktopOnlyGuard>
+        <PageTransition>
+          <Suspense fallback={<ScreenFallback />}>
+            <Routes>
+              <Route path="/" element={<RootRoute />} />
+              <Route path="/welcome" element={<Landing />} />
+              <Route path="/about" element={<Landing />} />
+              <Route path="/features" element={<Landing />} />
+              <Route path="/how-it-works" element={<Landing />} />
+              <Route path="/why-friday" element={<Landing />} />
+              <Route path="/faq" element={<Landing />} />
+              <Route
+                path="/dashboard"
+                element={
+                  <ProtectedRoute>
+                    <Dashboard />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/login"
+                element={
+                  <GuestRoute>
+                    <Login />
+                  </GuestRoute>
+                }
+              />
+              <Route
+                path="/register"
+                element={
+                  <GuestRoute>
+                    <Register />
+                  </GuestRoute>
+                }
+              />
+              <Route
+                path="/project/:projectId"
+                element={
+                  <ProtectedRoute>
+                    <Project />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<NotFoundPage />} />
+            </Routes>
+          </Suspense>
+        </PageTransition>
+      </DesktopOnlyGuard>
     </BrowserRouter>
   );
 };

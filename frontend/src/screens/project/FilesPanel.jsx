@@ -6,11 +6,91 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import FileEditor from './FileEditor';
 import { useToast } from '../../context/useToast';
 import getErrorMessage from '../../utils/getErrorMessage';
+import { getFileIconInfo, getModelUriPath } from '../../utils/editorLanguage';
+import { disposeMonacoModel } from '../../utils/monacoSetup';
 
-export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => {
+const AUTOSAVE_DELAY_MS = 1000;
+const EXPLORER_WIDTH_KEY = 'vf_explorer_width';
+const MIN_EXPLORER_WIDTH = 180;
+const MAX_EXPLORER_WIDTH = 380;
+
+const getRecoveryKey = (projectId) => `vf_recovery_${projectId}`;
+const getOpenTabsKey = (projectId) => `vf_open_tabs_${projectId}`;
+const getActiveTabKey = (projectId) => `vf_active_file_${projectId}`;
+
+const readJsonStorage = (key, fallback) => {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+const writeJsonStorage = (key, value) => {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Ignore storage quota errors
+  }
+};
+
+export const FilesPanel = ({
+  projectId,
+  projectName = 'Project Workspace',
+}) => {
   const [files, setFiles] = useState([]);
+  const [openTabIds, setOpenTabIds] = useState([]);
+  const [mruTabIds, setMruTabIds] = useState([]);
   const [activeFileId, setActiveFileId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [explorerWidth, setExplorerWidth] = useState(() => {
+    if (typeof window === 'undefined') return 240;
+    const saved = Number(localStorage.getItem(EXPLORER_WIDTH_KEY));
+    if (!Number.isNaN(saved) && saved >= MIN_EXPLORER_WIDTH && saved <= MAX_EXPLORER_WIDTH) {
+      return saved;
+    }
+    return 240;
+  });
+  const [isResizingExplorer, setIsResizingExplorer] = useState(false);
+  const explorerWidthRef = useRef(explorerWidth);
+  useEffect(() => {
+    explorerWidthRef.current = explorerWidth;
+  }, [explorerWidth]);
+
+  const handleStartExplorerResize = useCallback((e) => {
+    e.preventDefault();
+    setIsResizingExplorer(true);
+    const startX = e.clientX;
+    const startWidth = explorerWidthRef.current;
+
+    const handleMouseMove = (moveEvent) => {
+      const nextWidth = Math.max(
+        MIN_EXPLORER_WIDTH,
+        Math.min(MAX_EXPLORER_WIDTH, startWidth + (moveEvent.clientX - startX))
+      );
+      setExplorerWidth(nextWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizingExplorer(false);
+      try {
+        localStorage.setItem(EXPLORER_WIDTH_KEY, String(explorerWidthRef.current));
+      } catch {
+        // Ignore storage errors
+      }
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
+  }, []);
+
+  // New file modal state
   const [isNewFileModalOpen, setIsNewFileModalOpen] = useState(false);
   const [newFileName, setNewFileName] = useState('');
   const [newFilePath, setNewFilePath] = useState('');
@@ -26,46 +106,165 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
   const [deletingFile, setDeletingFile] = useState(null);
   const [isDeleting, setIsDeleting] = useState(false);
 
-  // Per-file draft contents and save statuses
+  // Unsaved close-tab confirmation state
+  const [pendingCloseTabId, setPendingCloseTabId] = useState(null);
+  const [isClosingWithSave, setIsClosingWithSave] = useState(false);
+
+  // Per-file draft contents, save statuses, and recovered backups
   const [drafts, setDrafts] = useState({});
   const [saveStatuses, setSaveStatuses] = useState({}); // fileId -> 'saved' | 'saving' | 'unsaved' | 'error'
+  const [recoveredFileIds, setRecoveredFileIds] = useState([]);
 
+  // Refs for race-condition-free autosaving
   const autosaveTimersRef = useRef({});
+  const lastSavedContentRef = useRef({});
+  const latestContentRef = useRef({});
+  const saveSeqRef = useRef({});
+  const inFlightSaveRef = useRef({});
+  const queuedSaveRef = useRef({});
+  const deletedFileIdsRef = useRef(new Set());
+  const saveFileRef = useRef(null);
+
   const toast = useToast();
+  const toastRef = useRef(toast);
+  useEffect(() => {
+    toastRef.current = toast;
+  }, [toast]);
 
+  const updateRecoveryEntry = useCallback(
+    (fileId, content, filePath) => {
+      if (!projectId || !fileId) return;
+      const current = readJsonStorage(getRecoveryKey(projectId), {});
+      if (content === null) {
+        if (current[fileId]) {
+          delete current[fileId];
+          writeJsonStorage(getRecoveryKey(projectId), current);
+        }
+      } else {
+        current[fileId] = {
+          content,
+          filePath: filePath || '',
+          updatedAt: Date.now(),
+        };
+        writeJsonStorage(getRecoveryKey(projectId), current);
+      }
+    },
+    [projectId]
+  );
 
+  // Persist open tabs and active file per project
+  useEffect(() => {
+    if (!projectId || loading) return;
+    writeJsonStorage(getOpenTabsKey(projectId), openTabIds);
+  }, [projectId, openTabIds, loading]);
+
+  useEffect(() => {
+    if (!projectId || loading) return;
+    if (activeFileId) {
+      writeJsonStorage(getActiveTabKey(projectId), activeFileId);
+    } else if (typeof window !== 'undefined') {
+      localStorage.removeItem(getActiveTabKey(projectId));
+    }
+  }, [projectId, activeFileId, loading]);
+
+  // Clear timers on unmount
+  useEffect(() => {
+    const timers = autosaveTimersRef.current;
+    return () => {
+      Object.values(timers).forEach((t) => clearTimeout(t));
+    };
+  }, []);
+
+  // Load project files and restore open tabs + local recovery drafts
   useEffect(() => {
     if (!projectId) return;
 
     let ignore = false;
+    deletedFileIdsRef.current = new Set();
+
     axios
       .get(`/projects/${projectId}/files`)
       .then((res) => {
         if (ignore) return;
         const list = res.data?.files || [];
-        setFiles(list);
+        const fileMap = new Map(list.map((f) => [f._id, f]));
+        const recovery = readJsonStorage(getRecoveryKey(projectId), {});
+        const recoveredIds = [];
 
-        setDrafts((prev) => {
-          const next = { ...prev };
-          list.forEach((f) => {
-            if (next[f._id] === undefined) {
-              next[f._id] = f.content || '';
+        const initialDrafts = {};
+        const initialStatuses = {};
+
+        list.forEach((f) => {
+          const serverContent = f.content || '';
+          lastSavedContentRef.current[f._id] = serverContent;
+
+          const recoveredEntry = recovery[f._id];
+          if (
+            recoveredEntry &&
+            typeof recoveredEntry.content === 'string' &&
+            recoveredEntry.content !== serverContent
+          ) {
+            initialDrafts[f._id] = recoveredEntry.content;
+            latestContentRef.current[f._id] = recoveredEntry.content;
+            initialStatuses[f._id] = 'unsaved';
+            recoveredIds.push(f._id);
+          } else {
+            initialDrafts[f._id] = serverContent;
+            latestContentRef.current[f._id] = serverContent;
+            initialStatuses[f._id] = 'saved';
+            if (recoveredEntry) {
+              updateRecoveryEntry(f._id, null);
             }
-          });
-          return next;
+          }
         });
 
-        setActiveFileId((currentId) => {
-          if (currentId && list.some((f) => f._id === currentId)) {
-            return currentId;
-          }
-          return list[0]?._id || null;
-        });
+        setFiles(list);
+        setDrafts(initialDrafts);
+        setSaveStatuses(initialStatuses);
+        setRecoveredFileIds(recoveredIds);
+
+        // Restore open tabs & active file
+        const savedTabs = readJsonStorage(getOpenTabsKey(projectId), []);
+        const validSavedTabs = Array.isArray(savedTabs)
+          ? savedTabs.filter((id) => fileMap.has(id))
+          : [];
+        const initialTabs =
+          validSavedTabs.length > 0
+            ? validSavedTabs
+            : list[0]?._id
+            ? [list[0]._id]
+            : [];
+
+        const savedActive = readJsonStorage(getActiveTabKey(projectId), null);
+        const initialActive =
+          savedActive && fileMap.has(savedActive)
+            ? savedActive
+            : initialTabs[0] || null;
+
+        if (initialActive && !initialTabs.includes(initialActive)) {
+          initialTabs.unshift(initialActive);
+        }
+
+        setOpenTabIds(initialTabs);
+        setMruTabIds(
+          initialActive
+            ? [initialActive, ...initialTabs.filter((id) => id !== initialActive)]
+            : initialTabs
+        );
+        setActiveFileId(initialActive);
+
+        if (recoveredIds.length > 0) {
+          toastRef.current.info(
+            `Recovered unsaved edits for ${recoveredIds.length} file${
+              recoveredIds.length > 1 ? 's' : ''
+            } from local backup.`
+          );
+        }
       })
       .catch((err) => {
         if (ignore) return;
         console.error('Fetch files error:', err);
-        toast.error(getErrorMessage(err, 'Failed to load project files'));
+        toastRef.current.error(getErrorMessage(err, 'Failed to load project files'));
       })
       .finally(() => {
         if (!ignore) {
@@ -76,37 +275,157 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
     return () => {
       ignore = true;
     };
-  }, [projectId, toast]);
+  }, [projectId, updateRecoveryEntry]);
+
+  const filesById = useMemo(() => {
+    const map = new Map();
+    files.forEach((f) => map.set(f._id, f));
+    return map;
+  }, [files]);
 
   const activeFile = useMemo(() => {
-    return files.find((f) => f._id === activeFileId) || null;
-  }, [files, activeFileId]);
+    return filesById.get(activeFileId) || null;
+  }, [filesById, activeFileId]);
 
-  // Save file content to backend
+  const openFiles = useMemo(() => {
+    return openTabIds.map((id) => filesById.get(id)).filter(Boolean);
+  }, [openTabIds, filesById]);
+
+  // Open or focus a file tab
+  const openFileTab = useCallback((fileId) => {
+    if (!fileId) return;
+    setOpenTabIds((prev) => (prev.includes(fileId) ? prev : [...prev, fileId]));
+    setMruTabIds((prev) => [fileId, ...prev.filter((id) => id !== fileId)]);
+    setActiveFileId(fileId);
+  }, []);
+
+  // Cycle open tabs in MRU / tab order (Ctrl+Tab / Ctrl+Shift+Tab)
+  const cycleOpenTabs = useCallback(
+    (direction = 1) => {
+      if (openTabIds.length <= 1) return;
+      const ordered = mruTabIds.filter((id) => openTabIds.includes(id));
+      const list = ordered.length === openTabIds.length ? ordered : openTabIds;
+      const currentIdx = list.indexOf(activeFileId);
+      const nextIdx =
+        currentIdx === -1
+          ? 0
+          : (currentIdx + direction + list.length) % list.length;
+      const nextId = list[nextIdx];
+      if (nextId) {
+        setActiveFileId(nextId);
+      }
+    },
+    [activeFileId, mruTabIds, openTabIds]
+  );
+
+  // Save file content to backend with sequence & concurrency protection
   const handleSaveFile = useCallback(
-    async (fileId, content) => {
-      if (!projectId || !fileId) return;
+    async (fileId, explicitContent) => {
+      if (!projectId || !fileId || deletedFileIdsRef.current.has(fileId)) {
+        return { ok: false };
+      }
 
       if (autosaveTimersRef.current[fileId]) {
         clearTimeout(autosaveTimersRef.current[fileId]);
         delete autosaveTimersRef.current[fileId];
       }
 
+      const contentToSave =
+        explicitContent !== undefined
+          ? explicitContent
+          : latestContentRef.current[fileId] ?? '';
+
+      // Skip redundant network calls when content matches the last saved version
+      if (
+        contentToSave === lastSavedContentRef.current[fileId] &&
+        !inFlightSaveRef.current[fileId]
+      ) {
+        updateRecoveryEntry(fileId, null);
+        setRecoveredFileIds((prev) => prev.filter((id) => id !== fileId));
+        setSaveStatuses((prev) =>
+          prev[fileId] === 'saved' ? prev : { ...prev, [fileId]: 'saved' }
+        );
+        return { ok: true, skipped: true };
+      }
+
+      // Queue follow-up save instead of firing overlapping concurrent PUTs
+      if (inFlightSaveRef.current[fileId]) {
+        queuedSaveRef.current[fileId] = true;
+        return { ok: true, queued: true };
+      }
+
+      inFlightSaveRef.current[fileId] = true;
+      const seq = (saveSeqRef.current[fileId] || 0) + 1;
+      saveSeqRef.current[fileId] = seq;
+
       setSaveStatuses((prev) => ({ ...prev, [fileId]: 'saving' }));
 
       try {
         const res = await axios.put(`/projects/${projectId}/files/${fileId}`, {
-          content,
+          content: contentToSave,
         });
 
+        inFlightSaveRef.current[fileId] = false;
+        if (deletedFileIdsRef.current.has(fileId)) {
+          return { ok: false };
+        }
+
         const updatedFile = res.data?.file;
+        lastSavedContentRef.current[fileId] = contentToSave;
+
+        // Update file metadata without clobbering newer unsaved drafts in the editor
         setFiles((prev) =>
-          prev.map((f) => (f._id === fileId ? { ...f, ...updatedFile, content } : f))
+          prev.map((f) =>
+            f._id === fileId
+              ? { ...f, ...updatedFile, content: contentToSave }
+              : f
+          )
         );
+
+        const hasNewerEdits =
+          latestContentRef.current[fileId] !== contentToSave;
+        const wasQueued = Boolean(queuedSaveRef.current[fileId]);
+        queuedSaveRef.current[fileId] = false;
+
+        if (hasNewerEdits || wasQueued) {
+          setSaveStatuses((prev) => ({ ...prev, [fileId]: 'unsaved' }));
+          if (wasQueued && saveFileRef.current) {
+            return saveFileRef.current(fileId, latestContentRef.current[fileId]);
+          }
+          // Ensure debounced save runs for the newer edits
+          if (!autosaveTimersRef.current[fileId]) {
+            autosaveTimersRef.current[fileId] = setTimeout(() => {
+              saveFileRef.current?.(fileId);
+            }, AUTOSAVE_DELAY_MS);
+          }
+          return { ok: true };
+        }
+
+        // Clean up local recovery backup once server matches latest content
+        updateRecoveryEntry(fileId, null);
+        setRecoveredFileIds((prev) => prev.filter((id) => id !== fileId));
         setSaveStatuses((prev) => ({ ...prev, [fileId]: 'saved' }));
+        return { ok: true };
       } catch (err) {
+        inFlightSaveRef.current[fileId] = false;
+        if (deletedFileIdsRef.current.has(fileId)) {
+          return { ok: false };
+        }
+
         console.error('Save file error:', err);
-        setSaveStatuses((prev) => ({ ...prev, [fileId]: 'error' }));
+
+        const hasNewerEdits =
+          latestContentRef.current[fileId] !== contentToSave;
+        const wasQueued = Boolean(queuedSaveRef.current[fileId]);
+        queuedSaveRef.current[fileId] = false;
+
+        if (wasQueued && saveFileRef.current) {
+          return saveFileRef.current(fileId, latestContentRef.current[fileId]);
+        }
+
+        if (!hasNewerEdits || saveSeqRef.current[fileId] === seq) {
+          setSaveStatuses((prev) => ({ ...prev, [fileId]: 'error' }));
+        }
 
         const status = err.response?.status;
         if (status === 413) {
@@ -116,27 +435,150 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
         } else {
           toast.error(getErrorMessage(err, 'Failed to save changes.'));
         }
+        return { ok: false, error: err };
       }
     },
-    [projectId, toast]
+    [projectId, toast, updateRecoveryEntry]
   );
 
-  // Content change handler with 1200ms debounced autosave
+  useEffect(() => {
+    saveFileRef.current = handleSaveFile;
+  }, [handleSaveFile]);
+
+  // Content change handler with debounced autosave (1000ms) + immediate local recovery backup
   const handleChangeContent = useCallback(
     (fileId, newContent) => {
+      if (!fileId) return;
+      latestContentRef.current[fileId] = newContent;
       setDrafts((prev) => ({ ...prev, [fileId]: newContent }));
-      setSaveStatuses((prev) => ({ ...prev, [fileId]: 'unsaved' }));
 
       if (autosaveTimersRef.current[fileId]) {
         clearTimeout(autosaveTimersRef.current[fileId]);
+        delete autosaveTimersRef.current[fileId];
       }
 
+      if (newContent === lastSavedContentRef.current[fileId]) {
+        updateRecoveryEntry(fileId, null);
+        setRecoveredFileIds((prev) => prev.filter((id) => id !== fileId));
+        setSaveStatuses((prev) => ({
+          ...prev,
+          [fileId]: inFlightSaveRef.current[fileId] ? 'saving' : 'saved',
+        }));
+        return;
+      }
+
+      const fileObj = filesById.get(fileId);
+      updateRecoveryEntry(fileId, newContent, fileObj?.path || fileObj?.name);
+      setSaveStatuses((prev) => ({ ...prev, [fileId]: 'unsaved' }));
+
       autosaveTimersRef.current[fileId] = setTimeout(() => {
-        handleSaveFile(fileId, newContent);
-      }, 1200);
+        handleSaveFile(fileId);
+      }, AUTOSAVE_DELAY_MS);
     },
-    [handleSaveFile]
+    [filesById, handleSaveFile, updateRecoveryEntry]
   );
+
+  // Discard unsaved/recovered changes for a file and revert to server content
+  const handleDiscardChanges = useCallback(
+    (fileId) => {
+      if (!fileId) return;
+      if (autosaveTimersRef.current[fileId]) {
+        clearTimeout(autosaveTimersRef.current[fileId]);
+        delete autosaveTimersRef.current[fileId];
+      }
+      const savedContent = lastSavedContentRef.current[fileId] ?? '';
+      latestContentRef.current[fileId] = savedContent;
+      setDrafts((prev) => ({ ...prev, [fileId]: savedContent }));
+      setSaveStatuses((prev) => ({ ...prev, [fileId]: 'saved' }));
+      updateRecoveryEntry(fileId, null);
+      setRecoveredFileIds((prev) => prev.filter((id) => id !== fileId));
+    },
+    [updateRecoveryEntry]
+  );
+
+  // Automatically retry failed saves when browser regains connectivity
+  useEffect(() => {
+    const handleOnline = () => {
+      Object.entries(saveStatuses).forEach(([fileId, status]) => {
+        if (status === 'error') {
+          handleSaveFile(fileId);
+        }
+      });
+    };
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, [handleSaveFile, saveStatuses]);
+
+  // Warn user before leaving browser tab if any file has unsaved/failed changes
+  useEffect(() => {
+    const hasPendingWork = Object.values(saveStatuses).some(
+      (s) => s === 'unsaved' || s === 'saving' || s === 'error'
+    );
+    const handleBeforeUnload = (e) => {
+      if (hasPendingWork) {
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', handleBeforeUnload);
+    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+  }, [saveStatuses]);
+
+  // Close tab helpers
+  const forceCloseTab = useCallback(
+    (fileId) => {
+      if (autosaveTimersRef.current[fileId]) {
+        clearTimeout(autosaveTimersRef.current[fileId]);
+        delete autosaveTimersRef.current[fileId];
+      }
+
+      setOpenTabIds((prev) => {
+        const nextTabs = prev.filter((id) => id !== fileId);
+        if (activeFileId === fileId) {
+          const nextMru = mruTabIds.find(
+            (id) => id !== fileId && nextTabs.includes(id)
+          );
+          setActiveFileId(nextMru || nextTabs[0] || null);
+        }
+        return nextTabs;
+      });
+      setMruTabIds((prev) => prev.filter((id) => id !== fileId));
+    },
+    [activeFileId, mruTabIds]
+  );
+
+  const requestCloseTab = useCallback(
+    (fileId) => {
+      if (!fileId) return;
+      const status = saveStatuses[fileId] || 'saved';
+      if (status === 'unsaved' || status === 'error' || status === 'saving') {
+        setPendingCloseTabId(fileId);
+        return;
+      }
+      forceCloseTab(fileId);
+    },
+    [forceCloseTab, saveStatuses]
+  );
+
+  const handleSaveAndCloseTab = async () => {
+    if (!pendingCloseTabId) return;
+    setIsClosingWithSave(true);
+    const res = await handleSaveFile(pendingCloseTabId);
+    setIsClosingWithSave(false);
+    if (res?.ok) {
+      const targetId = pendingCloseTabId;
+      setPendingCloseTabId(null);
+      forceCloseTab(targetId);
+    }
+  };
+
+  const handleDiscardAndCloseTab = () => {
+    if (!pendingCloseTabId) return;
+    const targetId = pendingCloseTabId;
+    handleDiscardChanges(targetId);
+    setPendingCloseTabId(null);
+    forceCloseTab(targetId);
+  };
 
   // New File validation
   const validateFileNameAndPath = (name, path) => {
@@ -174,9 +616,14 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
       });
 
       const newFile = res.data?.file;
+      lastSavedContentRef.current[newFile._id] = '';
+      latestContentRef.current[newFile._id] = '';
+
       setFiles((prev) => [...prev, newFile]);
       setDrafts((prev) => ({ ...prev, [newFile._id]: '' }));
       setSaveStatuses((prev) => ({ ...prev, [newFile._id]: 'saved' }));
+      setOpenTabIds((prev) => [...prev, newFile._id]);
+      setMruTabIds((prev) => [newFile._id, ...prev.filter((id) => id !== newFile._id)]);
       setActiveFileId(newFile._id);
 
       toast.success(`File "${cleanName}" created`);
@@ -205,7 +652,16 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
 
   const handleConfirmRename = async (fileId) => {
     const trimmed = renamingFileName.trim();
-    if (!trimmed || isRenaming) return;
+    if (!trimmed || isRenaming) {
+      if (!trimmed) setRenamingFileId(null);
+      return;
+    }
+
+    const existingFile = filesById.get(fileId);
+    if (existingFile && existingFile.name === trimmed) {
+      setRenamingFileId(null);
+      return;
+    }
 
     if (trimmed.length > 100) {
       toast.error('File name cannot exceed 100 characters');
@@ -214,12 +670,23 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
 
     try {
       setIsRenaming(true);
+      const oldUri = existingFile ? getModelUriPath(existingFile) : null;
+
       const res = await axios.put(`/projects/${projectId}/files/${fileId}`, {
         name: trimmed,
       });
 
       const updated = res.data?.file;
-      setFiles((prev) => prev.map((f) => (f._id === fileId ? { ...f, ...updated } : f)));
+      if (oldUri && updated) {
+        const newUri = getModelUriPath(updated);
+        if (oldUri !== newUri) {
+          disposeMonacoModel(oldUri);
+        }
+      }
+
+      setFiles((prev) =>
+        prev.map((f) => (f._id === fileId ? { ...f, ...updated } : f))
+      );
       toast.success('File renamed successfully');
       setRenamingFileId(null);
     } catch (err) {
@@ -236,19 +703,37 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
 
   const handleDeleteFile = async () => {
     if (!deletingFile) return;
+    const targetId = deletingFile._id;
+    const targetUri = getModelUriPath(deletingFile);
 
     try {
       setIsDeleting(true);
-      await axios.delete(`/projects/${projectId}/files/${deletingFile._id}`);
+      await axios.delete(`/projects/${projectId}/files/${targetId}`);
+      deletedFileIdsRef.current.add(targetId);
+
+      if (autosaveTimersRef.current[targetId]) {
+        clearTimeout(autosaveTimersRef.current[targetId]);
+        delete autosaveTimersRef.current[targetId];
+      }
+
+      updateRecoveryEntry(targetId, null);
+      disposeMonacoModel(targetUri);
+
       toast.success(`Deleted file "${deletingFile.name}"`);
 
-      setFiles((prev) => {
-        const remaining = prev.filter((f) => f._id !== deletingFile._id);
-        if (activeFileId === deletingFile._id) {
-          setActiveFileId(remaining[0]?._id || null);
-        }
-        return remaining;
+      setFiles((prev) => prev.filter((f) => f._id !== targetId));
+      setDrafts((prev) => {
+        const next = { ...prev };
+        delete next[targetId];
+        return next;
       });
+      setSaveStatuses((prev) => {
+        const next = { ...prev };
+        delete next[targetId];
+        return next;
+      });
+      setRecoveredFileIds((prev) => prev.filter((id) => id !== targetId));
+      forceCloseTab(targetId);
       setDeletingFile(null);
     } catch (err) {
       toast.error(getErrorMessage(err, 'Failed to delete file'));
@@ -257,15 +742,27 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
     }
   };
 
+  const pendingCloseFile = pendingCloseTabId ? filesById.get(pendingCloseTabId) : null;
+  const isActiveRecovered = activeFile ? recoveredFileIds.includes(activeFile._id) : false;
+
   return (
-    <div className="flex h-full w-full overflow-hidden bg-[#070707]/95">
-      {/* Sidebar: File Explorer */}
-      <aside className={`${mobileView === 'editor' ? 'hidden lg:flex' : 'flex'} w-full lg:w-64 shrink-0 border-r border-white/[0.08] bg-tile-deep flex-col`}>
+    <div
+      className={`flex h-full w-full overflow-hidden bg-bg/95 ${
+        isResizingExplorer ? 'select-none cursor-col-resize' : ''
+      }`}
+    >
+      {/* Left Sidebar: Resizable File Explorer */}
+      {!isSidebarCollapsed && (
+        <>
+          <aside
+            style={{ width: `${explorerWidth}px` }}
+            className="flex shrink-0 bg-surface/80 flex-col overflow-hidden"
+          >
         {/* Files Header & Add Button */}
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] px-3.5">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-[rgba(255,255,255,0.55)] font-semibold flex items-center gap-1.5">
+          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-medium flex items-center gap-1.5">
             <i className="ri-folder-open-line text-xs text-primary" />
-            Files ({files.length})
+            Explorer ({files.length})
           </span>
           <button
             type="button"
@@ -275,7 +772,7 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
               setNewFilePath('');
               setIsNewFileModalOpen(true);
             }}
-            className="flex h-6 w-6 items-center justify-center rounded-lg tile border-border/40 text-[rgba(255,255,255,0.55)] hover:text-white hover:border-primary/40 transition-all focus-ring"
+            className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-white hover:border-primary/40 transition-all focus-ring"
             title="Create new file"
             aria-label="Create new file"
           >
@@ -297,38 +794,28 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
                 const isActive = file._id === activeFileId;
                 const isItemRenaming = file._id === renamingFileId;
                 const status = saveStatuses[file._id];
+                const { icon, colorClass } = getFileIconInfo(file.name || file.path);
 
                 return (
                   <li
                     key={file._id}
-                    onClick={() => {
-                      setActiveFileId(file._id);
-                      if (typeof onSelectFile === 'function') onSelectFile(file);
-                    }}
-                    className={`group relative flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-mono transition-all duration-150 cursor-pointer ${
+                    onClick={() => openFileTab(file._id)}
+                    className={`group relative flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-mono transition-colors duration-150 cursor-pointer ${
                       isActive
-                        ? 'tile text-white font-medium border border-primary/30 shadow-[0_0_12px_rgb(var(--accent-rgb)/0.12)]'
-                        : 'text-[rgba(255,255,255,0.55)] hover:bg-white/[0.04] hover:text-white'
+                        ? 'bg-white/[0.08] text-white font-medium border border-primary/30'
+                        : 'text-text-muted hover:bg-white/[0.04] hover:text-white border border-transparent'
                     }`}
                   >
                     {/* Active Bar indicator */}
                     {isActive && (
                       <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-gradient-to-b from-accent to-accent/50 shadow-[0_0_8px_rgb(var(--accent-rgb)/0.6)] transition-all duration-150"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-gradient-to-b from-primary to-accent"
                         aria-hidden="true"
                       />
                     )}
 
                     <div className="flex items-center gap-2 min-w-0 flex-1 pl-1">
-                      <i
-                        className={`text-sm ${
-                          file.name.endsWith('.json')
-                            ? 'ri-braces-line text-[rgba(255,255,255,0.70)]/80'
-                            : file.name.endsWith('.md')
-                            ? 'ri-markdown-line text-primary/80'
-                            : 'ri-file-code-line text-primary/80'
-                        }`}
-                      />
+                      <i className={`text-sm shrink-0 ${icon} ${colorClass}`} />
 
                       {isItemRenaming ? (
                         <input
@@ -345,18 +832,20 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
                           className="w-full tile-input border-primary/50 px-1.5 py-0.5 text-xs text-white rounded-md outline-none"
                         />
                       ) : (
-                        <span className="truncate">{file.path || file.name}</span>
+                        <span className="truncate" title={file.path || file.name}>
+                          {file.path || file.name}
+                        </span>
                       )}
                     </div>
 
-                    {/* Status dot / Action icons on hover */}
+                    {/* Action icons on hover */}
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                       {!isItemRenaming && (
                         <>
                           <button
                             type="button"
                             onClick={(e) => handleStartRename(file, e)}
-                            className="p-1 text-[rgba(255,255,255,0.35)] hover:text-white rounded focus-ring"
+                            className="p-1 text-text-faint hover:text-white rounded focus-ring"
                             title="Rename file"
                             aria-label={`Rename ${file.name}`}
                           >
@@ -368,7 +857,7 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
                               e.stopPropagation();
                               setDeletingFile(file);
                             }}
-                            className="p-1 text-[rgba(255,255,255,0.35)] hover:text-primary rounded focus-ring"
+                            className="p-1 text-text-faint hover:text-red-400 rounded focus-ring"
                             title="Delete file"
                             aria-label={`Delete ${file.name}`}
                           >
@@ -378,16 +867,20 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
                       )}
                     </div>
 
-                    {/* Unsaved indicator dot when not hovering */}
-                    {status === 'unsaved' && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary/70 group-hover:hidden" />
+                    {/* Unsaved / Error indicator dot when not hovering */}
+                    {(status === 'unsaved' || status === 'error') && (
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full group-hover:hidden shrink-0 ${
+                          status === 'error' ? 'bg-red-400' : 'bg-primary'
+                        }`}
+                      />
                     )}
                   </li>
                 );
               })}
             </ul>
           ) : (
-            <div className="p-4 text-center text-xs text-[rgba(255,255,255,0.35)]">
+            <div className="p-4 text-center text-xs text-text-faint">
               <p className="mb-2">No files yet</p>
               <Button
                 variant="secondary"
@@ -405,17 +898,50 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
           )}
         </div>
       </aside>
+          <div
+            role="separator"
+            aria-orientation="vertical"
+            aria-label="Resize file explorer"
+            onMouseDown={handleStartExplorerResize}
+            className="w-1 shrink-0 cursor-col-resize bg-white/[0.06] hover:bg-primary/60 active:bg-primary transition-colors"
+            title="Drag to resize file explorer"
+          />
+        </>
+      )}
 
-      {/* Main Workspace Area: File Editor */}
-      <main className={`${mobileView === 'files' ? 'hidden lg:flex' : 'flex'} flex-1 flex-col h-full min-w-0 overflow-hidden`}>
+      {/* Main Workspace Area: Multi-Tab Monaco IDE */}
+      <main className="flex flex-1 flex-col h-full min-w-0 overflow-hidden">
         <FileEditor
+          projectName={projectName}
+          projectId={projectId}
+          files={files}
+          openFiles={openFiles}
           activeFile={activeFile}
-          draftContent={activeFile ? drafts[activeFile._id] ?? activeFile.content : ''}
+          draftContent={
+            activeFile
+              ? drafts[activeFile._id] ?? activeFile.content ?? ''
+              : ''
+          }
+          saveStatus={activeFile ? saveStatuses[activeFile._id] || 'saved' : 'saved'}
+          saveStatuses={saveStatuses}
+          isRecovered={isActiveRecovered}
+          isSidebarCollapsed={isSidebarCollapsed}
+          onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
+          onSelectTab={openFileTab}
+          onCloseTab={requestCloseTab}
+          onCycleTabs={cycleOpenTabs}
+          onNewFile={() => {
+            setNewFileError('');
+            setNewFileName('');
+            setNewFilePath('');
+            setIsNewFileModalOpen(true);
+          }}
           onChangeContent={handleChangeContent}
           onSaveContent={handleSaveFile}
-          saveStatus={activeFile ? saveStatuses[activeFile._id] || 'saved' : 'saved'}
-          onRetrySave={() => activeFile && handleSaveFile(activeFile._id, drafts[activeFile._id])}
-          projectId={projectId}
+          onRetrySave={() => activeFile && handleSaveFile(activeFile._id)}
+          onDiscardRecovery={() =>
+            activeFile && handleDiscardChanges(activeFile._id)
+          }
         />
       </main>
 
@@ -428,13 +954,16 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
       >
         <form onSubmit={handleCreateFile} className="space-y-4">
           {newFileError && (
-            <div className="rounded-xl border border-accent/25 bg-primary-tint/40 p-2.5 text-xs text-primary">
+            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
               {newFileError}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[rgba(255,255,255,0.55)] mb-1.5" htmlFor="new-file-name">
+            <label
+              className="block text-xs font-medium text-text-muted mb-1.5"
+              htmlFor="new-file-name"
+            >
               File Name
             </label>
             <input
@@ -453,7 +982,10 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-text-muted mb-1.5" htmlFor="new-file-path">
+            <label
+              className="block text-xs font-medium text-text-muted mb-1.5"
+              htmlFor="new-file-path"
+            >
               Path (Optional folder override)
             </label>
             <input
@@ -464,7 +996,7 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
               placeholder="Defaults to file name (no leading slash)"
               className="w-full rounded-xl tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
             />
-            <p className="mt-1 text-[11px] text-[rgba(255,255,255,0.35)]">
+            <p className="mt-1 text-[11px] text-text-faint">
               No &apos;..&apos;, no leading slashes, max 200 characters.
             </p>
           </div>
@@ -501,10 +1033,55 @@ export const FilesPanel = ({ projectId, mobileView = 'both', onSelectFile }) => 
         confirmVariant="danger"
         loading={isDeleting}
       />
+
+      {/* Unsaved Changes Tab Close Confirmation */}
+      <Modal
+        isOpen={Boolean(pendingCloseTabId)}
+        onClose={() => !isClosingWithSave && setPendingCloseTabId(null)}
+        title="Unsaved Changes"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-text-secondary leading-relaxed">
+            Do you want to save your changes to{' '}
+            <span className="font-mono text-white">
+              {pendingCloseFile?.path || pendingCloseFile?.name || 'this file'}
+            </span>{' '}
+            before closing?
+          </p>
+          <p className="text-xs text-text-muted">
+            Your changes will be lost if you close without saving.
+          </p>
+          <div className="flex flex-wrap items-center justify-end gap-2.5 pt-2">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setPendingCloseTabId(null)}
+              disabled={isClosingWithSave}
+            >
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              size="sm"
+              onClick={handleDiscardAndCloseTab}
+              disabled={isClosingWithSave}
+            >
+              Discard Changes
+            </Button>
+            <Button
+              variant="primary"
+              size="sm"
+              onClick={handleSaveAndCloseTab}
+              loading={isClosingWithSave}
+            >
+              Save &amp; Close
+            </Button>
+          </div>
+        </div>
+      </Modal>
     </div>
   );
 };
 
 export default FilesPanel;
-
-

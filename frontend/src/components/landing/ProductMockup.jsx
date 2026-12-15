@@ -2,7 +2,6 @@ import { useEffect, useState, useRef } from 'react';
 
 export const ProductMockup = () => {
   const [isPaused, setIsPaused] = useState(false);
-  const [activeMobileTab, setActiveMobileTab] = useState('code'); // 'code' | 'chat'
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -108,38 +107,10 @@ export const ProductMockup = () => {
           </div>
         </div>
 
-        {/* Mobile Tab Switcher (<768px) */}
-        <div className="flex md:hidden items-center border-b border-white/[0.08] bg-raised/80 px-3 py-1.5 gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveMobileTab('code')}
-            className={`px-3 py-1 rounded-lg text-xs font-mono transition-all flex items-center gap-1.5 ${
-              activeMobileTab === 'code'
-                ? 'bg-primary/20 text-primary font-semibold border border-primary/40'
-                : 'text-[rgba(255,255,255,0.55)] hover:text-white'
-            }`}
-          >
-            <i className="ri-code-s-slash-line text-xs" />
-            <span>Code</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveMobileTab('chat')}
-            className={`px-3 py-1 rounded-lg text-xs font-mono transition-all flex items-center gap-1.5 ${
-              activeMobileTab === 'chat'
-                ? 'bg-primary/20 text-primary font-semibold border border-primary/40'
-                : 'text-[rgba(255,255,255,0.55)] hover:text-white'
-            }`}
-          >
-            <i className="ri-chat-3-line text-xs" />
-            <span>Chat</span>
-          </button>
-        </div>
-
-        {/* Window Content: 3-Column IDE Layout capped at ~360px desktop and ~300px mobile with internal scroll */}
-        <div className="grid grid-cols-1 md:grid-cols-12 h-[220px] max-h-[220px] md:h-[316px] md:max-h-[316px] bg-page/95 text-xs overflow-hidden">
-          {/* Column 1: File Tree (hidden below 768px, 3 cols on md) */}
-          <div className="hidden md:flex md:col-span-3 flex-col border-r border-white/[0.08] bg-page/85 p-3 select-none">
+        {/* Window Content: 3-Column Desktop IDE Layout */}
+        <div className="grid grid-cols-12 h-[316px] max-h-[316px] bg-page/95 text-xs overflow-hidden">
+          {/* Column 1: File Tree */}
+          <div className="flex col-span-3 flex-col border-r border-white/[0.08] bg-page/85 p-3 select-none">
             <div className="text-[10px] font-mono uppercase tracking-wider text-[rgba(255,255,255,0.35)] mb-2 px-1 flex items-center justify-between">
               <span>EXPLORER</span>
               <span className="text-[9px] text-white/30 tabular-nums">4 files</span>
@@ -167,12 +138,8 @@ export const ProductMockup = () => {
             </ul>
           </div>
 
-          {/* Column 2: Code Editor (shown if code tab active on mobile, 5 cols on md) */}
-          <div
-            className={`${
-              activeMobileTab === 'code' ? 'flex' : 'hidden'
-            } md:flex md:col-span-5 flex-col border-r border-white/[0.08] bg-surface/95 min-h-0`}
-          >
+          {/* Column 2: Code Editor */}
+          <div className="flex col-span-5 flex-col border-r border-white/[0.08] bg-surface/95 min-h-0">
             <div className="flex h-8 items-center justify-between border-b border-white/[0.08] bg-raised/90 px-3 text-[11px] font-mono shrink-0">
               <span className="text-white flex items-center gap-1.5">
                 <i className="ri-javascript-line text-primary-hover" />
@@ -198,12 +165,8 @@ export const ProductMockup = () => {
             </div>
           </div>
 
-          {/* Column 3: Live Chat with Friday AI (shown if chat tab active on mobile, 4 cols on md) */}
-          <div
-            className={`${
-              activeMobileTab === 'chat' ? 'flex' : 'hidden'
-            } md:flex md:col-span-4 flex-col bg-surface/90 p-3 select-none min-h-0 justify-between`}
-          >
+          {/* Column 3: Live Chat with Friday AI */}
+          <div className="flex col-span-4 flex-col bg-surface/90 p-3 select-none min-h-0 justify-between">
             <div>
               <div className="flex h-8 items-center justify-between border-b border-white/[0.08] pb-2 text-[11px] font-mono">
                 <span className="text-white flex items-center gap-1.5 font-semibold">

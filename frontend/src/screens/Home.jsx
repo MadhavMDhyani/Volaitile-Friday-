@@ -150,7 +150,7 @@ export const Home = () => {
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6 min-w-0">
             <Logo size="md" to="/dashboard" />
-            <nav className="hidden sm:flex items-center gap-4 text-xs font-medium" aria-label="Main Navigation">
+            <nav className="flex items-center gap-4 text-xs font-medium" aria-label="Main Navigation">
               <Link
                 to="/dashboard"
                 className="text-text-muted hover:text-white transition-colors"

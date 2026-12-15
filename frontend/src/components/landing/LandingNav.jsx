@@ -60,27 +60,25 @@ export const LandingNav = ({
         </div>
 
         {/* Right: Auth Buttons & Three-Bars Menu Button */}
-        <div className="flex items-center gap-2 sm:gap-3">
+        <div className="flex items-center gap-3">
           {user ? (
             <Link
               to="/dashboard"
-              className="min-h-[44px] px-3.5 sm:px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
             >
-              <span className="hidden sm:inline">Open dashboard</span>
-              <span className="sm:hidden">Dashboard</span>
+              Open dashboard
             </Link>
           ) : (
             <>
-              {/* Log in button hidden on phones */}
               <Link
                 to="/login"
-                className="hidden sm:inline-flex min-h-[44px] px-4 items-center justify-center rounded-full text-xs font-medium text-white tile hover:border-accent transition-all focus-ring"
+                className="inline-flex h-10 px-4 items-center justify-center rounded-full text-xs font-medium text-white tile hover:border-accent transition-all focus-ring"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="min-h-[44px] px-3.5 sm:px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
               >
                 Get started
               </Link>

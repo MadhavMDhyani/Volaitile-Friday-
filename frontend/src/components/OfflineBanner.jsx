@@ -27,7 +27,7 @@ export const OfflineBanner = ({ onRetry }) => {
       <div className="flex items-center gap-2">
         <span className="flex h-2 w-2 rounded-full bg-primary" />
         <span className="font-medium">You are currently offline.</span>
-        <span className="hidden sm:inline text-[rgba(255,255,255,0.55)]">
+        <span className="text-[rgba(255,255,255,0.55)]">
           Changes will not synchronize with the cloud until your connection is restored.
         </span>
       </div>

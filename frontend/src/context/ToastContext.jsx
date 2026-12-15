@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import ToastItem from '../components/Toast';
 import { ToastContext } from './ToastContextDef';
@@ -16,20 +16,23 @@ export const ToastProvider = ({ children }) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const toast = {
-    success: (message, title) => addToast({ type: 'success', message, title }),
-    error: (message, title) => addToast({ type: 'error', message, title }),
-    info: (message, title) => addToast({ type: 'info', message, title }),
-    custom: addToast,
-    dismiss: removeToast,
-  };
+  const toast = useMemo(
+    () => ({
+      success: (message, title) => addToast({ type: 'success', message, title }),
+      error: (message, title) => addToast({ type: 'error', message, title }),
+      info: (message, title) => addToast({ type: 'info', message, title }),
+      custom: addToast,
+      dismiss: removeToast,
+    }),
+    [addToast, removeToast]
+  );
 
   return (
     <ToastContext.Provider value={toast}>
       {children}
       {createPortal(
         <div
-          className="fixed bottom-4 inset-x-0 sm:inset-x-auto sm:right-4 z-50 flex flex-col gap-2 pointer-events-none w-full sm:max-w-sm px-4 sm:px-0 pb-[env(safe-area-inset-bottom,0px)]"
+          className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none w-full max-w-sm"
           aria-live="polite"
         >
           {toasts.map((item) => (

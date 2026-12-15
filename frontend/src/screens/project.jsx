@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { useEffect, useState, useContext, useCallback } from 'react';
+import { useEffect, useState, useContext, useCallback, useRef } from 'react';
 import axios from '../config/axios';
 import { UserContext } from '../context/user.context';
 import getErrorMessage from '../utils/getErrorMessage';
@@ -11,6 +11,11 @@ import Skeleton from '../components/Skeleton';
 import Button from '../components/Button';
 import useProjectSocket from '../hooks/useProjectSocket';
 
+const CHAT_WIDTH_KEY = 'vf_chat_panel_width';
+const CHAT_OPEN_KEY = 'vf_chat_panel_open';
+const MIN_CHAT_WIDTH = 300;
+const MAX_CHAT_WIDTH = 560;
+
 export const Project = () => {
   const { projectId } = useParams();
   const { user } = useContext(UserContext);
@@ -19,19 +24,69 @@ export const Project = () => {
   const [fetchStatus, setFetchStatus] = useState('loading'); // 'loading' | 'success' | 'notfound' | 'error'
   const [fetchErrorMsg, setFetchErrorMsg] = useState('');
   const [isMembersDrawerOpen, setIsMembersDrawerOpen] = useState(false);
-  const [mobileTab, setMobileTab] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('vf_project_tab');
-      if (saved === 'files' || saved === 'editor' || saved === 'chat') return saved;
-    }
-    return 'editor';
+
+  const [isChatOpen, setIsChatOpen] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    const saved = localStorage.getItem(CHAT_OPEN_KEY);
+    return saved === null ? true : saved === 'true';
   });
 
-  const handleTabChange = useCallback((tab) => {
-    setMobileTab(tab);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('vf_project_tab', tab);
+  const [chatWidth, setChatWidth] = useState(() => {
+    if (typeof window === 'undefined') return 380;
+    const saved = Number(localStorage.getItem(CHAT_WIDTH_KEY));
+    if (!Number.isNaN(saved) && saved >= MIN_CHAT_WIDTH && saved <= MAX_CHAT_WIDTH) {
+      return saved;
     }
+    return window.innerWidth >= 1440 ? 420 : 360;
+  });
+
+  const [isResizingChat, setIsResizingChat] = useState(false);
+  const chatWidthRef = useRef(chatWidth);
+
+  useEffect(() => {
+    chatWidthRef.current = chatWidth;
+  }, [chatWidth]);
+
+  const handleToggleChat = useCallback(() => {
+    setIsChatOpen((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(CHAT_OPEN_KEY, String(next));
+      } catch {
+        // Ignore storage errors
+      }
+      return next;
+    });
+  }, []);
+
+  const handleStartChatResize = useCallback((e) => {
+    e.preventDefault();
+    setIsResizingChat(true);
+    const startX = e.clientX;
+    const startWidth = chatWidthRef.current;
+
+    const handleMouseMove = (moveEvent) => {
+      const delta = startX - moveEvent.clientX;
+      const nextWidth = Math.max(
+        MIN_CHAT_WIDTH,
+        Math.min(MAX_CHAT_WIDTH, startWidth + delta)
+      );
+      setChatWidth(nextWidth);
+    };
+
+    const handleMouseUp = () => {
+      setIsResizingChat(false);
+      try {
+        localStorage.setItem(CHAT_WIDTH_KEY, String(chatWidthRef.current));
+      } catch {
+        // Ignore storage errors
+      }
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
   }, []);
 
   // Connect socket only once project has loaded successfully
@@ -110,26 +165,28 @@ export const Project = () => {
   // Loading State with Skeletons
   if (fetchStatus === 'loading') {
     return (
-      <div className="flex h-screen w-full flex-col bg-tile-deep text-white font-sans">
-        {/* Header Skeleton */}
-        <div className="flex h-12 items-center justify-between border-b border-white/[0.08] bg-tile-deep px-4">
+      <div className="flex h-screen w-full flex-col bg-bg text-white font-sans">
+        <div className="flex h-12 items-center justify-between border-b border-white/[0.08] bg-surface px-4">
           <div className="flex items-center gap-3">
             <Skeleton width="28px" height="28px" rounded="rounded-lg" />
             <Skeleton width="150px" height="18px" />
           </div>
-          <Skeleton width="96px" height="28px" rounded="rounded-lg" />
+          <Skeleton width="140px" height="28px" rounded="rounded-lg" />
         </div>
 
-        {/* Content Skeleton */}
         <div className="flex flex-1 overflow-hidden">
-          <div className="w-64 border-r border-white/[0.08] bg-tile-deep p-3 space-y-2">
+          <div className="w-60 border-r border-white/[0.08] bg-surface p-3 space-y-2">
             <Skeleton width="60%" height="16px" />
             <Skeleton width="100%" height="28px" rounded="rounded-lg" />
             <Skeleton width="100%" height="28px" rounded="rounded-lg" />
             <Skeleton width="100%" height="28px" rounded="rounded-lg" />
           </div>
-          <div className="flex-1 bg-[#070707]/80 p-4">
+          <div className="flex-1 bg-bg p-4">
             <Skeleton width="100%" height="100%" rounded="rounded-2xl" />
+          </div>
+          <div className="w-96 border-l border-white/[0.08] bg-surface p-4 space-y-3">
+            <Skeleton width="50%" height="18px" />
+            <Skeleton width="100%" height="64px" rounded="rounded-xl" />
           </div>
         </div>
       </div>
@@ -139,7 +196,7 @@ export const Project = () => {
   // 404 Not Found State
   if (fetchStatus === 'notfound') {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-4 text-center text-white font-sans">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-6 text-center text-white font-sans">
         <div className="tile max-w-md w-full p-8 rounded-3xl shadow-tile flex flex-col items-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-glass-border bg-glass-bg text-text-muted mb-4 shadow-tile">
             <i className="ri-folder-warning-line text-2xl text-primary" />
@@ -148,7 +205,7 @@ export const Project = () => {
             Project Not Found
           </h1>
           <p className="mt-2 text-xs text-text-muted leading-relaxed">
-            Project not found, or you don't have access.
+            Project not found, or you don&apos;t have access.
           </p>
           <Link to="/" className="mt-6">
             <Button variant="primary" size="sm">
@@ -163,7 +220,7 @@ export const Project = () => {
   // Error State with Retry
   if (fetchStatus === 'error') {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-4 text-center text-white font-sans">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-6 text-center text-white font-sans">
         <div className="tile max-w-md w-full p-8 rounded-3xl shadow-tile flex flex-col items-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary mb-4 shadow-[0_0_24px_rgba(51,188,101,0.25)]">
             <i className="ri-error-warning-line text-2xl" />
@@ -190,97 +247,63 @@ export const Project = () => {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col bg-[#070707]/80 text-white font-sans overflow-hidden">
-      {/* Top Navigation */}
+    <div
+      className={`flex h-screen w-full flex-col bg-bg/95 text-white font-sans overflow-hidden ${
+        isResizingChat ? 'select-none cursor-col-resize' : ''
+      }`}
+    >
+      {/* Top Desktop Navigation */}
       <ProjectHeader
         project={project}
         isOwner={isOwner}
+        isChatOpen={isChatOpen}
+        onToggleChat={handleToggleChat}
         onOpenMembers={() => setIsMembersDrawerOpen(true)}
       />
 
-      {/* Main Workspace Split Panels */}
-      <div className="flex flex-1 overflow-hidden">
-        {/* Files & Editor section */}
+      {/* Main 3-Pane Desktop IDE Split */}
+      <div className="flex flex-1 min-h-0 overflow-hidden">
+        {/* Left + Center: Explorer & Monaco IDE */}
         <section
-          className={`flex-1 flex flex-col min-w-0 border-r border-white/[0.08] ${
-            mobileTab === 'chat' ? 'hidden lg:flex' : 'flex'
-          }`}
-          aria-label="File management and code editor"
+          className="flex-1 flex flex-col min-w-0 overflow-hidden"
+          aria-label="File explorer and Monaco code editor"
         >
           <FilesPanel
             projectId={projectId}
-            mobileView={mobileTab}
-            onSelectFile={() => handleTabChange('editor')}
+            projectName={project?.name || 'Project Workspace'}
           />
         </section>
 
-        {/* Chat & AI Panel */}
-        <section
-          className={`w-full lg:w-[440px] shrink-0 flex flex-col border-l border-white/[0.08] bg-tile ${
-            mobileTab === 'chat' ? 'flex' : 'hidden lg:flex'
-          }`}
-          aria-label="Team chat and Friday AI assistant"
-        >
-          <ChatPanel
-            projectId={projectId}
-            currentUserId={user?._id?.toString() || ''}
-            socketControls={socketControls}
-          />
-        </section>
+        {/* Right: Resizable Collaboration & Friday AI Chat Panel */}
+        {isChatOpen && (
+          <>
+            <div
+              role="separator"
+              aria-orientation="vertical"
+              aria-label="Resize collaboration panel"
+              onMouseDown={handleStartChatResize}
+              className="w-1 shrink-0 cursor-col-resize bg-white/[0.06] hover:bg-primary/60 active:bg-primary transition-colors"
+              title="Drag to resize collaboration panel"
+            />
+            <section
+              style={{ width: `${chatWidth}px` }}
+              className="shrink-0 flex flex-col bg-surface overflow-hidden"
+              aria-label="Team chat and Friday AI assistant"
+            >
+              <ChatPanel
+                projectId={projectId}
+                currentUserId={user?._id?.toString() || ''}
+                socketControls={socketControls}
+              />
+            </section>
+          </>
+        )}
       </div>
-
-      {/* Bottom Tab Bar (below 1024px, >= 48px height, safe-area aware) */}
-      <nav
-        className="lg:hidden flex items-center justify-around border-t border-white/[0.08] bg-tile shrink-0 min-h-[48px] h-14 pb-[env(safe-area-inset-bottom,0px)] z-30 select-none"
-        aria-label="Project view navigation"
-      >
-        <button
-          type="button"
-          onClick={() => handleTabChange('files')}
-          className={`flex-1 h-full flex flex-col items-center justify-center gap-1 min-h-[48px] transition-colors ${
-            mobileTab === 'files'
-              ? 'text-primary font-semibold'
-              : 'text-[rgba(255,255,255,0.55)] hover:text-white'
-          }`}
-        >
-          <i className="ri-folder-line text-lg" />
-          <span className="text-[10px] font-mono">Files</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange('editor')}
-          className={`flex-1 h-full flex flex-col items-center justify-center gap-1 min-h-[48px] transition-colors ${
-            mobileTab === 'editor'
-              ? 'text-primary font-semibold'
-              : 'text-[rgba(255,255,255,0.55)] hover:text-white'
-          }`}
-        >
-          <i className="ri-code-s-slash-line text-lg" />
-          <span className="text-[10px] font-mono">Editor</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => handleTabChange('chat')}
-          className={`flex-1 h-full flex flex-col items-center justify-center gap-1 min-h-[48px] transition-colors ${
-            mobileTab === 'chat'
-              ? 'text-primary font-semibold'
-              : 'text-[rgba(255,255,255,0.55)] hover:text-white'
-          }`}
-        >
-          <i className="ri-chat-3-line text-lg" />
-          <span className="text-[10px] font-mono">Chat</span>
-        </button>
-      </nav>
 
       {/* Members Drawer */}
       <MembersDrawer
         isOpen={isMembersDrawerOpen}
-        onClose={() => {
-          setIsMembersDrawerOpen(false);
-          if (mobileTab === 'members') setMobileTab('files');
-        }}
+        onClose={() => setIsMembersDrawerOpen(false)}
         project={project}
         currentUserId={user?._id?.toString() || ''}
         onUpdateMembers={handleUpdateMembers}
@@ -291,6 +314,3 @@ export const Project = () => {
 };
 
 export default Project;
-
-
-

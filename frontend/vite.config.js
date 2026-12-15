@@ -18,6 +18,9 @@ export default defineConfig({
             if (id.includes('axios')) {
               return 'vendor-axios';
             }
+            if (id.includes('monaco-editor')) {
+              return 'vendor-monaco';
+            }
           }
         },
       },

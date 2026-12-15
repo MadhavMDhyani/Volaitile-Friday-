@@ -421,26 +421,21 @@ select:focus-visible {
   }
 }
 
-/* ── Mobile Optimisations ───────────────────────────────── */
-@supports (height: 100dvh) {
-  .min-h-screen { min-height: 100dvh; }
-  .h-screen     { height: 100dvh; }
-}
-
+/* ── Scroll & Overscroll ───────────────────────────────── */
 .overflow-y-auto, .overflow-x-auto, .overflow-auto {
   overscroll-behavior: contain;
 }
 
-@media (max-width: 767px) {
-  input, textarea, select { font-size: 16px !important; }
+/* ── Monaco Editor Volaitile Friday Integration ─────────── */
+.monaco-editor,
+.monaco-editor-background,
+.monaco-editor .margin {
+  background-color: #070707 !important;
 }
 
-@media (hover: none) {
-  .tile:hover, .tile-raised:hover, .tile-accent:hover,
-  .glass:hover, .glass-liquid:hover { transform: none !important; }
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover,
+.monaco-editor .find-widget {
+  border-radius: 10px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
 }
-
-/* ── Safe areas ─────────────────────────────────────────── */
-.safe-pb { padding-bottom: env(safe-area-inset-bottom, 0px); }
-.safe-pt { padding-top: env(safe-area-inset-top, 0px); }
-.safe-mb { margin-bottom: env(safe-area-inset-bottom, 0px); }

@@ -27,6 +27,15 @@ const fileSchema = new mongoose.Schema(
             default: 'javascript',
             lowercase: true,
         },
+        yjsState: {
+            type: Buffer,
+            default: null,
+            select: false,
+        },
+        yjsVersion: {
+            type: Number,
+            default: 0,
+        },
         updatedBy: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',

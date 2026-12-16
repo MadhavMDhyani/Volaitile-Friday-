@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import Button from '../../../components/Button';
+import CollaboratorsPresence from './CollaboratorsPresence';
 import { getLanguageDisplayName } from '../../../utils/editorLanguage';
 import { formatShortcut } from '../../../utils/platform';
 
@@ -8,6 +9,12 @@ export const EditorToolbar = ({
   activeFile,
   language,
   saveStatus,
+  collabStatus = 'disconnected',
+  collaborators = [],
+  isReadOnly = false,
+  serverReadOnly = false,
+  onToggleReadOnly,
+  onReconnectCollab,
   onRetrySave,
   onSave,
   onCopy,
@@ -125,9 +132,20 @@ export const EditorToolbar = ({
         </div>
       </div>
 
-      {/* Right: Save Status + IDE Controls */}
+      {/* Right: Collaborators + Save Status + IDE Controls */}
       <div className="flex items-center gap-2 shrink-0">
-        <div className="mr-1">{renderStatus()}</div>
+        <CollaboratorsPresence
+          collabStatus={collabStatus}
+          collaborators={collaborators}
+          isReadOnly={isReadOnly}
+          serverReadOnly={serverReadOnly}
+          onToggleReadOnly={onToggleReadOnly}
+          onReconnect={onReconnectCollab}
+        />
+
+        <div className="h-3.5 w-[1px] bg-white/[0.1]" />
+
+        <div className="mr-0.5">{renderStatus()}</div>
 
         <div className="h-3.5 w-[1px] bg-white/[0.1]" />
 
@@ -328,9 +346,13 @@ export const EditorToolbar = ({
           variant={saveStatus === 'unsaved' || saveStatus === 'error' ? 'primary' : 'secondary'}
           size="xs"
           onClick={onSave}
-          disabled={saveStatus === 'saved' || saveStatus === 'saving'}
+          disabled={isReadOnly || saveStatus === 'saved' || saveStatus === 'saving'}
           icon={<i className="ri-save-line text-xs" />}
-          title={`Save file (${formatShortcut('Ctrl+S')})`}
+          title={
+            isReadOnly
+              ? 'Read-Only mode is active'
+              : `Save file (${formatShortcut('Ctrl+S')})`
+          }
           aria-label="Save file"
         >
           <span>Save</span>

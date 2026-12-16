@@ -1,10 +1,12 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, useContext } from 'react';
 import axios from '../../config/axios';
 import Button from '../../components/Button';
 import Modal from '../../components/Modal';
 import ConfirmDialog from '../../components/ConfirmDialog';
 import FileEditor from './FileEditor';
 import { useToast } from '../../context/useToast';
+import { UserContext } from '../../context/user.context';
+import useCollaborativeDocument from '../../hooks/useCollaborativeDocument';
 import getErrorMessage from '../../utils/getErrorMessage';
 import { getFileIconInfo, getModelUriPath } from '../../utils/editorLanguage';
 import { disposeMonacoModel } from '../../utils/monacoSetup';
@@ -126,6 +128,7 @@ export const FilesPanel = ({
   const saveFileRef = useRef(null);
 
   const toast = useToast();
+  const { user, logout } = useContext(UserContext);
   const toastRef = useRef(toast);
   useEffect(() => {
     toastRef.current = toast;
@@ -287,6 +290,73 @@ export const FilesPanel = ({
     return filesById.get(activeFileId) || null;
   }, [filesById, activeFileId]);
 
+  const recoveredFileIdsRef = useRef(recoveredFileIds);
+  useEffect(() => {
+    recoveredFileIdsRef.current = recoveredFileIds;
+  }, [recoveredFileIds]);
+
+  const handleCollabContentUpdate = useCallback(
+    (fileId, content, meta = {}) => {
+      if (!fileId || typeof content !== 'string') return;
+      if (meta.fromSync && recoveredFileIdsRef.current.includes(fileId)) {
+        return;
+      }
+
+      latestContentRef.current[fileId] = content;
+      setDrafts((prev) => (prev[fileId] === content ? prev : { ...prev, [fileId]: content }));
+
+      if (meta.fromSync || meta.fromLocal === false) {
+        lastSavedContentRef.current[fileId] = content;
+        updateRecoveryEntry(fileId, null);
+        setSaveStatuses((prev) =>
+          prev[fileId] === 'saved' ? prev : { ...prev, [fileId]: 'saved' }
+        );
+      }
+    },
+    [updateRecoveryEntry]
+  );
+
+  const handleCollabAuthError = useCallback(
+    (reason) => {
+      const msg = String(reason || '');
+      if (/session expired/i.test(msg)) {
+        toastRef.current.error('Session expired. Please sign in again.');
+        logout?.();
+      } else if (msg) {
+        toastRef.current.error(`Collaboration access denied: ${msg}`);
+      }
+    },
+    [logout]
+  );
+
+  const handleCollabRoomClosed = useCallback((code, reason) => {
+    if (code === 4401) {
+      toastRef.current.error('Session expired. Please sign in again.');
+      logout?.();
+    } else if (code === 4403) {
+      toastRef.current.error('Your access to this project was revoked.');
+    } else if (code === 4404) {
+      toastRef.current.info(reason || 'This file room was closed because the file was removed.');
+    }
+  }, [logout]);
+
+  const isActiveRecovered = activeFileId ? recoveredFileIds.includes(activeFileId) : false;
+
+  const collab = useCollaborativeDocument({
+    projectId,
+    fileId: activeFileId,
+    user,
+    enabled: !loading && Boolean(activeFileId) && !isActiveRecovered,
+    onRemoteContentUpdate: handleCollabContentUpdate,
+    onAuthError: handleCollabAuthError,
+    onRoomClosed: handleCollabRoomClosed,
+  });
+
+  const collabConnectedRef = useRef(false);
+  useEffect(() => {
+    collabConnectedRef.current = Boolean(collab.status === 'connected' && collab.isSynced);
+  }, [collab.status, collab.isSynced]);
+
   const openFiles = useMemo(() => {
     return openTabIds.map((id) => filesById.get(id)).filter(Boolean);
   }, [openTabIds, filesById]);
@@ -445,12 +515,16 @@ export const FilesPanel = ({
     saveFileRef.current = handleSaveFile;
   }, [handleSaveFile]);
 
-  // Content change handler with debounced autosave (1000ms) + immediate local recovery backup
+  // Content change handler with debounced autosave (1000ms fallback) + immediate local recovery backup
   const handleChangeContent = useCallback(
-    (fileId, newContent) => {
+    (fileId, newContent, meta = {}) => {
       if (!fileId) return;
       latestContentRef.current[fileId] = newContent;
-      setDrafts((prev) => ({ ...prev, [fileId]: newContent }));
+      setDrafts((prev) => (prev[fileId] === newContent ? prev : { ...prev, [fileId]: newContent }));
+
+      if (meta?.isRemoteSync) {
+        return;
+      }
 
       if (autosaveTimersRef.current[fileId]) {
         clearTimeout(autosaveTimersRef.current[fileId]);
@@ -469,13 +543,23 @@ export const FilesPanel = ({
 
       const fileObj = filesById.get(fileId);
       updateRecoveryEntry(fileId, newContent, fileObj?.path || fileObj?.name);
+
+      // When live Yjs + Hocuspocus collaboration is active on the current file,
+      // Hocuspocus handles CRDT diff sync and server-side debounced persistence.
+      if (collabConnectedRef.current && fileId === activeFileId) {
+        setSaveStatuses((prev) =>
+          prev[fileId] === 'saved' ? prev : { ...prev, [fileId]: 'saved' }
+        );
+        return;
+      }
+
       setSaveStatuses((prev) => ({ ...prev, [fileId]: 'unsaved' }));
 
       autosaveTimersRef.current[fileId] = setTimeout(() => {
         handleSaveFile(fileId);
       }, AUTOSAVE_DELAY_MS);
     },
-    [filesById, handleSaveFile, updateRecoveryEntry]
+    [activeFileId, filesById, handleSaveFile, updateRecoveryEntry]
   );
 
   // Discard unsaved/recovered changes for a file and revert to server content
@@ -743,7 +827,18 @@ export const FilesPanel = ({
   };
 
   const pendingCloseFile = pendingCloseTabId ? filesById.get(pendingCloseTabId) : null;
-  const isActiveRecovered = activeFile ? recoveredFileIds.includes(activeFile._id) : false;
+
+  const effectiveActiveSaveStatus = useMemo(() => {
+    if (!activeFile) return 'saved';
+    const localStatus = saveStatuses[activeFile._id] || 'saved';
+    if (localStatus === 'error' || localStatus === 'saving') {
+      return localStatus;
+    }
+    if (collab.status === 'connected' && collab.isSynced) {
+      return collab.hasUnsyncedChanges ? 'saving' : 'saved';
+    }
+    return localStatus;
+  }, [activeFile, collab.hasUnsyncedChanges, collab.isSynced, collab.status, saveStatuses]);
 
   return (
     <div
@@ -922,10 +1017,20 @@ export const FilesPanel = ({
               ? drafts[activeFile._id] ?? activeFile.content ?? ''
               : ''
           }
-          saveStatus={activeFile ? saveStatuses[activeFile._id] || 'saved' : 'saved'}
+          saveStatus={effectiveActiveSaveStatus}
           saveStatuses={saveStatuses}
           isRecovered={isActiveRecovered}
           isSidebarCollapsed={isSidebarCollapsed}
+          collabStatus={collab.status}
+          isCollabSynced={collab.isSynced}
+          collaborators={collab.collaborators}
+          isReadOnly={collab.isReadOnly}
+          serverReadOnly={collab.serverReadOnly}
+          yText={collab.yText}
+          awareness={collab.awareness}
+          onToggleReadOnly={collab.toggleLocalReadOnly}
+          onReconnectCollab={collab.reconnect}
+          onLocalTyping={collab.markLocalEditing}
           onToggleSidebar={() => setIsSidebarCollapsed((prev) => !prev)}
           onSelectTab={openFileTab}
           onCloseTab={requestCloseTab}

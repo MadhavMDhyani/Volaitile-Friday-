@@ -168,6 +168,9 @@ export const updateFile = async ({ fileId, projectId, content, name, userId }) =
 
     if (content !== undefined) {
         validateContent(content);
+        if (content !== file.content) {
+            file.yjsState = null;
+        }
         file.content = content;
     }
 

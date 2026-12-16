@@ -1,5 +1,6 @@
-import { useRef, useEffect, useCallback, useMemo } from 'react';
+import { useRef, useEffect, useCallback, useMemo, useState } from 'react';
 import Editor from '@monaco-editor/react';
+import { MonacoBinding } from 'y-monaco';
 import { ensureMonacoConfigured, VOLAITILE_THEME_NAME, monaco } from '../../../utils/monacoSetup';
 
 // Configure Monaco workers & theme eagerly when this lazy chunk loads
@@ -21,7 +22,12 @@ export const MonacoCodePane = ({
   value,
   language,
   settings,
+  yText = null,
+  awareness = null,
+  isCollabSynced = false,
+  isReadOnly = false,
   onChange,
+  onLocalTyping,
   onCursorChange,
   onMarkersChange,
   onAskFridayAction,
@@ -29,12 +35,16 @@ export const MonacoCodePane = ({
   onEditorApiReady,
 }) => {
   const editorRef = useRef(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const bindingRef = useRef(null);
+  const applyingYjsRef = useRef(false);
   const disposablesRef = useRef([]);
   const callbacksRef = useRef({
     onCursorChange,
     onMarkersChange,
     onAskFridayAction,
     onSaveShortcut,
+    onLocalTyping,
   });
 
   useEffect(() => {
@@ -43,8 +53,9 @@ export const MonacoCodePane = ({
       onMarkersChange,
       onAskFridayAction,
       onSaveShortcut,
+      onLocalTyping,
     };
-  }, [onCursorChange, onMarkersChange, onAskFridayAction, onSaveShortcut]);
+  }, [onCursorChange, onMarkersChange, onAskFridayAction, onSaveShortcut, onLocalTyping]);
 
   const disposeListeners = useCallback(() => {
     disposablesRef.current.forEach((d) => {
@@ -59,9 +70,18 @@ export const MonacoCodePane = ({
 
   useEffect(() => {
     return () => {
+      if (bindingRef.current) {
+        try {
+          bindingRef.current.destroy();
+        } catch {
+          // Ignore binding cleanup errors
+        }
+        bindingRef.current = null;
+      }
       disposeListeners();
       onEditorApiReady?.(null);
       editorRef.current = null;
+      setEditorReady(false);
     };
   }, [disposeListeners, onEditorApiReady]);
 
@@ -94,6 +114,7 @@ export const MonacoCodePane = ({
   const handleEditorDidMount = useCallback(
     (editor) => {
       editorRef.current = editor;
+      setEditorReady(true);
       disposeListeners();
 
       // Sync initial cursor & markers
@@ -282,6 +303,70 @@ export const MonacoCodePane = ({
     }
   }, [fileId, settings.tabSize, settings.insertSpaces]);
 
+  // Bind Yjs text + awareness to the active Monaco model once Hocuspocus finishes syncing
+  useEffect(() => {
+    const editor = editorRef.current;
+    if (!editorReady || !editor || !yText || !awareness || !isCollabSynced) {
+      if (bindingRef.current) {
+        try {
+          bindingRef.current.destroy();
+        } catch {
+          // ignore
+        }
+        bindingRef.current = null;
+      }
+      return undefined;
+    }
+
+    const model = editor.getModel();
+    if (!model || model.isDisposed()) {
+      return undefined;
+    }
+
+    if (bindingRef.current) {
+      try {
+        bindingRef.current.destroy();
+      } catch {
+        // ignore
+      }
+      bindingRef.current = null;
+    }
+
+    applyingYjsRef.current = true;
+    const binding = new MonacoBinding(yText, model, new Set([editor]), awareness);
+    bindingRef.current = binding;
+    applyingYjsRef.current = false;
+
+    const handleBeforeTx = (tr) => {
+      if (!tr.local) {
+        applyingYjsRef.current = true;
+      }
+    };
+    const handleAfterTx = (tr) => {
+      applyingYjsRef.current = false;
+      if (tr.local && tr.doc) {
+        callbacksRef.current.onLocalTyping?.();
+      }
+    };
+
+    const ydoc = yText.doc;
+    ydoc?.on('beforeTransaction', handleBeforeTx);
+    ydoc?.on('afterTransaction', handleAfterTx);
+
+    return () => {
+      ydoc?.off('beforeTransaction', handleBeforeTx);
+      ydoc?.off('afterTransaction', handleAfterTx);
+      try {
+        binding.destroy();
+      } catch {
+        // ignore
+      }
+      if (bindingRef.current === binding) {
+        bindingRef.current = null;
+      }
+    };
+  }, [editorReady, modelUriPath, yText, awareness, isCollabSynced]);
+
   const handleValidate = useCallback((markers) => {
     if (!Array.isArray(markers)) {
       callbacksRef.current.onMarkersChange?.({ errors: 0, warnings: 0, items: [] });
@@ -361,6 +446,8 @@ export const MonacoCodePane = ({
       contextmenu: true,
       mouseWheelZoom: false,
       wordBasedSuggestions: 'currentDocument',
+      readOnly: isReadOnly,
+      domReadOnly: isReadOnly,
     }),
     [
       settings.fontSize,
@@ -370,8 +457,11 @@ export const MonacoCodePane = ({
       settings.minimap,
       settings.lineNumbers,
       settings.renderWhitespace,
+      isReadOnly,
     ]
   );
+
+  const isCollabBound = Boolean(yText && awareness && isCollabSynced);
 
   return (
     <Editor
@@ -379,13 +469,16 @@ export const MonacoCodePane = ({
       width="100%"
       path={modelUriPath}
       language={language}
-      value={value}
+      value={isCollabBound ? undefined : value}
+      defaultValue={isCollabBound ? yText.toString() : undefined}
       theme={VOLAITILE_THEME_NAME}
       keepCurrentModel={true}
       saveViewState={true}
       loading={<EditorLoadingSkeleton />}
       options={editorOptions}
-      onChange={(nextValue) => onChange?.(fileId, nextValue ?? '')}
+      onChange={(nextValue) =>
+        onChange?.(fileId, nextValue ?? '', { isRemoteSync: applyingYjsRef.current })
+      }
       onMount={handleEditorDidMount}
       onValidate={handleValidate}
     />

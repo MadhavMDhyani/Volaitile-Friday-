@@ -7,6 +7,9 @@ export const EditorStatusBar = ({
   markers,
   settings,
   saveStatus,
+  collabStatus = 'disconnected',
+  collaboratorCount = 0,
+  isReadOnly = false,
   isBottomPanelOpen,
   onToggleBottomPanel,
   onOpenProblems,
@@ -55,6 +58,36 @@ export const EditorStatusBar = ({
             >
               Retry
             </button>
+          )}
+        </span>
+
+        {/* Collaboration indicator */}
+        <span
+          className="flex items-center gap-1.5 border-l border-white/[0.1] pl-2.5 text-[10px]"
+          title={`Real-time collaboration: ${collabStatus} (${collaboratorCount} connected)`}
+        >
+          <span
+            className={`h-1.5 w-1.5 rounded-full ${
+              collabStatus === 'connected'
+                ? 'bg-primary'
+                : collabStatus === 'connecting' || collabStatus === 'reconnecting'
+                ? 'bg-amber-400 animate-pulse'
+                : 'bg-white/30'
+            }`}
+          />
+          <span className={collabStatus === 'connected' ? 'text-text-secondary' : 'text-text-muted'}>
+            {collabStatus === 'connected'
+              ? `Live (${collaboratorCount})`
+              : collabStatus === 'reconnecting'
+              ? 'Reconnecting'
+              : collabStatus === 'connecting'
+              ? 'Joining...'
+              : 'Offline'}
+          </span>
+          {isReadOnly && (
+            <span className="rounded bg-amber-400/15 px-1 text-[9px] text-amber-300 border border-amber-400/30">
+              RO
+            </span>
           )}
         </span>
 

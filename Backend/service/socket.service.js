@@ -106,6 +106,7 @@ export const initSocket = (server) => {
 
     io = new Server(server, {
         maxHttpBufferSize: 100_000,
+        destroyUpgrade: false,
         cors: {
             origin: (origin, callback) => {
                 if (!origin) return callback(null, true);

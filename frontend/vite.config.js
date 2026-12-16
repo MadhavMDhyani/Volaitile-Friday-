@@ -4,6 +4,12 @@ import react from '@vitejs/plugin-react';
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  resolve: {
+    alias: {
+      // Allow y-monaco's deep internal path to resolve cleanly through monaco-editor's package exports
+      'monaco-editor/esm/vs/editor/editor.api.js': 'monaco-editor/editor/editor.api.js',
+    },
+  },
   build: {
     rollupOptions: {
       output: {

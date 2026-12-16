@@ -57,6 +57,16 @@ export const FileEditor = ({
   saveStatuses = {},
   isRecovered = false,
   isSidebarCollapsed = false,
+  collabStatus = 'disconnected',
+  isCollabSynced = false,
+  collaborators = [],
+  isReadOnly = false,
+  serverReadOnly = false,
+  yText = null,
+  awareness = null,
+  onToggleReadOnly,
+  onReconnectCollab,
+  onLocalTyping,
   onToggleSidebar,
   onSelectTab,
   onCloseTab,
@@ -164,10 +174,14 @@ export const FileEditor = ({
   }, []);
 
   const handleSaveShortcut = useCallback(() => {
+    if (isReadOnly) {
+      toast.info('Read-Only mode is enabled');
+      return;
+    }
     if (activeFile?._id) {
       onSaveContent?.(activeFile._id);
     }
-  }, [activeFile, onSaveContent]);
+  }, [activeFile, isReadOnly, onSaveContent, toast]);
 
   const handleCopyContent = useCallback(async () => {
     try {
@@ -209,6 +223,10 @@ export const FileEditor = ({
   const handleInsertCode = useCallback(
     (code) => {
       if (!activeFile?._id) return;
+      if (isReadOnly) {
+        toast.info('Disable Read-Only mode to insert AI code');
+        return;
+      }
       const inserted = editorApiRef.current?.insertAtCursor(code);
       if (!inserted) {
         const updated = (draftContent ? `${draftContent}\n\n` : '') + code;
@@ -216,12 +234,16 @@ export const FileEditor = ({
       }
       appendLog('Friday AI', `Inserted generated code into ${activeFile.name}`, 'success');
     },
-    [activeFile, appendLog, draftContent, onChangeContent]
+    [activeFile, appendLog, draftContent, isReadOnly, onChangeContent, toast]
   );
 
   const handleReplaceSelection = useCallback(
     (code) => {
       if (!activeFile?._id) return false;
+      if (isReadOnly) {
+        toast.info('Disable Read-Only mode to replace code');
+        return false;
+      }
       const replaced = editorApiRef.current?.replaceSelection(code);
       if (!replaced) {
         toast.info('Select code in the editor first, or use Insert at Cursor.');
@@ -230,17 +252,28 @@ export const FileEditor = ({
       appendLog('Friday AI', `Replaced selection in ${activeFile.name}`, 'success');
       return true;
     },
-    [activeFile, appendLog, toast]
+    [activeFile, appendLog, isReadOnly, toast]
   );
 
   const handleConfirmFullReplace = useCallback(
     (newCode) => {
       if (!activeFile?._id) return;
-      onChangeContent?.(activeFile._id, newCode);
+      if (isReadOnly) {
+        toast.info('Disable Read-Only mode to apply file changes');
+        return;
+      }
+      if (yText && isCollabSynced && yText.doc) {
+        yText.doc.transact(() => {
+          yText.delete(0, yText.length);
+          yText.insert(0, newCode);
+        }, 'friday-ai');
+      } else {
+        onChangeContent?.(activeFile._id, newCode);
+      }
       toast.success('Applied full-file replacement');
       appendLog('Friday AI', `Replaced full contents of ${activeFile.name}`, 'success');
     },
-    [activeFile, appendLog, onChangeContent, toast]
+    [activeFile, appendLog, isCollabSynced, isReadOnly, onChangeContent, toast, yText]
   );
 
   const handleToggleIndentation = useCallback(() => {
@@ -501,6 +534,19 @@ export const FileEditor = ({
         action: () => onToggleSidebar?.(),
       },
       {
+        id: 'toggle-readonly',
+        category: 'Collaboration',
+        label: serverReadOnly
+          ? 'Read-Only Mode (Enforced by Permissions)'
+          : isReadOnly
+          ? 'Switch to Read-Write Mode'
+          : 'Switch to Read-Only Mode',
+        icon: isReadOnly ? 'ri-lock-line' : 'ri-lock-unlock-line',
+        action: () => {
+          if (!serverReadOnly) onToggleReadOnly?.();
+        },
+      },
+      {
         id: 'monaco-palette',
         category: 'Editor',
         label: 'Monaco Quick Command Palette',
@@ -517,11 +563,14 @@ export const FileEditor = ({
       isAiAssistantOpen,
       isBottomPanelOpen,
       isFullscreen,
+      isReadOnly,
       isSidebarCollapsed,
       onCloseTab,
       onCycleTabs,
       onNewFile,
+      onToggleReadOnly,
       onToggleSidebar,
+      serverReadOnly,
       settings.minimap,
       settings.wordWrap,
       updateSettings,
@@ -594,6 +643,12 @@ export const FileEditor = ({
         activeFile={activeFile}
         language={language}
         saveStatus={saveStatus}
+        collabStatus={collabStatus}
+        collaborators={collaborators}
+        isReadOnly={isReadOnly}
+        serverReadOnly={serverReadOnly}
+        onToggleReadOnly={onToggleReadOnly}
+        onReconnectCollab={onReconnectCollab}
         onRetrySave={onRetrySave}
         onSave={() => onSaveContent?.(activeFile._id)}
         onCopy={handleCopyContent}
@@ -665,7 +720,12 @@ export const FileEditor = ({
               value={draftContent}
               language={language}
               settings={settings}
+              yText={yText}
+              awareness={awareness}
+              isCollabSynced={isCollabSynced}
+              isReadOnly={isReadOnly}
               onChange={onChangeContent}
+              onLocalTyping={onLocalTyping}
               onCursorChange={setCursorState}
               onMarkersChange={setMarkers}
               onAskFridayAction={handleAskFridayAction}
@@ -712,6 +772,9 @@ export const FileEditor = ({
         markers={markers}
         settings={settings}
         saveStatus={saveStatus}
+        collabStatus={collabStatus}
+        collaboratorCount={collaborators.length}
+        isReadOnly={isReadOnly}
         isBottomPanelOpen={isBottomPanelOpen}
         onToggleBottomPanel={() => setIsBottomPanelOpen((prev) => !prev)}
         onOpenProblems={() => {

@@ -1,5 +1,6 @@
 import { validationResult } from 'express-validator';
 import * as fileService from '../service/file.service.js';
+import { applyExternalContentUpdate, closeCollabFileRoom } from '../service/collab.service.js';
 
 export const getProjectFiles = async (req, res) => {
     const { projectId } = req.params;
@@ -65,6 +66,10 @@ export const updateProjectFile = async (req, res) => {
             userId: req.currentUserId,
         });
 
+        if (content !== undefined) {
+            await applyExternalContentUpdate(projectId, fileId, updated.content);
+        }
+
         return res.status(200).json({ file: updated });
     } catch (err) {
         console.error('updateProjectFile error:', err);
@@ -78,6 +83,7 @@ export const deleteProjectFile = async (req, res) => {
 
     try {
         await fileService.deleteFile({ fileId, projectId });
+        await closeCollabFileRoom(projectId, fileId);
         return res.status(200).json({ message: 'File deleted successfully' });
     } catch (err) {
         console.error('deleteProjectFile error:', err);

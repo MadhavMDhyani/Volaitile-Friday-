@@ -7,6 +7,7 @@ import { seedDefaultFiles } from '../service/file.service.js';
 import userModel from '../models/user.models.js';
 import { validationResult } from 'express-validator';
 import { evictUserFromProject, closeProjectRoom } from '../service/socket.service.js';
+import { evictCollabProjectUser, closeCollabProjectRooms } from '../service/collab.service.js';
 
 export const createProject = async (req, res) => {
     const errors = validationResult(req);
@@ -152,6 +153,7 @@ export const deleteProject = async (req, res) => {
         await Message.deleteMany({ projectId });
 
         await closeProjectRoom(projectId);
+        await closeCollabProjectRooms(projectId);
 
         return res.status(200).json({ message: 'Project deleted successfully' });
     } catch (err) {
@@ -209,6 +211,7 @@ export const removeMemberFromProject = async (req, res) => {
         await project.save();
 
         await evictUserFromProject(projectId, targetUserId);
+        await evictCollabProjectUser(projectId, targetUserId);
 
         const updatedProject = await projectModel.findById(projectId)
             .populate('owner', 'email _id')

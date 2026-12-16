@@ -4,11 +4,13 @@ import mongoose from 'mongoose';
 import app from './app.js';
 import redisService from './service/redis.service.js';
 import { initSocket, getIO } from './service/socket.service.js';
+import { initCollab, destroyCollab } from './service/collab.service.js';
 
 const port = process.env.PORT || 3000;
 
 const server = http.createServer(app);
 initSocket(server);
+initCollab(server);
 
 // Keep alive timeout set for reverse proxies / ALBs
 server.keepAliveTimeout = 65000;
@@ -35,6 +37,12 @@ export const gracefulShutdown = async (signal = 'SIGTERM') => {
         process.exit(1);
     }, 10000);
     forceExitTimer.unref();
+
+    try {
+        await destroyCollab();
+    } catch (collabErr) {
+        console.error('Error closing collaboration server:', collabErr);
+    }
 
     try {
         const io = getIO();

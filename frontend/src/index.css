@@ -439,3 +439,38 @@ select:focus-visible {
   border-radius: 10px !important;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
 }
+
+/* ── Yjs Collaborative Cursors & Selections ─────────────── */
+.yRemoteSelection {
+  background-color: rgba(18, 220, 239, 0.2);
+}
+
+.yRemoteSelectionHead {
+  position: relative;
+  border-left: 2px solid var(--accent);
+  box-sizing: border-box;
+  height: 100%;
+}
+
+.yRemoteSelectionHead::after {
+  position: absolute;
+  top: -1.3em;
+  left: -2px;
+  padding: 1px 6px;
+  border-radius: 4px 4px 4px 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 40;
+  opacity: 0.92;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.yRemoteSelectionHead:hover::after {
+  opacity: 1;
+  transform: translateY(-1px);
+}

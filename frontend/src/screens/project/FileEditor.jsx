@@ -629,8 +629,8 @@ export const FileEditor = ({
   );
 
   const containerClasses = isFullscreen
-    ? 'fixed inset-0 z-40 flex h-screen w-screen flex-col bg-bg text-white overflow-hidden'
-    : 'flex h-full w-full flex-col bg-bg/95 text-white overflow-hidden';
+    ? 'fixed inset-0 z-40 flex h-screen w-screen flex-col bg-bg text-text overflow-hidden'
+    : 'flex h-full w-full flex-col bg-bg text-text overflow-hidden';
 
   // Empty state when no file tab is active
   if (!activeFile) {
@@ -649,7 +649,7 @@ export const FileEditor = ({
           <div className="flex h-16 w-16 items-center justify-center rounded-[10px] border border-white/[0.1] bg-surface text-primary/70 mb-4">
             <i className="ri-code-box-line text-3xl" />
           </div>
-          <p className="text-sm font-medium text-white">Volaitile Friday IDE</p>
+          <p className="text-sm font-medium text-text">Volaitile Friday IDE</p>
           <p className="text-xs text-text-muted mt-1.5 max-w-sm leading-relaxed">
             Select a file from the explorer, create a new file, or open the command palette to begin editing.
           </p>
@@ -733,7 +733,7 @@ export const FileEditor = ({
             <i className="ri-history-line text-primary text-sm" />
             <span>
               Recovered unsaved edits for{' '}
-              <span className="font-mono text-white">{activeFile.name}</span> from local backup.
+              <span className="font-mono text-text">{activeFile.name}</span> from local backup.
             </span>
           </div>
           <div className="flex items-center gap-2">

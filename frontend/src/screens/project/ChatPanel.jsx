@@ -538,7 +538,7 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                   ) : (
                     <span className="font-mono truncate max-w-[150px] sm:max-w-[220px]" title={senderEmail}>{senderEmail}</span>
                   )}
-                  {formattedTime && <span className="text-xs text-white/35 tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
+                  {formattedTime && <span className="text-xs text-muted tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
                   {isOptimistic && (
                     <span className="text-xs text-primary/70 italic shrink-0">sending...</span>
                   )}

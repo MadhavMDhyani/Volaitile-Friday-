@@ -169,20 +169,21 @@ export const Dashboard = () => {
     <div className="min-h-screen bg-bg text-text flex flex-col font-sans selection:bg-highlight selection:text-highlight-fg">
       {/* Top Navigation Header */}
       <header className="sticky top-0 z-30 border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6 min-w-0">
-            <Logo size="md" to="/dashboard" />
-            <nav className="flex items-center gap-4 text-xs font-medium" aria-label="Main Navigation">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-3 py-2.5 sm:px-6 sm:py-3 lg:px-8">
+          <div className="flex items-center gap-3 sm:gap-6 min-w-0">
+            <Logo size="md" to="/dashboard" showWordmark={false} className="sm:hidden" />
+            <Logo size="md" to="/dashboard" className="hidden sm:inline-flex" />
+            <nav className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm font-medium" aria-label="Main Navigation">
               <Link
                 to="/dashboard"
-                className="text-primary border-b-2 border-primary pb-0.5 transition-colors"
+                className="text-primary border-b-2 border-primary pb-0.5 transition-colors whitespace-nowrap"
                 aria-current="page"
               >
                 Dashboard
               </Link>
               <Link
                 to="/"
-                className="text-muted hover:text-text transition-colors"
+                className="text-muted hover:text-text transition-colors whitespace-nowrap"
               >
                 Projects
               </Link>
@@ -197,9 +198,9 @@ export const Dashboard = () => {
       </header>
 
       {/* Main Container */}
-      <main className="mx-auto flex-1 w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-8">
+      <main className="mx-auto flex-1 w-full max-w-7xl px-4 py-5 sm:px-6 sm:py-7 lg:px-8 space-y-6">
         {/* Welcome Banner & Actions */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-text">

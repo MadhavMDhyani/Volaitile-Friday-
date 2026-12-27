@@ -72,7 +72,7 @@ export const EditorStatusBar = ({
                 ? 'bg-primary'
                 : collabStatus === 'connecting' || collabStatus === 'reconnecting'
                 ? 'bg-amber-400'
-                : 'bg-white/30'
+                : 'bg-raised'
             }`}
           />
           <span className={collabStatus === 'connected' ? 'text-text-secondary' : 'text-text-muted'}>
@@ -119,8 +119,8 @@ export const EditorStatusBar = ({
           onClick={onToggleBottomPanel}
           className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors cursor-pointer ${
             isBottomPanelOpen
-              ? 'bg-white/[0.1] text-white'
-              : 'text-text-muted hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-white/[0.1] text-text'
+              : 'text-text-muted hover:bg-white/[0.06] hover:text-text'
           }`}
           title={`Toggle Problems & Workspace Log (${formatShortcut('Ctrl+`')})`}
         >
@@ -166,7 +166,7 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onToggleIndentation}
-          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-text transition-colors cursor-pointer"
           title="Click to cycle indentation (2 spaces / 4 spaces / Tabs)"
         >
           {settings.insertSpaces ? `Spaces: ${settings.tabSize}` : `Tabs: ${settings.tabSize}`}
@@ -179,7 +179,7 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onToggleWordWrap}
-          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-text transition-colors cursor-pointer"
           title="Toggle Word Wrap"
         >
           Wrap: {settings.wordWrap ? 'On' : 'Off'}

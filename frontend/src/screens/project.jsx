@@ -165,7 +165,7 @@ export const Project = () => {
   // Loading State with Skeletons
   if (fetchStatus === 'loading') {
     return (
-      <div className="flex h-screen w-full flex-col bg-bg text-white font-sans">
+      <div className="flex h-screen w-full flex-col bg-bg text-text font-sans">
         <div className="flex h-12 items-center justify-between border-b border-white/[0.08] bg-surface px-4">
           <div className="flex items-center gap-3">
             <Skeleton width="28px" height="28px" rounded="rounded-[6px]" />

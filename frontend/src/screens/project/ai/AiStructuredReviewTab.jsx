@@ -11,7 +11,7 @@ const SEVERITY_STYLE = {
   High: 'border-orange-500/45 bg-orange-500/15 text-orange-300',
   Medium: 'border-amber-400/40 bg-amber-400/10 text-amber-300',
   Low: 'border-accent/40 bg-accent/10 text-accent',
-  Informational: 'border-white/20 bg-white/[0.06] text-text-secondary',
+  Informational: 'border-border bg-white/[0.06] text-text-secondary',
 };
 
 export const AiStructuredReviewTab = ({
@@ -150,7 +150,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeScope === 'selection'
                 ? 'border-accent/50 bg-accent/15 text-accent'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white'
+                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
             }`}
           >
             Selection
@@ -164,7 +164,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer ${
               activeScope === 'file'
                 ? 'border-primary/50 bg-primary/15 text-primary'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white'
+                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
             }`}
           >
             Current File
@@ -176,7 +176,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer disabled:opacity-40 ${
               activeScope === 'project'
                 ? 'border-primary/50 bg-primary/15 text-primary'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white'
+                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
             }`}
           >
             Project-Wide
@@ -236,8 +236,8 @@ export const AiStructuredReviewTab = ({
                     onClick={() => setSeverityFilter(sev)}
                     className={`rounded-md border px-1.5 py-0.5 font-mono text-xs cursor-pointer transition-colors ${
                       severityFilter === sev
-                        ? 'border-accent/60 bg-accent/15 text-white'
-                        : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white'
+                        ? 'border-accent/60 bg-accent/15 text-text'
+                        : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
                     }`}
                   >
                     {sev} ({count})
@@ -257,10 +257,10 @@ export const AiStructuredReviewTab = ({
             groupedByFile.map(([filePath, items]) => (
               <div
                 key={filePath}
-                className="rounded-[6px] border border-white/[0.1] bg-bg/90 overflow-hidden"
+                className="rounded-[6px] border border-white/[0.1] bg-bg overflow-hidden"
               >
                 <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs">
-                  <span className="truncate text-white" title={filePath}>
+                  <span className="truncate text-text" title={filePath}>
                     {filePath}
                   </span>
                   <span className="text-xs text-text-muted shrink-0">
@@ -298,7 +298,7 @@ export const AiStructuredReviewTab = ({
                                 {f.lineVerified ? ' ✓' : ''}
                               </button>
                             </div>
-                            <p className="font-medium text-white text-xs leading-snug">
+                            <p className="font-medium text-text text-xs leading-snug">
                               {f.title}
                             </p>
                           </div>
@@ -306,7 +306,7 @@ export const AiStructuredReviewTab = ({
                           <button
                             type="button"
                             onClick={() => toggleExpand(f.id)}
-                            className="rounded p-1 text-text-muted hover:text-white hover:bg-white/[0.06] cursor-pointer"
+                            className="rounded p-1 text-text-muted hover:text-text hover:bg-white/[0.06] cursor-pointer"
                             aria-label="Toggle finding details"
                           >
                             <i
@@ -369,7 +369,7 @@ export const AiStructuredReviewTab = ({
                           <button
                             type="button"
                             onClick={() => handleDismiss(f.id)}
-                            className="rounded-md border border-white/[0.08] px-2 py-0.5 font-mono text-xs text-text-muted hover:text-white cursor-pointer"
+                            className="rounded-md border border-white/[0.08] px-2 py-0.5 font-mono text-xs text-text-muted hover:text-text cursor-pointer"
                           >
                             Dismiss
                           </button>

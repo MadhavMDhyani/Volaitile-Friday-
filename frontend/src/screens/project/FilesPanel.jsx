@@ -909,7 +909,7 @@ export const FilesPanel = ({
 
   return (
     <div
-      className={`flex h-full w-full overflow-hidden bg-bg/95 ${
+      className={`flex h-full w-full overflow-hidden bg-bg ${
         isResizingExplorer ? 'select-none cursor-col-resize' : ''
       }`}
     >
@@ -918,7 +918,7 @@ export const FilesPanel = ({
         <>
           <aside
             style={{ width: `${explorerWidth}px` }}
-            className="flex shrink-0 bg-surface/80 flex-col overflow-hidden"
+            className="flex shrink-0 bg-surface flex-col overflow-hidden"
           >
         {/* Files Header & Add Button */}
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] px-3.5">
@@ -934,7 +934,7 @@ export const FilesPanel = ({
               setNewFilePath('');
               setIsNewFileModalOpen(true);
             }}
-            className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-white hover:border-primary/40 transition-all focus-ring"
+            className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-text hover:border-primary/40 transition-all focus-ring"
             title="Create new file"
             aria-label="Create new file"
           >
@@ -964,14 +964,14 @@ export const FilesPanel = ({
                     onClick={() => openFileTab(file._id)}
                     className={`group relative flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-xs font-mono transition-colors duration-150 cursor-pointer ${
                       isActive
-                        ? 'bg-white/[0.08] text-white font-medium border border-primary/30'
-                        : 'text-text-muted hover:bg-white/[0.04] hover:text-white border border-transparent'
+                        ? 'bg-white/[0.08] text-text font-medium border border-primary/30'
+                        : 'text-text-muted hover:bg-white/[0.04] hover:text-text border border-transparent'
                     }`}
                   >
                     {/* Active Bar indicator */}
                     {isActive && (
                       <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-raised"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-primary"
                         aria-hidden="true"
                       />
                     )}
@@ -991,7 +991,7 @@ export const FilesPanel = ({
                             if (e.key === 'Escape') setRenamingFileId(null);
                           }}
                           onBlur={() => handleConfirmRename(file._id)}
-                          className="w-full tile-input border-primary/50 px-1.5 py-0.5 text-xs text-white rounded-md outline-none"
+                          className="w-full tile-input border-primary/50 px-1.5 py-0.5 text-xs text-text rounded-md outline-none"
                         />
                       ) : (
                         <span className="truncate" title={file.path || file.name}>
@@ -1007,7 +1007,7 @@ export const FilesPanel = ({
                           <button
                             type="button"
                             onClick={(e) => handleStartRename(file, e)}
-                            className="p-1 text-text-faint hover:text-white rounded focus-ring"
+                            className="p-1 text-text-faint hover:text-text rounded focus-ring"
                             title="Rename file"
                             aria-label={`Rename ${file.name}`}
                           >
@@ -1149,7 +1149,7 @@ export const FilesPanel = ({
                 setNewFileError('');
               }}
               placeholder="e.g. server.js or utils/helper.js"
-              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
+              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-text placeholder:text-text-muted transition-all font-mono"
               autoFocus
               required
             />
@@ -1168,7 +1168,7 @@ export const FilesPanel = ({
               value={newFilePath}
               onChange={(e) => setNewFilePath(e.target.value)}
               placeholder="Defaults to file name (no leading slash)"
-              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
+              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-text placeholder:text-text-muted transition-all font-mono"
             />
             <p className="mt-1 text-xs text-text-faint">
               No &apos;..&apos;, no leading slashes, max 200 characters.
@@ -1218,7 +1218,7 @@ export const FilesPanel = ({
         <div className="space-y-4">
           <p className="text-sm text-text-secondary leading-relaxed">
             Do you want to save your changes to{' '}
-            <span className="font-mono text-white">
+            <span className="font-mono text-text">
               {pendingCloseFile?.path || pendingCloseFile?.name || 'this file'}
             </span>{' '}
             before closing?

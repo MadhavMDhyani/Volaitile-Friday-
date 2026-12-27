@@ -23,8 +23,8 @@ export const BottomWorkspacePanel = ({
             onClick={() => onChangeTab?.('problems')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
               activeTab === 'problems'
-                ? 'bg-white/[0.08] text-white'
-                : 'text-text-muted hover:text-white'
+                ? 'bg-white/[0.08] text-text'
+                : 'text-text-muted hover:text-text'
             }`}
           >
             <span>Problems</span>
@@ -44,8 +44,8 @@ export const BottomWorkspacePanel = ({
             onClick={() => onChangeTab?.('console')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
               activeTab === 'console'
-                ? 'bg-white/[0.08] text-white'
-                : 'text-text-muted hover:text-white'
+                ? 'bg-white/[0.08] text-text'
+                : 'text-text-muted hover:text-text'
             }`}
           >
             <span>Workspace Log</span>
@@ -60,7 +60,7 @@ export const BottomWorkspacePanel = ({
             <button
               type="button"
               onClick={onClearLogs}
-              className="rounded px-2 py-0.5 text-xs text-text-muted hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+              className="rounded px-2 py-0.5 text-xs text-text-muted hover:bg-white/[0.06] hover:text-text transition-colors cursor-pointer"
             >
               Clear
             </button>
@@ -68,7 +68,7 @@ export const BottomWorkspacePanel = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-5 w-5 items-center justify-center rounded text-text-muted hover:bg-white/[0.08] hover:text-white transition-colors focus-ring cursor-pointer"
+            className="flex h-5 w-5 items-center justify-center rounded text-text-muted hover:bg-white/[0.08] hover:text-text transition-colors focus-ring cursor-pointer"
             title="Close Panel"
             aria-label="Close bottom panel"
           >

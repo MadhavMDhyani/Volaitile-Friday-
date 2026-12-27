@@ -68,29 +68,25 @@ export const StatCards = ({
   const ownedPercent = totalProjects > 0 ? Math.round((ownedCount / totalProjects) * 100) : 0;
 
   return (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:gap-4">
-      <div className="tile rounded-[10px] p-5">
-        <div className="flex items-center justify-between mb-3">
+    <div className="grid grid-cols-2 lg:grid-cols-4 border border-border rounded-[10px] bg-surface divide-y sm:divide-y-0 sm:divide-x divide-border overflow-hidden">
+      <div className="p-4">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-mono text-muted">Total Projects</span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-raised text-primary">
-            <i className="ri-folder-3-line text-sm" />
-          </div>
+          <i className="ri-folder-3-line text-sm text-primary" />
         </div>
-        <div className="font-mono text-2xl font-medium tracking-tight text-text tabular-nums">
+        <div className="font-mono text-xl sm:text-2xl font-medium tracking-tight text-text tabular-nums">
           {totalProjects}
         </div>
-        <p className="mt-1 text-xs text-muted">Active developer workspaces</p>
+        <p className="mt-1 text-xs text-muted">Developer workspaces</p>
       </div>
 
-      <div className="tile rounded-[10px] p-5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="p-4 border-l border-border lg:border-l-0">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-mono text-muted">Ownership</span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-raised text-text">
-            <i className="ri-shield-user-line text-sm" />
-          </div>
+          <i className="ri-shield-user-line text-sm text-text" />
         </div>
         <div className="flex items-baseline gap-2">
-          <span className="font-mono text-2xl font-medium tracking-tight text-text tabular-nums">{ownedCount}</span>
+          <span className="font-mono text-xl sm:text-2xl font-medium tracking-tight text-text tabular-nums">{ownedCount}</span>
           <span className="text-xs font-mono text-muted tabular-nums">/ {totalProjects} owned</span>
         </div>
         <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-raised">
@@ -99,12 +95,10 @@ export const StatCards = ({
         <p className="mt-1.5 text-xs text-muted tabular-nums">{ownedCount} owned · {memberCount} shared</p>
       </div>
 
-      <div className="tile rounded-[10px] p-5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="p-4 border-t lg:border-t-0 border-border">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-mono text-muted">Codebase</span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-raised text-text">
-            <i className="ri-code-box-line text-sm" />
-          </div>
+          <i className="ri-code-box-line text-sm text-text" />
         </div>
         {projectStats.loading ? (
           <div className="space-y-1.5">
@@ -113,29 +107,27 @@ export const StatCards = ({
           </div>
         ) : (
           <>
-            <div className="font-mono text-2xl font-medium tracking-tight text-text tabular-nums">
+            <div className="font-mono text-xl sm:text-2xl font-medium tracking-tight text-text tabular-nums">
               {projectStats.totalFiles.toLocaleString()}{' '}
               <span className="text-sm font-normal text-muted">files</span>
             </div>
             <p className="mt-1 font-mono text-xs text-muted tabular-nums">
-              {projectStats.totalLines.toLocaleString()} lines of code
+              {projectStats.totalLines.toLocaleString()} lines
             </p>
           </>
         )}
       </div>
 
-      <div className="tile rounded-[10px] p-5">
-        <div className="flex items-center justify-between mb-3">
+      <div className="p-4 border-t border-l lg:border-t-0 lg:border-l-0 border-border">
+        <div className="flex items-center justify-between mb-2">
           <span className="text-xs font-mono text-muted">Collaborators</span>
-          <div className="flex h-8 w-8 items-center justify-center rounded-[6px] bg-raised text-primary">
-            <i className="ri-team-line text-sm" />
-          </div>
+          <i className="ri-team-line text-sm text-primary" />
         </div>
-        <div className="font-mono text-2xl font-medium tracking-tight text-text tabular-nums">
+        <div className="font-mono text-xl sm:text-2xl font-medium tracking-tight text-text tabular-nums">
           {uniqueCollaborators.size}
         </div>
         <p className="mt-1 text-xs text-muted tabular-nums">
-          {uniqueCollaborators.size === 1 ? 'Peer collaborator' : 'Peer collaborators across projects'}
+          {uniqueCollaborators.size === 1 ? 'Peer collaborator' : 'Peer collaborators'}
         </p>
       </div>
     </div>

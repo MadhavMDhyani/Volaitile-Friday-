@@ -495,7 +495,7 @@ export const AiCodeAssistant = ({
 
   return (
     <aside
-      className="flex h-full w-full flex-col bg-surface text-white animate-fade-in overflow-hidden z-20"
+      className="flex h-full w-full flex-col bg-surface text-text animate-fade-in overflow-hidden z-20"
       aria-label="Friday AI Code Assistant"
     >
       {/* Header */}
@@ -504,7 +504,7 @@ export const AiCodeAssistant = ({
           <div className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-primary/15 text-primary border border-primary/30">
             <i className="ri-sparkling-fill text-xs" />
           </div>
-          <span className="font-mono text-xs font-medium text-white flex items-center gap-1.5">
+          <span className="font-mono text-xs font-medium text-text flex items-center gap-1.5">
             Friday AI
             <span className="text-xs font-sans text-accent rounded px-1.5 py-0.2 bg-accent/10 border border-accent/25">
               2.0
@@ -516,14 +516,14 @@ export const AiCodeAssistant = ({
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="rounded-[6px] border border-white/[0.12] bg-white/[0.04] px-2 py-1 font-mono text-xs text-white outline-none hover:border-white/25 focus:border-accent transition-all max-w-[130px]"
+            className="rounded-[6px] border border-white/[0.12] bg-white/[0.04] px-2 py-1 font-mono text-xs text-text outline-none hover:border-border focus:border-accent transition-all max-w-[130px]"
             aria-label="Select AI Model"
           >
-            <option value="auto" className="bg-bg text-white">
+            <option value="auto" className="bg-bg text-text">
               Auto (Smart)
             </option>
             {availableModels.map((m) => (
-              <option key={m.id} value={m.id} className="bg-bg text-white">
+              <option key={m.id} value={m.id} className="bg-bg text-text">
                 {m.label} ({m.speed})
               </option>
             ))}
@@ -532,7 +532,7 @@ export const AiCodeAssistant = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors focus-ring cursor-pointer"
+            className="flex h-7 w-7 items-center justify-center rounded-[6px] text-text-muted hover:text-text hover:bg-white/[0.08] transition-colors focus-ring cursor-pointer"
             title="Close AI Assistant"
             aria-label="Close AI Assistant"
           >
@@ -556,7 +556,7 @@ export const AiCodeAssistant = ({
             className={`flex items-center justify-center gap-1 rounded-[6px] py-1.5 text-xs font-medium transition-all cursor-pointer ${
               mode === tab.id
                 ? `bg-white/[0.1] ${tab.accent} border border-white/[0.12] `
-                : 'text-text-muted hover:text-white hover:bg-white/[0.04]'
+                : 'text-text-muted hover:text-text hover:bg-white/[0.04]'
             }`}
           >
             <i className={`${tab.icon} text-xs`} />
@@ -610,7 +610,7 @@ export const AiCodeAssistant = ({
                   onClick={() =>
                     runChatStream({ userText: preset.text, action: preset.action })
                   }
-                  className="rounded-md border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 text-text-secondary hover:border-primary/40 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                  className="rounded-md border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 text-text-secondary hover:border-primary/40 hover:text-text transition-colors cursor-pointer disabled:opacity-40"
                 >
                   {preset.label}
                 </button>
@@ -625,7 +625,7 @@ export const AiCodeAssistant = ({
                 <div className="flex h-11 w-11 items-center justify-center rounded-[10px] border border-primary/25 bg-primary/10 text-primary mb-2.5">
                   <i className="ri-sparkling-2-line text-xl" />
                 </div>
-                <p className="text-xs font-medium text-white">Friday AI 2.0 Assistant</p>
+                <p className="text-xs font-medium text-text">Friday AI 2.0 Assistant</p>
                 <p className="mt-1 text-xs text-text-muted leading-relaxed">
                   Ask about architecture, authentication, bugs, endpoints, or select code in Monaco and click an action above.
                 </p>
@@ -641,7 +641,7 @@ export const AiCodeAssistant = ({
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 font-mono text-xs text-text-muted">
-                    <span className={m.role === 'user' ? 'text-white' : 'text-primary'}>
+                    <span className={m.role === 'user' ? 'text-text' : 'text-primary'}>
                       {m.role === 'user' ? 'You' : `Friday · ${m.model || 'auto'}`}
                     </span>
                     <div className="flex items-center gap-2">
@@ -650,7 +650,7 @@ export const AiCodeAssistant = ({
                         <button
                           type="button"
                           onClick={() => copyToClipboard(m.text, m.id)}
-                          className="text-text-muted hover:text-white cursor-pointer"
+                          className="text-text-muted hover:text-text cursor-pointer"
                           title="Copy entire response"
                         >
                           {copiedIndex === m.id ? 'Copied' : 'Copy'}
@@ -718,7 +718,7 @@ export const AiCodeAssistant = ({
                   <button
                     type="button"
                     onClick={handleRegenerateLast}
-                    className="flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-text-secondary hover:text-white cursor-pointer"
+                    className="flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-text-secondary hover:text-text cursor-pointer"
                   >
                     <i className="ri-refresh-line text-xs" />
                     Regenerate
@@ -763,7 +763,7 @@ export const AiCodeAssistant = ({
                 }}
                 rows={2}
                 placeholder="Ask Friday about your project or active file..."
-                className="flex-1 rounded-[6px] border border-white/[0.12] bg-bg px-3 py-2 text-xs text-white placeholder-white/30 outline-none focus:border-accent resize-none"
+                className="flex-1 rounded-[6px] border border-white/[0.12] bg-bg px-3 py-2 text-xs text-text placeholder-white/30 outline-none focus:border-accent resize-none"
               />
               <Button
                 type="submit"
@@ -786,7 +786,7 @@ export const AiCodeAssistant = ({
           {mode === 'generate' && (
             <div className="space-y-3 animate-fade-in">
               <div className="flex items-center justify-between text-xs text-text-muted">
-                <span className="font-medium text-white flex items-center gap-1.5">
+                <span className="font-medium text-text flex items-center gap-1.5">
                   <i className="ri-magic-line text-primary" />
                   Prompt for {activeFile?.name || 'current file'}
                 </span>
@@ -804,7 +804,7 @@ export const AiCodeAssistant = ({
                     <button
                       type="button"
                       onClick={() => setAttachedCode('')}
-                      className="text-text-muted hover:text-white shrink-0 cursor-pointer"
+                      className="text-text-muted hover:text-text shrink-0 cursor-pointer"
                     >
                       Clear
                     </button>
@@ -823,7 +823,7 @@ export const AiCodeAssistant = ({
                 }}
                 placeholder="e.g. Refactor this function to handle retries cleanly, or generate a validation helper..."
                 rows={4}
-                className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
+                className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-text placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
               />
 
               <div className="space-y-1.5">
@@ -832,7 +832,7 @@ export const AiCodeAssistant = ({
                     type="checkbox"
                     checked={includeFileContext}
                     onChange={(e) => setIncludeFileContext(e.target.checked)}
-                    className="rounded border-white/20 bg-white/5 accent-primary"
+                    className="rounded border-border bg-raised accent-primary"
                   />
                   <span>Include {hasSelection ? 'selected code' : 'current file'} as context</span>
                 </label>
@@ -842,7 +842,7 @@ export const AiCodeAssistant = ({
                     type="checkbox"
                     checked={includeProjectContext}
                     onChange={(e) => setIncludeProjectContext(e.target.checked)}
-                    className="rounded border-white/20 bg-white/5 accent-accent"
+                    className="rounded border-border bg-raised accent-accent"
                   />
                   <span>Include indexed project architecture context</span>
                 </label>
@@ -856,7 +856,7 @@ export const AiCodeAssistant = ({
                   <select
                     value={language}
                     onChange={(e) => setUserLanguage(e.target.value)}
-                    className="w-full rounded-[6px] border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
+                    className="w-full rounded-[6px] border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-text outline-none hover:border-border focus:border-accent"
                   >
                     <option value="javascript" className="bg-bg">JavaScript</option>
                     <option value="typescript" className="bg-bg">TypeScript</option>
@@ -880,7 +880,7 @@ export const AiCodeAssistant = ({
                   <select
                     value={framework}
                     onChange={(e) => setUserFramework(e.target.value)}
-                    className="w-full rounded-[6px] border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
+                    className="w-full rounded-[6px] border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-text outline-none hover:border-border focus:border-accent"
                   >
                     <option value="express" className="bg-bg">Express</option>
                     <option value="react" className="bg-bg">React</option>
@@ -947,7 +947,7 @@ export const AiCodeAssistant = ({
                       onClick={() =>
                         copyToClipboard(extractFirstCodeBlock(generatedResult.code), 1)
                       }
-                      className="px-2 py-0.5 rounded text-xs text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors shrink-0 cursor-pointer"
+                      className="px-2 py-0.5 rounded text-xs text-text-muted hover:text-text hover:bg-white/[0.08] transition-colors shrink-0 cursor-pointer"
                     >
                       {copiedIndex === 1 ? 'Copied!' : 'Copy Code'}
                     </button>
@@ -1043,7 +1043,7 @@ export const AiCodeAssistant = ({
       {/* Footer Info */}
       <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] px-4 py-1.5 text-xs font-mono text-text-faint flex items-center justify-between">
         <span>
-          <kbd className="rounded border border-white/20 bg-white/10 px-1 text-xs text-text-muted">
+          <kbd className="rounded border border-border bg-raised px-1 text-xs text-text-muted">
             {formatShortcut('Ctrl+I')}
           </kbd>{' '}
           to toggle

@@ -24,7 +24,7 @@ export const EditorTabs = ({
   }
 
   return (
-    <div className="flex h-9 shrink-0 items-center border-b border-white/[0.08] bg-bg/95 select-none">
+    <div className="flex h-9 shrink-0 items-center border-b border-white/[0.08] bg-bg select-none">
       <div
         ref={scrollContainerRef}
         onWheel={handleWheel}
@@ -61,7 +61,7 @@ export const EditorTabs = ({
               title={file.path || file.name}
               className={`group relative flex h-full max-w-[200px] min-w-[110px] shrink-0 cursor-pointer items-center gap-2 border-r border-white/[0.06] px-3 text-xs font-mono transition-colors ${
                 isActive
-                  ? 'bg-surface text-white'
+                  ? 'bg-surface text-text'
                   : 'bg-transparent text-text-muted hover:bg-white/[0.03] hover:text-text-secondary'
               }`}
             >
@@ -104,7 +104,7 @@ export const EditorTabs = ({
                     e.stopPropagation();
                     onCloseTab?.(file._id);
                   }}
-                  className={`flex h-4 w-4 items-center justify-center rounded transition-opacity hover:bg-white/[0.1] hover:text-white focus-ring ${
+                  className={`flex h-4 w-4 items-center justify-center rounded transition-opacity hover:bg-white/[0.1] hover:text-text focus-ring ${
                     isActive
                       ? 'opacity-80 hover:opacity-100'
                       : 'opacity-0 group-hover:opacity-100'
@@ -124,7 +124,7 @@ export const EditorTabs = ({
         <button
           type="button"
           onClick={onNewFile}
-          className="flex h-full w-9 shrink-0 items-center justify-center border-l border-white/[0.06] text-text-muted hover:bg-white/[0.04] hover:text-white transition-colors focus-ring"
+          className="flex h-full w-9 shrink-0 items-center justify-center border-l border-white/[0.06] text-text-muted hover:bg-white/[0.04] hover:text-text transition-colors focus-ring"
           title="New File"
           aria-label="Create new file"
         >

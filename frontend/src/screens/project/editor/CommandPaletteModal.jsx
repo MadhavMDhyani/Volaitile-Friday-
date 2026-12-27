@@ -107,7 +107,7 @@ export const CommandPaletteModal = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl overflow-hidden rounded-[10px] border border-glass-border bg-raised/95 animate-scale-in"
+        className="w-full max-w-xl overflow-hidden rounded-[10px] border border-glass-border bg-raised animate-scale-in"
       >
         {/* Search Input */}
         <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3">
@@ -121,7 +121,7 @@ export const CommandPaletteModal = ({
               setSelectedIndex(0);
             }}
             placeholder="Type a command or search project files..."
-            className="w-full bg-transparent font-mono text-xs text-white placeholder:text-text-muted outline-none"
+            className="w-full bg-transparent font-mono text-xs text-text placeholder:text-text-muted outline-none"
           />
           <kbd className="rounded border border-white/[0.15] bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-text-muted">
             ESC
@@ -148,7 +148,7 @@ export const CommandPaletteModal = ({
                   }}
                   className={`flex w-full items-center justify-between gap-3 rounded-[6px] px-3 py-2 text-left text-xs transition-colors ${
                     isSelected
-                      ? 'bg-primary/15 text-white border border-primary/30'
+                      ? 'bg-primary/15 text-text border border-primary/30'
                       : 'text-text-secondary hover:bg-white/[0.04] border border-transparent'
                   }`}
                 >

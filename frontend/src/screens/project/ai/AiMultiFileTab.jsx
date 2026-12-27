@@ -179,7 +179,7 @@ export const AiMultiFileTab = ({
   return (
     <div className="space-y-3 animate-fade-in">
       <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-3 text-xs leading-relaxed text-text-muted">
-        <div className="flex items-center gap-1.5 font-medium text-white mb-1">
+        <div className="flex items-center gap-1.5 font-medium text-text mb-1">
           <i className="ri-git-branch-line text-accent" />
           Safe Multi-File Planning
         </div>
@@ -192,7 +192,7 @@ export const AiMultiFileTab = ({
           onChange={(e) => setInstruction(e.target.value)}
           placeholder="e.g. Add input validation middleware in backend and connect the API error handling in frontend..."
           rows={4}
-          className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
+          className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-text placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
         />
 
         <Button
@@ -229,7 +229,7 @@ export const AiMultiFileTab = ({
                     key={`${cf.fileId}-${cf.path}`}
                     type="button"
                     onClick={() => onJumpToFileLine?.(cf.path, cf.startLine || 1)}
-                    className="rounded-md border border-white/[0.1] bg-bg px-2 py-0.5 font-mono text-xs text-text-secondary hover:border-accent/50 hover:text-white cursor-pointer"
+                    className="rounded-md border border-white/[0.1] bg-bg px-2 py-0.5 font-mono text-xs text-text-secondary hover:border-accent/50 hover:text-text cursor-pointer"
                   >
                     {cf.path}
                     {cf.startLine ? `:L${cf.startLine}-${cf.endLine}` : ''}
@@ -276,7 +276,7 @@ export const AiMultiFileTab = ({
                         >
                           {op.type}
                         </span>
-                        <span className="font-mono text-xs text-white truncate">
+                        <span className="font-mono text-xs text-text truncate">
                           {op.filePath}
                           {op.newPath ? ` → ${op.newPath}` : ''}
                         </span>

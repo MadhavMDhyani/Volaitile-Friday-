@@ -45,7 +45,7 @@ export const AccountMenu = () => {
           <div className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary font-mono text-xs font-medium text-primary-fg">
             {initial}
           </div>
-          <span className="inline font-mono font-medium max-w-[160px] truncate text-left">
+          <span className="hidden sm:inline font-mono font-medium max-w-[160px] truncate text-left">
             {user?.email || 'Account'}
           </span>
           <i

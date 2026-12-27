@@ -10,12 +10,24 @@ const userSchema = new mongoose.Schema({
         trim: true,
         lowercase: true,
         minlength: [6, 'Email must be at least 6 characters long'],
-        maxlength: [50, 'Email must be at most 50 characters long'],
+        maxlength: [254, 'Email must be at most 254 characters long'],
     },
     password: {
         type: String,
-        required: true,
+        required: function () {
+            return !this.googleId && !this.githubId;
+        },
         select: false,
+    },
+    googleId: {
+        type: String,
+        unique: true,
+        sparse: true,
+    },
+    githubId: {
+        type: String,
+        unique: true,
+        sparse: true,
     },
 });
 
@@ -24,6 +36,7 @@ userSchema.statics.hashPassword = async function (password) {
 };
 
 userSchema.methods.isValidPassword = async function (password) {
+    if (!this.password || !password) return false;
     return await bcrypt.compare(password, this.password);
 };
 

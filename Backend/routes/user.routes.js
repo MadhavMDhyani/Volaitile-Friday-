@@ -3,6 +3,7 @@ import rateLimit from 'express-rate-limit';
 import { body } from 'express-validator';
 import * as userController from '../controllers/user.controller.js';
 import * as authMiddleware from '../middleware/auth.middleware.js';
+import oauthRoutes from './oauth.routes.js';
 
 const router = Router();
 
@@ -55,6 +56,8 @@ router.post(
     ],
     userController.loginController
 );
+
+router.use('/oauth', oauthRoutes);
 
 router.get('/search', authMiddleware.authUser, searchLimiter, userController.searchUsersController);
 router.put('/change-password', authMiddleware.authUser, loginLimiter, userController.changePasswordController);

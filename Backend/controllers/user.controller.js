@@ -19,7 +19,9 @@ export const createUserController = async (req, res) => {
         const token = user.generateJWT();
 
         const userObj = user.toObject ? user.toObject() : { ...user._doc };
+        const hasPassword = Boolean(userObj.password);
         delete userObj.password;
+        userObj.hasPassword = hasPassword;
 
         return res.status(201).json({ user: userObj, token });
     } catch (error) {
@@ -79,7 +81,9 @@ export const loginController = async (req, res) => {
         const token = user.generateJWT();
 
         const userObj = user.toObject ? user.toObject() : { ...user._doc };
+        const hasPassword = Boolean(userObj.password);
         delete userObj.password;
+        userObj.hasPassword = hasPassword;
 
         return res.status(200).json({ user: userObj, token });
     } catch (err) {
@@ -94,11 +98,11 @@ export const profileController = async (req, res) => {
         let user = null;
 
         if (userId && mongoose.Types.ObjectId.isValid(userId)) {
-            user = await userModel.findById(userId).select('_id email');
+            user = await userModel.findById(userId).select('_id email +password');
         }
 
         if (!user && req.user?.email) {
-            user = await userModel.findOne({ email: req.user.email }).select('_id email');
+            user = await userModel.findOne({ email: req.user.email }).select('_id email +password');
         }
 
         if (!user) {
@@ -109,6 +113,7 @@ export const profileController = async (req, res) => {
             user: {
                 _id: user._id,
                 email: user.email,
+                hasPassword: Boolean(user.password),
             },
         });
     } catch (err) {
@@ -190,6 +195,12 @@ export const changePasswordController = async (req, res) => {
         const user = await userModel.findById(req.user._id).select('+password');
         if (!user) {
             return res.status(404).json({ error: 'User not found' });
+        }
+
+        if (!user.password) {
+            return res.status(400).json({
+                error: 'Password changes are unavailable for accounts created with Google or GitHub',
+            });
         }
 
         const isMatch = await user.isValidPassword(currentPassword);

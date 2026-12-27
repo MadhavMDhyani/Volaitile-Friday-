@@ -1,4 +1,3 @@
-import Reveal from './Reveal';
 
 const PILLARS = [
   {
@@ -63,8 +62,8 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
     <div className={compact ? 'space-y-6' : 'space-y-12'}>
       {/* Pitch Header */}
       <div>
-        <Reveal delay={0} immediate={compact}>
-          <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+        
+          <span className="text-xs font-mono font-medium text-primary font-medium">
             ABOUT VOLAITILE FRIDAY
           </span>
           <TitleTag className="mt-2 text-2xl sm:text-3xl font-medium tracking-tight text-text leading-tight">
@@ -73,26 +72,25 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
           <p className="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
             Volaitile Friday eliminates the constant context-switching between separate code editors, external team chat windows, and AI browser tabs. We bring live code, real-time teammates, and project-aware AI together on a single canvas.
           </p>
-        </Reveal>
+        
       </div>
 
       {/* Three Pillars */}
       <div>
-        <Reveal delay={40} immediate={compact}>
+        
           <div className="mb-3">
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               CORE ARCHITECTURE
             </span>
             <h3 className="text-lg font-medium tracking-tight text-text">
               The Three Pillars
             </h3>
           </div>
-        </Reveal>
+        
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-          {PILLARS.map((pillar, idx) => (
-            <Reveal key={pillar.title} delay={idx * 60} immediate={compact} transformOnly={true}>
-              <div className="h-full rounded-[10px] tile p-4 sm:p-5 flex flex-col justify-between hover:border-border transition-all duration-200">
+          {PILLARS.map((pillar) => (
+              <div key={pillar.title} className="h-full rounded-[10px] tile p-4 sm:p-5 flex flex-col justify-between hover:border-border transition-all duration-200">
                 <div>
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex h-9 w-9 items-center justify-center rounded-[6px] tile border-primary/30 text-primary">
@@ -108,16 +106,16 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
                   </p>
                 </div>
               </div>
-            </Reveal>
+            
           ))}
         </div>
       </div>
 
       {/* Audience & Fit */}
       <div>
-        <Reveal delay={80} immediate={compact}>
+        
           <div className="rounded-[10px] tile border border-border p-5 sm:p-6">
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               AUDIENCE &amp; FIT
             </span>
             <h3 className="mt-1 text-lg font-medium tracking-tight text-text">
@@ -137,14 +135,14 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
               ))}
             </div>
           </div>
-        </Reveal>
+        
       </div>
 
       {/* Tech Stack */}
       <div>
-        <Reveal delay={100} immediate={compact}>
+        
           <div className="mb-3">
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               TECH STACK
             </span>
             <h3 className="text-lg font-medium tracking-tight text-text">
@@ -164,7 +162,7 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
               </div>
             ))}
           </div>
-        </Reveal>
+        
       </div>
     </div>
   );

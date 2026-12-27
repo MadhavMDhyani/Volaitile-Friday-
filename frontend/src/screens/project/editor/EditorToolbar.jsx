@@ -64,7 +64,7 @@ export const EditorToolbar = ({
       case 'unsaved':
         return (
           <span className="flex items-center gap-1.5 text-text-secondary font-mono text-xs">
-            <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary" />
             <span>Unsaved changes</span>
           </span>
         );
@@ -205,7 +205,7 @@ export const EditorToolbar = ({
           {isSettingsOpen && (
             <div className="absolute right-0 top-9 z-50 w-64 rounded-[10px] border border-glass-border bg-raised/95 p-3.5 animate-scale-in text-xs">
               <div className="mb-2.5 flex items-center justify-between border-b border-white/[0.08] pb-2">
-                <span className="font-mono text-xs font-medium uppercase tracking-wider text-text-secondary">
+                <span className="font-mono text-xs font-medium font-medium text-text-secondary">
                   Editor Settings
                 </span>
                 <button

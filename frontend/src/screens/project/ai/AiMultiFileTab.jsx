@@ -220,7 +220,7 @@ export const AiMultiFileTab = ({
           {/* Context Chips */}
           {Array.isArray(plan.usedContextFiles) && plan.usedContextFiles.length > 0 && (
             <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-2.5 space-y-1.5">
-              <span className="font-mono text-xs uppercase tracking-wider text-text-faint block">
+              <span className="font-mono text-xs font-medium text-text-faint block">
                 Context Analyzed ({plan.usedContextFiles.length} files)
               </span>
               <div className="flex flex-wrap gap-1">

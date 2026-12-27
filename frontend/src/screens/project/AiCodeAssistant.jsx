@@ -926,7 +926,7 @@ export const AiCodeAssistant = ({
                     <div className="flex items-center gap-2 min-w-0">
                       <span
                         className={`h-1.5 w-1.5 rounded-full shrink-0 ${
-                          generatedResult.streaming ? 'bg-accent animate-pulse' : 'bg-primary'
+                          generatedResult.streaming ? 'bg-accent' : 'bg-primary'
                         }`}
                       />
                       <span className="text-text-secondary truncate">

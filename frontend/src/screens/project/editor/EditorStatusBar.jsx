@@ -35,9 +35,9 @@ export const EditorStatusBar = ({
               saveStatus === 'error'
                 ? 'bg-red-400'
                 : saveStatus === 'saving'
-                ? 'bg-accent animate-pulse'
+                ? 'bg-accent'
                 : saveStatus === 'unsaved'
-                ? 'bg-primary animate-pulse'
+                ? 'bg-primary'
                 : 'bg-primary/70'
             }`}
           />
@@ -71,7 +71,7 @@ export const EditorStatusBar = ({
               collabStatus === 'connected'
                 ? 'bg-primary'
                 : collabStatus === 'connecting' || collabStatus === 'reconnecting'
-                ? 'bg-amber-400 animate-pulse'
+                ? 'bg-amber-400'
                 : 'bg-white/30'
             }`}
           />

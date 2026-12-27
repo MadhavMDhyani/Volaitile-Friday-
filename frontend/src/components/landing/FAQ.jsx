@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import Reveal from './Reveal';
 
 const FAQ_ITEMS = [
   {
@@ -36,8 +35,8 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
     <section id="faq" className={compact ? 'space-y-4' : `${isPage ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
       <div className={compact ? 'w-full' : 'mx-auto max-w-4xl px-4 sm:px-6 lg:px-8'}>
         <div className={compact ? 'mb-4 text-left' : 'text-center mb-16'}>
-          <Reveal delay={0} immediate={compact}>
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+          
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               GOT QUESTIONS?
             </span>
             <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
@@ -46,7 +45,7 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
             <p className="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
               Clear, honest answers about our tech stack, security, and hosting.
             </p>
-          </Reveal>
+          
         </div>
 
         <div className={compact ? 'space-y-2.5' : 'space-y-3.5'}>
@@ -56,7 +55,7 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
             const headerId = `faq-header-${idx}`;
 
             return (
-              <Reveal key={item.q} delay={idx * 60} immediate={compact} transformOnly={true}>
+              
                 <div className="rounded-[10px] tile border border-border overflow-hidden transition-all duration-200">
                   <button
                     id={headerId}
@@ -88,7 +87,7 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
                     </div>
                   )}
                 </div>
-              </Reveal>
+              
             );
           })}
         </div>

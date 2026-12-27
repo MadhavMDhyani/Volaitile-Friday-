@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef } from 'react';
-import Reveal from './Reveal';
 
 const DEMO_CONVERSATIONS = [
   {
@@ -71,18 +70,18 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
   return (
     <section className={compact ? 'mt-6 w-full' : `${isPage ? 'py-12 sm:py-16' : 'py-16 sm:py-24'} relative overflow-hidden`}>
       <div className={compact ? 'w-full' : 'mx-auto max-w-4xl px-4 sm:px-6 lg:px-8'}>
-        <Reveal delay={0} immediate={compact}>
+        
           <div className={compact ? 'mb-4 text-left' : 'text-center mb-10'}>
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               LIVE PREVIEW
             </span>
             <h3 className={`mt-1 font-medium tracking-tight text-text ${compact ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl'}`}>
               Ask Friday anything about your codebase
             </h3>
           </div>
-        </Reveal>
+        
 
-        <Reveal delay={100} immediate={compact} transformOnly={true}>
+        
           <div
             ref={containerRef}
             className="rounded-[10px] tile border border-border p-5 sm:p-7"
@@ -90,7 +89,7 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4 text-xs font-mono">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-primary" />
                 <span className="font-medium text-text">Friday AI Room Assistant</span>
               </div>
               <span className="text-xs text-muted rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5">
@@ -121,7 +120,7 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
                   <p className="whitespace-pre-wrap">
                     {current.ai.slice(0, typedChars)}
                     {typedChars < current.ai.length && (
-                      <span className="inline-block w-1.5 h-3.5 ml-1 bg-primary animate-pulse align-middle" />
+                      <span className="inline-block w-1.5 h-3.5 ml-1 bg-primary align-middle" />
                     )}
                   </p>
                 </div>
@@ -134,7 +133,7 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
               <span className="text-primary">Replies are shared with the whole room</span>
             </div>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

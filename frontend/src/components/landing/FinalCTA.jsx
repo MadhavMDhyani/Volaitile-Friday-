@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom';
-import Reveal from './Reveal';
 
 export const FinalCTA = ({ compact = false }) => {
   return (
     <section className={`${compact ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
       <div className={`mx-auto ${compact ? 'max-w-4xl' : 'max-w-5xl'} px-4 sm:px-6 lg:px-8`}>
-        <Reveal delay={0} transformOnly={true}>
+        
           <div className={`relative rounded-[10px] tile border border-primary/30 ${compact ? 'p-6 sm:p-10' : 'p-8 sm:p-14'} text-center overflow-hidden `}>
             {/* Soft green radial flare in background */}
             <div
@@ -17,7 +16,7 @@ export const FinalCTA = ({ compact = false }) => {
             />
 
             <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-3 py-1 text-xs font-mono text-primary font-medium mb-6">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+              <span className="h-1.5 w-1.5 rounded-full bg-primary" />
               START IN SECONDS
             </span>
 
@@ -46,7 +45,7 @@ export const FinalCTA = ({ compact = false }) => {
               </Link>
             </div>
           </div>
-        </Reveal>
+        
       </div>
     </section>
   );

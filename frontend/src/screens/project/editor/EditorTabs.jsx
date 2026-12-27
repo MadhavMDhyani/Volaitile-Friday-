@@ -85,7 +85,7 @@ export const EditorTabs = ({
                       isError
                         ? 'bg-red-400'
                         : status === 'saving'
-                        ? 'bg-accent animate-pulse'
+                        ? 'bg-accent'
                         : 'bg-primary'
                     }`}
                     title={

@@ -1,41 +1,4 @@
-import { useEffect, useState, useRef } from 'react';
-
 export const ProductMockup = () => {
-  const [isPaused, setIsPaused] = useState(false);
-  const containerRef = useRef(null);
-
-  useEffect(() => {
-    // Visibility API pause
-    const handleVisibility = () => {
-      setIsPaused(document.hidden);
-    };
-    document.addEventListener('visibilitychange', handleVisibility);
-
-    // IntersectionObserver pause when offscreen
-    let observer;
-    const node = containerRef.current;
-    if (typeof window !== 'undefined' && 'IntersectionObserver' in window && node) {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            setIsPaused(!entry.isIntersecting);
-          });
-        },
-        { threshold: 0.1 }
-      );
-      observer.observe(node);
-    }
-
-    return () => {
-      document.removeEventListener('visibilitychange', handleVisibility);
-      if (observer && node) {
-        observer.unobserve(node);
-      }
-    };
-  }, []);
-
-  const floatingAnimStyle = isPaused ? { animationPlayState: 'paused' } : undefined;
-
   const codeLines = [
     { num: 1, content: <> <span className="text-primary">import</span> jwt <span className="text-primary">from</span> <span className="text-muted">&apos;jsonwebtoken&apos;</span>;</> },
     { num: 2, content: <> <span className="text-primary">import</span> redisService <span className="text-primary">from</span> <span className="text-muted">&apos;../service/redis.service.js&apos;</span>;</> },
@@ -57,62 +20,30 @@ export const ProductMockup = () => {
   ];
 
   return (
-    <div ref={containerRef} className="relative mx-auto w-full max-w-5xl text-left">
-      {/* Floating Pill: Online Presence (Top-left, non-overlapping with top-right chip) */}
-      <div
-        className="absolute -top-3.5 left-4 sm:left-8 z-20 flex items-center gap-2 rounded-full tile px-3 py-1 text-xs sm:text-xs font-mono text-text border border-border max-w-[calc(100%-2rem)]"
-        style={{
-          transform: 'translateY(0)',
-          ...floatingAnimStyle,
-        }}
-      >
-        <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-        <span className="text-muted">Room Presence:</span>
-        <span className="text-text font-medium tabular-nums">2 online</span>
-      </div>
-
-      {/* Floating Pill: Cloud Sync Status (Bottom-right, stays within mobile viewport) */}
-      <div
-        className="absolute -bottom-3.5 right-4 sm:right-8 z-20 flex items-center gap-2 rounded-full tile px-3 py-1 text-xs sm:text-xs font-mono text-text border border-border max-w-[calc(100%-2rem)]"
-        style={{
-          transform: 'translateY(0)',
-          ...floatingAnimStyle,
-        }}
-      >
-        <i className="ri-check-line text-muted text-xs" />
-        <span className="text-muted">Status:</span>
-        <span className="text-muted font-medium">Saved to Cloud</span>
-      </div>
-
-      {/* tile Window Container */}
+    <div className="relative mx-auto w-full max-w-5xl text-left">
       <div className="relative rounded-[10px] tile border border-border overflow-hidden">
         {/* Window Title Bar */}
-        <div className="flex h-11 items-center justify-between border-b border-border bg-raised/90 px-4">
+        <div className="flex h-11 items-center justify-between border-b border-border bg-raised px-4">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="h-3 w-3 rounded-full bg-primary/90" />
-              <span className="h-3 w-3 rounded-full bg-accent/80" />
-              <span className="h-3 w-3 rounded-full bg-glow/70" />
-            </div>
-            <span className="ml-3 font-mono text-xs text-muted flex items-center gap-1.5 truncate">
+            <span className="font-mono text-xs text-muted flex items-center gap-1.5 truncate">
               <i className="ri-folder-3-line text-primary text-xs shrink-0" />
               <span className="truncate">volaitile-friday / auth-service</span>
             </span>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="rounded-md border border-border bg-raised px-2 py-0.5 text-xs font-mono text-muted">
+            <span className="rounded-[6px] border border-border bg-surface px-2 py-0.5 text-xs font-mono text-muted">
               Friday AI &middot; Auto
             </span>
           </div>
         </div>
 
         {/* Window Content: 3-Column Desktop IDE Layout */}
-        <div className="grid grid-cols-12 h-[316px] max-h-[316px] bg-page/95 text-xs overflow-hidden">
+        <div className="grid grid-cols-12 h-[316px] max-h-[316px] bg-bg text-xs overflow-hidden">
           {/* Column 1: File Tree */}
-          <div className="flex col-span-3 flex-col border-r border-border bg-page/85 p-3 select-none">
-            <div className="text-xs font-mono uppercase tracking-wider text-muted mb-2 px-1 flex items-center justify-between">
-              <span>EXPLORER</span>
+          <div className="flex col-span-3 flex-col border-r border-border bg-surface p-3 select-none">
+            <div className="text-xs font-mono font-medium text-muted mb-2 px-1 flex items-center justify-between">
+              <span>Files</span>
               <span className="text-xs text-muted tabular-nums">4 files</span>
             </div>
             <ul className="space-y-1 font-mono text-xs">

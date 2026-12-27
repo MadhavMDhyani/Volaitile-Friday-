@@ -1,4 +1,3 @@
-import Reveal from './Reveal';
 
 export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) => {
   const TitleTag = asH1 ? 'h1' : 'h2';
@@ -27,8 +26,8 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
     <section id="how-it-works" className={compact ? 'space-y-6' : `${isPage ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
       <div className={compact ? 'w-full' : 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'}>
         <div className={compact ? 'mb-6 text-left' : 'text-center max-w-3xl mx-auto mb-16'}>
-          <Reveal delay={0} immediate={compact}>
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+          
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               SIMPLE WORKFLOW
             </span>
             <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
@@ -37,12 +36,12 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
             <p className="mt-3 text-xs sm:text-sm text-text-muted leading-relaxed">
               No complex pipeline setup or external plugins required. Everything is ready the moment you sign in.
             </p>
-          </Reveal>
+          
         </div>
 
         <div className={`grid grid-cols-1 md:grid-cols-3 ${compact ? 'gap-3.5' : 'gap-6'}`}>
           {steps.map((step, idx) => (
-            <Reveal key={step.num} delay={idx * 100} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-border transition-all duration-200`}>
                 <div>
                   <div className={`flex items-center justify-between ${compact ? 'mb-4' : 'mb-6'}`}>
@@ -62,11 +61,11 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-border pt-2.5 text-xs font-mono text-muted uppercase tracking-wider">
+                <div className="mt-4 border-t border-border pt-2.5 text-xs font-mono text-muted font-medium">
                   Step {idx + 1} of 3
                 </div>
               </div>
-            </Reveal>
+            
           ))}
         </div>
       </div>

@@ -1,4 +1,3 @@
-import Reveal from './Reveal';
 
 export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) => {
   const TitleTag = asH1 ? 'h1' : 'h2';
@@ -8,8 +7,8 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
       <div className={compact ? 'w-full' : 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'}>
         {/* Section Header */}
         <div className={compact ? 'mb-6 text-left' : 'text-center max-w-3xl mx-auto mb-16'}>
-          <Reveal delay={0} immediate={compact}>
-            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
+          
+            <span className="text-xs font-mono font-medium text-primary font-medium">
               ENGINEERED FOR TEAMS
             </span>
             <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
@@ -18,14 +17,14 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
             <p className="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
               Every tool your team needs to collaborate on code, discuss architectures, and build faster with Friday AI.
             </p>
-          </Reveal>
+          
         </div>
 
         {/* Bento Grid */}
         <div className={`grid grid-cols-1 md:grid-cols-3 lg:grid-cols-12 ${compact ? 'gap-3.5' : 'gap-5'}`}>
           {/* Card 1: Friday AI Assistant (Lg: 8 cols) */}
           <div className="md:col-span-3 lg:col-span-8">
-            <Reveal delay={60} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex items-center justify-between mb-4">
@@ -49,7 +48,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                 <div className="mt-6 rounded-[6px] tile-deep border-0 p-3.5 font-mono text-xs">
                   <div className="flex items-center justify-between border-b border-border pb-2 text-xs text-muted">
                     <span className="flex items-center gap-1.5 text-primary">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                       POST /ai/chat
                     </span>
                   </div>
@@ -59,12 +58,12 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   </div>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           {/* Card 2: Real-time Room Chat (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
-            <Reveal delay={120} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-muted mb-4">
@@ -83,12 +82,12 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   <span>Live room broadcasts over Socket.IO</span>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           {/* Card 3: Cloud File Workspace (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
-            <Reveal delay={180} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
@@ -107,12 +106,12 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   <span>Max 200 KB/file</span>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           {/* Card 4: Team Management & Roles (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
-            <Reveal delay={240} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
@@ -130,12 +129,12 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   Compound index security: owner + name
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           {/* Card 5: Security by Default (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
-            <Reveal delay={300} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-muted mb-4">
@@ -154,12 +153,12 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   <span>Redis blacklist validation</span>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           {/* Card 6: Developer Utilities & Self-Hosting (Lg: 12 cols split) */}
           <div className="md:col-span-3 lg:col-span-6">
-            <Reveal delay={360} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
@@ -178,11 +177,11 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   <span>/tools/validate-json</span>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
 
           <div className="md:col-span-3 lg:col-span-6">
-            <Reveal delay={420} immediate={compact} transformOnly={true}>
+            
               <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-text mb-4">
@@ -202,7 +201,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   <span>Multi-stage builds</span>
                 </div>
               </div>
-            </Reveal>
+            
           </div>
         </div>
       </div>

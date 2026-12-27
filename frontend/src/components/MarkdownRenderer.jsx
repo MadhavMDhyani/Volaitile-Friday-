@@ -267,7 +267,7 @@ export const MarkdownRenderer = ({
       {parts}
       {isStreaming && (
         <span
-          className="inline-block h-3.5 w-1.5 ml-1 align-middle bg-primary animate-pulse rounded-sm"
+          className="inline-block h-3.5 w-1.5 ml-1 align-middle bg-primary rounded-sm"
           aria-label="Streaming token"
         />
       )}

@@ -922,7 +922,7 @@ export const FilesPanel = ({
           >
         {/* Files Header & Add Button */}
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] px-3.5">
-          <span className="text-xs font-mono uppercase tracking-wider text-text-muted font-medium flex items-center gap-1.5">
+          <span className="text-xs font-mono font-medium text-text-muted font-medium flex items-center gap-1.5">
             <i className="ri-folder-open-line text-xs text-primary" />
             Explorer ({files.length})
           </span>

@@ -15,8 +15,6 @@
     "@fontsource/instrument-sans": "^6.0.0",
     "@hocuspocus/provider": "^4.11.0",
     "@monaco-editor/react": "^4.7.0",
-    "@react-three/drei": "^10.7.9",
-    "@react-three/fiber": "^9.8.2",
     "axios": "^1.19.0",
     "monaco-editor": "^0.58.0",
     "react": "^19.2.8",
@@ -24,7 +22,6 @@
     "react-router-dom": "^7.18.2",
     "remixicon": "^4.9.1",
     "socket.io-client": "^4.8.4",
-    "three": "^0.186.1",
     "y-monaco": "^0.1.6",
     "yjs": "^13.6.33"
   },

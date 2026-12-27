@@ -50,6 +50,7 @@ export const FileEditor = ({
   projectName = 'Project Workspace',
   projectId,
   files = [],
+  drafts = {},
   openFiles = [],
   activeFile,
   draftContent = '',
@@ -76,9 +77,11 @@ export const FileEditor = ({
   onSaveContent,
   onRetrySave,
   onDiscardRecovery,
+  onAppliedMultiFileEdits,
 }) => {
   const toast = useToast();
   const editorApiRef = useRef(null);
+  const pendingJumpRef = useRef(null);
 
   const [settings, setSettings] = useState(getInitialSettings);
   const [copied, setCopied] = useState(false);
@@ -86,6 +89,7 @@ export const FileEditor = ({
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
   const [diffPreviewCode, setDiffPreviewCode] = useState(null);
+  const [multiDiffModal, setMultiDiffModal] = useState(null);
 
   // Optional Bottom Problems & Workspace Console Drawer
   const [isBottomPanelOpen, setIsBottomPanelOpen] = useState(false);
@@ -171,7 +175,54 @@ export const FileEditor = ({
 
   const handleEditorApiReady = useCallback((api) => {
     editorApiRef.current = api;
-  }, []);
+    if (api && pendingJumpRef.current) {
+      const target = pendingJumpRef.current;
+      if (!target.fileId || target.fileId === activeFile?._id) {
+        pendingJumpRef.current = null;
+        setTimeout(() => api.revealPosition(target.lineNumber || 1, 1), 60);
+      }
+    }
+  }, [activeFile?._id]);
+
+  const liveContentByPath = useMemo(() => {
+    const map = {};
+    for (const f of files) {
+      const pathKey = (f.path || f.name || '').replace(/\\/g, '/');
+      if (pathKey) {
+        map[pathKey] = drafts[f._id] ?? f.content ?? '';
+      }
+    }
+    return map;
+  }, [drafts, files]);
+
+  const handleJumpToFileLine = useCallback(
+    (filePath, lineNumber = 1) => {
+      const cleanPath = String(filePath || '').replace(/\\/g, '/').trim();
+      const target = files.find(
+        (f) => (f.path || f.name) === cleanPath || f.name === cleanPath
+      );
+      if (!target) {
+        toast.info(`File "${cleanPath}" is not in the active explorer list.`);
+        return;
+      }
+
+      if (activeFile?._id === target._id) {
+        editorApiRef.current?.revealPosition(lineNumber, 1);
+      } else {
+        pendingJumpRef.current = { fileId: target._id, lineNumber };
+        onSelectTab?.(target._id);
+      }
+    },
+    [activeFile?._id, files, onSelectTab, toast]
+  );
+
+  useEffect(() => {
+    if (pendingJumpRef.current && activeFile?._id === pendingJumpRef.current.fileId) {
+      const { lineNumber } = pendingJumpRef.current;
+      pendingJumpRef.current = null;
+      setTimeout(() => editorApiRef.current?.revealPosition(lineNumber || 1, 1), 80);
+    }
+  }, [activeFile?._id]);
 
   const handleSaveShortcut = useCallback(() => {
     if (isReadOnly) {
@@ -736,7 +787,7 @@ export const FileEditor = ({
 
         {/* Desktop Split Friday AI Assistant Panel */}
         {isAiAssistantOpen && (
-          <div className="w-[360px] xl:w-[400px] shrink-0 h-full border-l border-white/[0.1] bg-surface z-20">
+          <div className="w-[360px] xl:w-[420px] shrink-0 h-full border-l border-white/[0.1] bg-surface z-20">
             <AiCodeAssistant
               isOpen={isAiAssistantOpen}
               onClose={() => setIsAiAssistantOpen(false)}
@@ -748,6 +799,9 @@ export const FileEditor = ({
               onInsertCode={handleInsertCode}
               onReplaceSelection={handleReplaceSelection}
               onRequestReplaceFile={(code) => setDiffPreviewCode(code)}
+              onJumpToFileLine={handleJumpToFileLine}
+              onOpenMultiDiff={(config) => setMultiDiffModal(config)}
+              onAppliedMultiFileEdits={onAppliedMultiFileEdits}
             />
           </div>
         )}
@@ -807,6 +861,72 @@ export const FileEditor = ({
             language={language}
             originalCode={draftContent}
             modifiedCode={diffPreviewCode || ''}
+            liveContentByPath={liveContentByPath}
+          />
+        </Suspense>
+      )}
+
+      {/* Multi-File AI Diff Review Modal */}
+      {multiDiffModal !== null && (
+        <Suspense fallback={null}>
+          <DiffPreviewModal
+            isOpen={multiDiffModal !== null}
+            onClose={() => setMultiDiffModal(null)}
+            operations={multiDiffModal.operations}
+            activeOperationId={multiDiffModal.activeOperationId}
+            onSelectOperation={(id) =>
+              setMultiDiffModal((prev) => (prev ? { ...prev, activeOperationId: id } : null))
+            }
+            onUpdateOperationContent={(targetId, code) => {
+              multiDiffModal.onUpdateOperationContent?.(targetId, code);
+              setMultiDiffModal((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      operations: prev.operations.map((op) =>
+                        op.id === targetId ? { ...op, proposedContent: code } : op
+                      ),
+                    }
+                  : null
+              );
+            }}
+            onAcceptOperation={(targetId, code) => {
+              multiDiffModal.onAcceptOperation?.(targetId, code);
+              setMultiDiffModal((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      operations: prev.operations.map((op) =>
+                        op.id === targetId
+                          ? { ...op, decision: 'accepted', proposedContent: code ?? op.proposedContent }
+                          : op
+                      ),
+                    }
+                  : null
+              );
+            }}
+            onRejectOperation={(targetId) => {
+              multiDiffModal.onRejectOperation?.(targetId);
+              setMultiDiffModal((prev) =>
+                prev
+                  ? {
+                      ...prev,
+                      operations: prev.operations.map((op) =>
+                        op.id === targetId ? { ...op, decision: 'rejected' } : op
+                      ),
+                    }
+                  : null
+              );
+            }}
+            onAcceptAll={async () => {
+              await multiDiffModal.onAcceptAll?.();
+              setMultiDiffModal(null);
+            }}
+            onRejectAll={() => {
+              multiDiffModal.onRejectAll?.();
+              setMultiDiffModal(null);
+            }}
+            liveContentByPath={liveContentByPath}
           />
         </Suspense>
       )}

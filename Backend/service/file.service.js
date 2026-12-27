@@ -1,5 +1,6 @@
 import mongoose from 'mongoose';
 import File from '../models/file.model.js';
+import { invalidateProjectIndex } from './projectIndex.service.js';
 
 const MAX_CONTENT_BYTES = 200 * 1024; // 200 KB
 
@@ -119,6 +120,7 @@ export const createFile = async ({ projectId, name, path, content, language, use
             updatedBy: userId,
         });
 
+        invalidateProjectIndex(projectId);
         return file;
     } catch (err) {
         if (err.code === 11000) {
@@ -203,6 +205,7 @@ export const updateFile = async ({ fileId, projectId, content, name, userId }) =
 
     try {
         await file.save();
+        invalidateProjectIndex(file.projectId);
         return file;
     } catch (err) {
         if (err.code === 11000) {
@@ -232,6 +235,7 @@ export const deleteFile = async ({ fileId, projectId }) => {
         throw err;
     }
 
+    invalidateProjectIndex(deleted.projectId);
     return deleted;
 };
 

@@ -42,9 +42,16 @@ export const requireProjectMember = async (req, res, next) => {
     try {
         const projectId = req.params.projectId ?? req.body?.projectId;
 
-        // If on AI chat route and projectId is not provided, allow proceeding as general AI
+        // If on project-optional AI chat/assist/review routes and projectId is not provided, allow proceeding
         if (!projectId) {
-            if (req.baseUrl === '/ai' || req.originalUrl?.includes('/ai/chat')) {
+            const path = req.path || '';
+            if (
+                req.baseUrl === '/ai' &&
+                (path === '/chat' ||
+                    path === '/chat/stream' ||
+                    path === '/assist/stream' ||
+                    path === '/review/structured')
+            ) {
                 return next();
             }
             return res.status(400).json({ error: 'Invalid project ID' });

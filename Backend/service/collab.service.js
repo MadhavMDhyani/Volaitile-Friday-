@@ -8,6 +8,7 @@ import File from '../models/file.model.js';
 import { getAllowedOrigins } from '../config/env.js';
 import redisService from './redis.service.js';
 import { verifyProjectMember } from '../middleware/projectAccess.js';
+import { invalidateProjectIndex } from './projectIndex.service.js';
 
 export const COLLAB_WS_PATH = '/collab';
 const ROOM_REGEX = /^project:([0-9a-fA-F]{24}):file:([0-9a-fA-F]{24})$/;
@@ -239,6 +240,7 @@ export const createHocuspocusInstance = (overrides = {}) => {
                                 $inc: { yjsVersion: 1 },
                             }
                         );
+                        invalidateProjectIndex(parsed.projectId);
                     });
                 },
             }),
@@ -488,6 +490,19 @@ export const initCollab = (server, options = {}) => {
 };
 
 export const getHocuspocus = () => hocuspocusInstance;
+
+export const getLiveCollabProjectFiles = (projectId) => {
+    const liveMap = new Map();
+    if (!hocuspocusInstance || !projectId) return liveMap;
+    const prefix = `project:${projectId}:file:`;
+    for (const [docName, doc] of hocuspocusInstance.documents.entries()) {
+        if (docName.startsWith(prefix)) {
+            const fileId = docName.slice(prefix.length);
+            liveMap.set(fileId, doc.getText('monaco').toString());
+        }
+    }
+    return liveMap;
+};
 
 export const applyExternalContentUpdate = async (projectId, fileId, content) => {
     if (!hocuspocusInstance || !projectId || !fileId || typeof content !== 'string') {

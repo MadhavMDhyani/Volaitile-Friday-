@@ -1,117 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import axios from '../../config/axios';
 import Button from '../../components/Button';
+import MarkdownRenderer from '../../components/MarkdownRenderer';
 import { useToast } from '../../context/useToast';
 import getErrorMessage from '../../utils/getErrorMessage';
 import useProjectSocket from '../../hooks/useProjectSocket';
-
-// Safe minimal markdown renderer without external libraries or dangerous innerHTML
-const SafeMarkdownBlock = ({ text }) => {
-  const parts = [];
-  const lines = (text || '').split('\n');
-  let inCodeBlock = false;
-  let codeBuffer = [];
-  let codeLang = '';
-
-  const renderInline = (str) => {
-    // Splits on bold **text** and inline `code`
-    const tokens = str.split(/(\*\*.*?\*\*|`.*?`)/g);
-    return tokens.map((token, idx) => {
-      if (token.startsWith('**') && token.endsWith('**') && token.length >= 4) {
-        return (
-          <strong key={idx} className="font-semibold text-white">
-            {token.slice(2, -2)}
-          </strong>
-        );
-      }
-      if (token.startsWith('`') && token.endsWith('`') && token.length >= 2) {
-        return (
-          <code
-            key={idx}
-            className="rounded-md border border-white/[0.1] bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-[rgba(255,255,255,0.70)]"
-          >
-            {token.slice(1, -1)}
-          </code>
-        );
-      }
-      return token;
-    });
-  };
-
-  const renderCodeBox = (code, lang, key) => {
-    const handleCopy = () => {
-      navigator.clipboard.writeText(code);
-    };
-
-    return (
-      <div key={key} className="my-2.5 rounded-xl border border-white/[0.1] bg-[#070707]/95 text-xs font-mono overflow-hidden shadow-tile">
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3.5 py-1.5 text-[10px] text-[rgba(255,255,255,0.55)]">
-          <span className="uppercase text-primary font-semibold">{lang || 'CODE'}</span>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="text-[rgba(255,255,255,0.55)] hover:text-white flex items-center gap-1 focus-ring rounded px-1.5 py-0.5 transition-colors"
-            title="Copy code"
-            aria-label="Copy code block"
-          >
-            <i className="ri-file-copy-line text-xs" />
-            <span>Copy</span>
-          </button>
-        </div>
-        <pre className="p-3.5 overflow-x-auto text-white leading-relaxed">
-          <code>{code}</code>
-        </pre>
-      </div>
-    );
-  };
-
-  lines.forEach((line, index) => {
-    if (line.trim().startsWith('```')) {
-      if (inCodeBlock) {
-        // Closing code block
-        parts.push(renderCodeBox(codeBuffer.join('\n'), codeLang, `code-${index}`));
-        codeBuffer = [];
-        codeLang = '';
-        inCodeBlock = false;
-      } else {
-        // Opening code block
-        inCodeBlock = true;
-        codeLang = line.trim().slice(3).trim();
-      }
-      return;
-    }
-
-    if (inCodeBlock) {
-      codeBuffer.push(line);
-      return;
-    }
-
-    if (line.trim().startsWith('- ') || line.trim().startsWith('* ')) {
-      parts.push(
-        <div key={`li-${index}`} className="flex items-start gap-2 ml-1 my-0.5">
-          <span className="text-[rgba(255,255,255,0.35)] select-none">&bull;</span>
-          <span className="flex-1">{renderInline(line.trim().slice(2))}</span>
-        </div>
-      );
-      return;
-    }
-
-    if (line.trim().length > 0) {
-      parts.push(
-        <p key={`p-${index}`} className="my-1 leading-relaxed">
-          {renderInline(line)}
-        </p>
-      );
-    }
-  });
-
-  // Handle unclosed code block if message was cut off
-  if (inCodeBlock && codeBuffer.length > 0) {
-    parts.push(renderCodeBox(codeBuffer.join('\n'), codeLang, 'code-end'));
-  }
-
-  return <div className="space-y-1">{parts}</div>;
-};
 
 const MAX_MESSAGE_LENGTH = 4000;
 const AI_COMMAND_REGEX = /^(?:\/help|\/docker|\/auth|\/db|\/test|\/git)(?:\s|$)/i;
@@ -662,7 +555,7 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                   }`}
                 >
                   {isAi ? (
-                    <SafeMarkdownBlock text={msg.text} />
+                    <MarkdownRenderer text={msg.text} />
                   ) : (
                     <p className="whitespace-pre-wrap break-words">{msg.text}</p>
                   )}

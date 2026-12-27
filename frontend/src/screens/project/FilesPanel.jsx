@@ -826,6 +826,73 @@ export const FilesPanel = ({
     }
   };
 
+  // Sync Explorer, Open Tabs, Drafts, and Monaco models after Multi-File AI operations succeed
+  const handleAppliedMultiFileEdits = useCallback(
+    ({ appliedFiles = [], deletedFileIds = [] } = {}) => {
+      const deletedSet = new Set((deletedFileIds || []).map(String));
+
+      deletedSet.forEach((fid) => {
+        deletedFileIdsRef.current.add(fid);
+        const existing = filesById.get(fid);
+        if (existing) {
+          disposeMonacoModel(getModelUriPath(existing));
+        }
+        updateRecoveryEntry(fid, null);
+        if (autosaveTimersRef.current[fid]) {
+          clearTimeout(autosaveTimersRef.current[fid]);
+          delete autosaveTimersRef.current[fid];
+        }
+      });
+
+      setFiles((prev) => {
+        let next = prev.filter((f) => !deletedSet.has(String(f._id)));
+        for (const af of appliedFiles) {
+          const idx = next.findIndex((f) => String(f._id) === String(af._id));
+          if (idx >= 0) {
+            const oldUri = getModelUriPath(next[idx]);
+            const newUri = getModelUriPath(af);
+            if (oldUri !== newUri) disposeMonacoModel(oldUri);
+            next[idx] = { ...next[idx], ...af };
+          } else {
+            next.push(af);
+          }
+        }
+        return next.sort((a, b) => (a.path || a.name).localeCompare(b.path || b.name));
+      });
+
+      setDrafts((prev) => {
+        const next = { ...prev };
+        deletedSet.forEach((fid) => delete next[fid]);
+        for (const af of appliedFiles) {
+          const content = af.content ?? '';
+          next[af._id] = content;
+          lastSavedContentRef.current[af._id] = content;
+          latestContentRef.current[af._id] = content;
+          updateRecoveryEntry(af._id, null);
+        }
+        return next;
+      });
+
+      setSaveStatuses((prev) => {
+        const next = { ...prev };
+        deletedSet.forEach((fid) => delete next[fid]);
+        for (const af of appliedFiles) {
+          next[af._id] = 'saved';
+        }
+        return next;
+      });
+
+      if (deletedSet.size > 0) {
+        deletedSet.forEach((fid) => forceCloseTab(fid));
+      }
+
+      if (appliedFiles.length > 0 && !activeFileId) {
+        openFileTab(appliedFiles[0]._id);
+      }
+    },
+    [activeFileId, filesById, forceCloseTab, openFileTab, updateRecoveryEntry]
+  );
+
   const pendingCloseFile = pendingCloseTabId ? filesById.get(pendingCloseTabId) : null;
 
   const effectiveActiveSaveStatus = useMemo(() => {
@@ -1010,6 +1077,7 @@ export const FilesPanel = ({
           projectName={projectName}
           projectId={projectId}
           files={files}
+          drafts={drafts}
           openFiles={openFiles}
           activeFile={activeFile}
           draftContent={
@@ -1047,6 +1115,7 @@ export const FilesPanel = ({
           onDiscardRecovery={() =>
             activeFile && handleDiscardChanges(activeFile._id)
           }
+          onAppliedMultiFileEdits={handleAppliedMultiFileEdits}
         />
       </main>
 

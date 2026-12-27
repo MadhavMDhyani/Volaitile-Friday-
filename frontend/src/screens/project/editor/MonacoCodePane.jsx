@@ -205,6 +205,57 @@ export const MonacoCodePane = ({
       });
       disposablesRef.current.push(generateFromSelectionAction);
 
+      const refactorSelectionAction = editor.addAction({
+        id: 'volaitile-friday.refactor-selection',
+        label: 'Friday AI: Refactor Selected Code',
+        contextMenuGroupId: '9_cutcopypaste',
+        contextMenuOrder: 13,
+        precondition: 'editorHasSelection',
+        run: (ed) => {
+          const model = ed.getModel();
+          const sel = ed.getSelection();
+          const selected = model && sel ? model.getValueInRange(sel) : '';
+          if (selected.trim()) {
+            callbacksRef.current.onAskFridayAction?.('refactor', selected);
+          }
+        },
+      });
+      disposablesRef.current.push(refactorSelectionAction);
+
+      const debugSelectionAction = editor.addAction({
+        id: 'volaitile-friday.debug-selection',
+        label: 'Friday AI: Debug Selected Code',
+        contextMenuGroupId: '9_cutcopypaste',
+        contextMenuOrder: 14,
+        precondition: 'editorHasSelection',
+        run: (ed) => {
+          const model = ed.getModel();
+          const sel = ed.getSelection();
+          const selected = model && sel ? model.getValueInRange(sel) : '';
+          if (selected.trim()) {
+            callbacksRef.current.onAskFridayAction?.('debug', selected);
+          }
+        },
+      });
+      disposablesRef.current.push(debugSelectionAction);
+
+      const unitTestSelectionAction = editor.addAction({
+        id: 'volaitile-friday.unit-tests-selection',
+        label: 'Friday AI: Generate Unit Tests',
+        contextMenuGroupId: '9_cutcopypaste',
+        contextMenuOrder: 15,
+        precondition: 'editorHasSelection',
+        run: (ed) => {
+          const model = ed.getModel();
+          const sel = ed.getSelection();
+          const selected = model && sel ? model.getValueInRange(sel) : '';
+          if (selected.trim()) {
+            callbacksRef.current.onAskFridayAction?.('unit-tests', selected);
+          }
+        },
+      });
+      disposablesRef.current.push(unitTestSelectionAction);
+
       // Expose imperative IDE API to parent FileEditor
       onEditorApiReady?.({
         focus: () => editor.focus(),

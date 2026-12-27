@@ -1,13 +1,38 @@
-﻿import { useState, useEffect, useCallback, useRef } from 'react';
+﻿import { useState, useEffect, useCallback, useRef, useContext, useMemo } from 'react';
 import axios from '../../config/axios';
 import Button from '../../components/Button';
+import MarkdownRenderer from '../../components/MarkdownRenderer';
+import AiStructuredReviewTab from './ai/AiStructuredReviewTab';
+import AiMultiFileTab from './ai/AiMultiFileTab';
 import { useToast } from '../../context/useToast';
+import { UserContext } from '../../context/user.context';
+import { streamAiRequest } from '../../utils/aiStream';
 import getErrorMessage from '../../utils/getErrorMessage';
 import {
   detectMonacoLanguage,
   toAiAssistantLanguage,
 } from '../../utils/editorLanguage';
 import { formatShortcut } from '../../utils/platform';
+
+const getChatHistoryKey = (projectId, userId) =>
+  `vf_ai_history_${projectId || 'global'}_${userId || 'anon'}`;
+
+const loadSavedHistory = (key) => {
+  if (typeof window === 'undefined') return [];
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.slice(-30) : [];
+  } catch {
+    return [];
+  }
+};
+
+const extractFirstCodeBlock = (text = '') => {
+  const match = String(text || '').match(/```[\w+-]*\n([\s\S]*?)```/);
+  return match ? match[1].trimEnd() : String(text || '').trim();
+};
 
 export const AiCodeAssistant = ({
   isOpen,
@@ -20,18 +45,26 @@ export const AiCodeAssistant = ({
   onInsertCode,
   onReplaceSelection,
   onRequestReplaceFile,
+  onJumpToFileLine,
+  onOpenMultiDiff,
+  onAppliedMultiFileEdits,
 }) => {
   const toast = useToast();
-  const [mode, setMode] = useState('generate'); // 'generate' | 'review' | 'explain'
+  const { user } = useContext(UserContext);
+  const userId = user?._id ? String(user._id) : 'anon';
+
+  const [mode, setMode] = useState('chat'); // 'chat' | 'generate' | 'review' | 'multi'
   const [selectedModel, setSelectedModel] = useState('auto');
   const [availableModels, setAvailableModels] = useState([]);
   const [copiedIndex, setCopiedIndex] = useState(null);
 
   // Selection / Context targeting
   const [useSelectionScope, setUseSelectionScope] = useState(true);
-  const [includeFileContext, setIncludeFileContext] = useState(false);
+  const [includeFileContext, setIncludeFileContext] = useState(true);
+  const [includeProjectContext, setIncludeProjectContext] = useState(true);
   const [attachedCode, setAttachedCode] = useState('');
   const lastActionIdRef = useRef(null);
+  const [reviewTriggerCount, setReviewTriggerCount] = useState(0);
 
   const monacoLanguage = detectMonacoLanguage(
     activeFile?.path || activeFile?.name,
@@ -46,30 +79,72 @@ export const AiCodeAssistant = ({
       ? 'react'
       : 'express';
 
-  // Generate Mode State
+  // Chat Streaming State (scoped strictly by projectId + userId)
+  const historyStorageKey = useMemo(
+    () => getChatHistoryKey(projectId, userId),
+    [projectId, userId]
+  );
+  const [chatHistoryState, setChatHistoryState] = useState(() => ({
+    key: historyStorageKey,
+    messages: loadSavedHistory(historyStorageKey),
+  }));
+  const chatMessages = useMemo(
+    () =>
+      chatHistoryState.key === historyStorageKey
+        ? chatHistoryState.messages
+        : loadSavedHistory(historyStorageKey),
+    [chatHistoryState, historyStorageKey]
+  );
+  const setChatMessages = useCallback(
+    (updater) => {
+      setChatHistoryState((prev) => {
+        const current =
+          prev.key === historyStorageKey ? prev.messages : loadSavedHistory(historyStorageKey);
+        const nextMessages = typeof updater === 'function' ? updater(current) : updater;
+        return { key: historyStorageKey, messages: nextMessages };
+      });
+    },
+    [historyStorageKey]
+  );
+  const [chatInput, setChatInput] = useState('');
+  const [isChatStreaming, setIsChatStreaming] = useState(false);
+  const chatAbortRef = useRef(null);
+  const chatEndRef = useRef(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const persisted = chatMessages
+        .filter((m) => !m.streaming)
+        .slice(-30);
+      localStorage.setItem(historyStorageKey, JSON.stringify(persisted));
+    } catch {
+      // ignore storage quota errors
+    }
+  }, [chatMessages, historyStorageKey]);
+
+  // Generate Mode Streaming State
   const [prompt, setPrompt] = useState('');
   const [userLanguage, setUserLanguage] = useState(null);
   const [userFramework, setUserFramework] = useState(null);
   const language = userLanguage ?? defaultLanguage;
   const framework = userFramework ?? defaultFramework;
-
   const [isGenerating, setIsGenerating] = useState(false);
   const [generatedResult, setGeneratedResult] = useState(null);
   const [generateError, setGenerateError] = useState('');
-
-  // Review Mode State
-  const [isReviewing, setIsReviewing] = useState(false);
-  const [reviewResult, setReviewResult] = useState(null);
-  const [reviewError, setReviewError] = useState('');
-
-  // Explain Mode State
-  const [isExplaining, setIsExplaining] = useState(false);
-  const [explainResult, setExplainResult] = useState(null);
-  const [explainError, setExplainError] = useState('');
+  const generateAbortRef = useRef(null);
 
   const liveSelectedCode = selectionState?.selectedText || '';
   const effectiveSelection = liveSelectedCode || attachedCode;
   const hasSelection = Boolean(effectiveSelection.trim());
+
+  // Abort active SSE streams on unmount
+  useEffect(() => {
+    return () => {
+      chatAbortRef.current?.abort();
+      generateAbortRef.current?.abort();
+    };
+  }, []);
 
   // Fetch available models from backend registry
   useEffect(() => {
@@ -86,129 +161,186 @@ export const AiCodeAssistant = ({
       });
   }, [isOpen]);
 
-  // Run Security Review
-  const runReview = useCallback(
-    async (explicitCode) => {
-      const targetCode =
-        explicitCode !== undefined
-          ? explicitCode
-          : useSelectionScope && hasSelection
-          ? effectiveSelection
-          : draftContent;
+  const stopChatStream = useCallback(() => {
+    if (chatAbortRef.current) {
+      chatAbortRef.current.abort();
+      chatAbortRef.current = null;
+    }
+    setIsChatStreaming(false);
+    setChatMessages((prev) =>
+      prev.map((m) => (m.streaming ? { ...m, streaming: false, stopped: true } : m))
+    );
+  }, [setChatMessages]);
 
-      const codeToReview = (targetCode || '').trim();
-      if (!codeToReview) {
-        toast.error('Nothing to review. Select code or add content to the file.');
-        return;
+  const runChatStream = useCallback(
+    async ({
+      userText,
+      action = 'chat',
+      explicitCode = '',
+      isRegenerate = false,
+    }) => {
+      const cleanPrompt = String(userText || '').trim();
+      if (!cleanPrompt) return;
+
+      if (chatAbortRef.current) {
+        chatAbortRef.current.abort();
       }
+      const controller = new AbortController();
+      chatAbortRef.current = controller;
 
-      setIsReviewing(true);
-      setReviewError('');
+      const userMsgId = `u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const aiMsgId = `a-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+      const historySnapshot = chatMessages
+        .filter((m) => !m.streaming && m.text)
+        .slice(-8)
+        .map((m) => ({
+          role: m.role === 'user' ? 'user' : 'model',
+          text: m.text,
+        }));
+
+      setChatMessages((prev) => {
+        const base = isRegenerate ? prev.slice(0, -1) : prev;
+        return [
+          ...base,
+          ...(isRegenerate
+            ? []
+            : [
+                {
+                  id: userMsgId,
+                  role: 'user',
+                  text: cleanPrompt,
+                  action,
+                  filePath: activeFile?.path || activeFile?.name || null,
+                  createdAt: Date.now(),
+                },
+              ]),
+          {
+            id: aiMsgId,
+            role: 'assistant',
+            text: '',
+            model: selectedModel,
+            source: 'gemini',
+            usedContextFiles: [],
+            streaming: true,
+            createdAt: Date.now(),
+          },
+        ];
+      });
+
+      setIsChatStreaming(true);
+      setTimeout(() => chatEndRef.current?.scrollIntoView({ behavior: 'smooth' }), 30);
+
       try {
-        const res = await axios.post('/ai/review', {
-          code: codeToReview.slice(0, 20000),
-          language,
-          framework,
-          model: selectedModel,
+        const targetSel =
+          explicitCode ||
+          (useSelectionScope && hasSelection ? effectiveSelection : '');
+
+        const finalPayload = await streamAiRequest({
+          path: '/ai/chat/stream',
+          signal: controller.signal,
+          body: {
+            projectId: projectId || undefined,
+            action,
+            message: cleanPrompt,
+            history: historySnapshot,
+            activeFileId: activeFile?._id || undefined,
+            activeFileContent: includeFileContext ? draftContent : '',
+            selection: targetSel,
+            language,
+            framework,
+            model: selectedModel,
+            includeProjectContext: Boolean(projectId && includeProjectContext),
+            saveToChat: false,
+          },
+          onMeta: (meta) => {
+            setChatMessages((prev) =>
+              prev.map((m) =>
+                m.id === aiMsgId
+                  ? {
+                      ...m,
+                      model: meta.model || m.model,
+                      source: meta.source || m.source,
+                      usedContextFiles: meta.usedContextFiles || m.usedContextFiles,
+                    }
+                  : m
+              )
+            );
+          },
+          onToken: (_delta, accumulated) => {
+            setChatMessages((prev) =>
+              prev.map((m) => (m.id === aiMsgId ? { ...m, text: accumulated } : m))
+            );
+          },
         });
 
-        setReviewResult({
-          review: res.data.review,
-          source: res.data.source || 'gemini',
-          model: res.data.model || selectedModel,
-          latencyMs: res.data.latencyMs || 0,
-        });
-        toast.success('Code analysis complete');
+        setChatMessages((prev) =>
+          prev.map((m) =>
+            m.id === aiMsgId
+              ? {
+                  ...m,
+                  text: finalPayload.text || m.text,
+                  model: finalPayload.model || m.model,
+                  source: finalPayload.source || m.source,
+                  latencyMs: finalPayload.latencyMs,
+                  usedContextFiles: finalPayload.usedContextFiles || m.usedContextFiles,
+                  streaming: false,
+                }
+              : m
+          )
+        );
       } catch (err) {
-        console.error('AI code review error:', err);
-        const msg = getErrorMessage(err, 'Failed to review code');
-        setReviewError(msg);
+        if (controller.signal.aborted || err?.name === 'AbortError') {
+          setChatMessages((prev) =>
+            prev.map((m) => (m.id === aiMsgId ? { ...m, streaming: false, stopped: true } : m))
+          );
+          return;
+        }
+        const msg = getErrorMessage(err, 'Failed to stream AI response');
         toast.error(msg);
+        setChatMessages((prev) =>
+          prev.map((m) =>
+            m.id === aiMsgId
+              ? { ...m, streaming: false, error: msg, text: m.text || `Error: ${msg}` }
+              : m
+          )
+        );
       } finally {
-        setIsReviewing(false);
-      }
-    },
-    [
-      draftContent,
-      effectiveSelection,
-      framework,
-      hasSelection,
-      language,
-      selectedModel,
-      toast,
-      useSelectionScope,
-    ]
-  );
-
-  // Run Explain
-  const runExplain = useCallback(
-    async (explicitCode, isSelectionTarget) => {
-      const targetingSelection =
-        isSelectionTarget !== undefined
-          ? isSelectionTarget
-          : useSelectionScope && hasSelection;
-
-      const targetCode =
-        explicitCode !== undefined
-          ? explicitCode
-          : targetingSelection
-          ? effectiveSelection
-          : draftContent;
-
-      const codeToExplain = (targetCode || '').trim();
-      if (!codeToExplain) {
-        toast.error('Nothing to explain. Select code or add content to the file.');
-        return;
-      }
-
-      setIsExplaining(true);
-      setExplainError('');
-      try {
-        const scopeLabel = targetingSelection
-          ? `this selected ${language} snippet from ${activeFile?.name || 'file'}`
-          : `this ${language} file (${activeFile?.name || 'file'})`;
-
-        const message = `Please explain ${scopeLabel}:\n\n\`\`\`${language}\n${codeToExplain.slice(
-          0,
-          3500
-        )}\n\`\`\`\nProvide an overview, key functions, security considerations, and architecture best practices.`;
-
-        const payload = {
-          message,
-          model: selectedModel,
-        };
-        if (projectId) payload.projectId = projectId;
-
-        const res = await axios.post('/ai/chat', payload);
-
-        setExplainResult({
-          reply: res.data.reply,
-          source: res.data.source || 'gemini',
-          model: res.data.model || selectedModel,
-          latencyMs: res.data.latencyMs || 0,
-        });
-        toast.success('Explanation ready');
-      } catch (err) {
-        console.error('AI code explain error:', err);
-        const msg = getErrorMessage(err, 'Failed to explain code');
-        setExplainError(msg);
-        toast.error(msg);
-      } finally {
-        setIsExplaining(false);
+        if (chatAbortRef.current === controller) {
+          chatAbortRef.current = null;
+        }
+        setIsChatStreaming(false);
       }
     },
     [
       activeFile,
+      chatMessages,
       draftContent,
       effectiveSelection,
+      framework,
       hasSelection,
+      includeFileContext,
+      includeProjectContext,
       language,
       projectId,
       selectedModel,
+      setChatMessages,
       toast,
       useSelectionScope,
     ]
   );
+
+  const handleRegenerateLast = () => {
+    if (isChatStreaming || chatMessages.length === 0) return;
+    const lastUser = [...chatMessages].reverse().find((m) => m.role === 'user');
+    if (!lastUser) return;
+    const lastMsg = chatMessages[chatMessages.length - 1];
+    runChatStream({
+      userText: lastUser.text,
+      action: lastUser.action || 'chat',
+      isRegenerate: lastMsg?.role === 'assistant',
+    });
+  };
 
   // React to context-menu / status-bar Friday AI triggers from Monaco
   useEffect(() => {
@@ -222,24 +354,32 @@ export const AiCodeAssistant = ({
         setUseSelectionScope(true);
       }
 
-      if (externalAction.mode === 'explain') {
-        setMode('explain');
-        runExplain(code || draftContent, Boolean(code.trim()));
-      } else if (externalAction.mode === 'review') {
+      if (externalAction.mode === 'review') {
         setMode('review');
-        runReview(code || draftContent);
+        setReviewTriggerCount((c) => c + 1);
       } else if (externalAction.mode === 'generate') {
         setMode('generate');
-        if (code.trim()) {
-          setIncludeFileContext(true);
-        }
+        if (code.trim()) setIncludeFileContext(true);
+      } else if (['explain', 'refactor', 'debug', 'unit-tests'].includes(externalAction.mode)) {
+        setMode('chat');
+        const labelMap = {
+          explain: `Explain this ${language} code (${activeFile?.name || 'selection'})`,
+          refactor: `Refactor this ${language} code cleanly (${activeFile?.name || 'selection'})`,
+          debug: `Find bugs and debug this ${language} code (${activeFile?.name || 'selection'})`,
+          'unit-tests': `Generate unit tests for this ${language} code (${activeFile?.name || 'selection'})`,
+        };
+        runChatStream({
+          userText: labelMap[externalAction.mode],
+          action: externalAction.mode,
+          explicitCode: code,
+        });
       }
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [draftContent, externalAction, runExplain, runReview]);
+  }, [activeFile?.name, externalAction, language, runChatStream]);
 
-  // Handle Generate Code
+  // Handle Streamed Code Generation in Generate Tab
   const handleGenerate = async (e) => {
     if (e) e.preventDefault();
     if (!prompt.trim()) {
@@ -247,47 +387,78 @@ export const AiCodeAssistant = ({
       return;
     }
 
+    if (generateAbortRef.current) {
+      generateAbortRef.current.abort();
+    }
+    const controller = new AbortController();
+    generateAbortRef.current = controller;
+
     setIsGenerating(true);
     setGenerateError('');
+    setGeneratedResult({
+      code: '',
+      model: selectedModel,
+      source: 'gemini',
+      latencyMs: 0,
+      usedContextFiles: [],
+      streaming: true,
+    });
+
     try {
-      let fullPrompt = prompt.trim();
-      const contextSnippet =
-        hasSelection && (useSelectionScope || includeFileContext)
-          ? effectiveSelection
-          : includeFileContext
-          ? draftContent
-          : '';
-
-      if (contextSnippet.trim()) {
-        const contextHeading = hasSelection
-          ? `Selected code in ${activeFile?.name || 'current file'}`
-          : `Current file (${activeFile?.name || 'current file'})`;
-        fullPrompt = `${fullPrompt}\n\n${contextHeading}:\n\`\`\`${language}\n${contextSnippet.slice(
-          0,
-          12000
-        )}\n\`\`\``;
-      }
-
-      const res = await axios.post('/ai/generate-code', {
-        prompt: fullPrompt.slice(0, 20000),
-        language,
-        framework,
-        model: selectedModel,
+      const finalPayload = await streamAiRequest({
+        path: '/ai/assist/stream',
+        signal: controller.signal,
+        body: {
+          projectId: projectId || undefined,
+          action: 'generate',
+          prompt: prompt.trim(),
+          activeFileId: activeFile?._id || undefined,
+          activeFileContent: includeFileContext ? draftContent : '',
+          selection: hasSelection && (useSelectionScope || includeFileContext) ? effectiveSelection : '',
+          language,
+          framework,
+          model: selectedModel,
+          includeProjectContext: Boolean(projectId && includeProjectContext),
+        },
+        onMeta: (meta) => {
+          setGeneratedResult((prev) =>
+            prev
+              ? {
+                  ...prev,
+                  model: meta.model || prev.model,
+                  source: meta.source || prev.source,
+                  usedContextFiles: meta.usedContextFiles || prev.usedContextFiles,
+                }
+              : prev
+          );
+        },
+        onToken: (_delta, accumulated) => {
+          setGeneratedResult((prev) => (prev ? { ...prev, code: accumulated } : prev));
+        },
       });
 
       setGeneratedResult({
-        code: res.data.code,
-        source: res.data.source || 'gemini',
-        model: res.data.model || selectedModel,
-        latencyMs: res.data.latencyMs || 0,
+        code: finalPayload.text,
+        source: finalPayload.source || 'gemini',
+        model: finalPayload.model || selectedModel,
+        latencyMs: finalPayload.latencyMs || 0,
+        usedContextFiles: finalPayload.usedContextFiles || [],
+        streaming: false,
       });
       toast.success('Code generated successfully');
     } catch (err) {
-      console.error('AI code generation error:', err);
+      if (controller.signal.aborted || err?.name === 'AbortError') {
+        setGeneratedResult((prev) => (prev ? { ...prev, streaming: false } : prev));
+        return;
+      }
+      console.error('AI code generation stream error:', err);
       const msg = getErrorMessage(err, 'Failed to generate code');
       setGenerateError(msg);
       toast.error(msg);
     } finally {
+      if (generateAbortRef.current === controller) {
+        generateAbortRef.current = null;
+      }
       setIsGenerating(false);
     }
   };
@@ -303,48 +474,24 @@ export const AiCodeAssistant = ({
     }
   };
 
-  if (!isOpen) return null;
+  const handlePreviewFindingFix = (finding) => {
+    if (!finding || !onRequestReplaceFile) return;
+    if (finding.filePath && finding.filePath !== (activeFile?.path || activeFile?.name)) {
+      onJumpToFileLine?.(finding.filePath, finding.startLine);
+      toast.info(`Switched to ${finding.filePath} — click Preview Fix again once active.`);
+      return;
+    }
 
-  const renderScopeSelector = () => {
-    if (!hasSelection) return null;
-    const lineCount = effectiveSelection.split('\n').length;
-
-    return (
-      <div className="flex items-center justify-between gap-2 rounded-xl border border-accent/25 bg-accent/10 px-3 py-2 text-[11px]">
-        <div className="flex items-center gap-1.5 text-accent min-w-0">
-          <i className="ri-cursor-line shrink-0" />
-          <span className="truncate font-mono">
-            Selection active ({lineCount} {lineCount === 1 ? 'line' : 'lines'})
-          </span>
-        </div>
-
-        <div className="flex items-center gap-1 shrink-0 font-mono text-[10px]">
-          <button
-            type="button"
-            onClick={() => setUseSelectionScope(true)}
-            className={`rounded-md px-2 py-0.5 transition-colors ${
-              useSelectionScope
-                ? 'bg-accent text-bg font-medium'
-                : 'text-text-secondary hover:text-white'
-            }`}
-          >
-            Selection
-          </button>
-          <button
-            type="button"
-            onClick={() => setUseSelectionScope(false)}
-            className={`rounded-md px-2 py-0.5 transition-colors ${
-              !useSelectionScope
-                ? 'bg-white/15 text-white font-medium'
-                : 'text-text-secondary hover:text-white'
-            }`}
-          >
-            Full File
-          </button>
-        </div>
-      </div>
-    );
+    const lines = String(draftContent || '').split('\n');
+    const startIdx = Math.max(0, (finding.startLine || 1) - 1);
+    const deleteCount = Math.max(1, (finding.endLine || finding.startLine || 1) - startIdx);
+    const replacementLines = String(finding.suggestedCode || '').split('\n');
+    const nextLines = [...lines];
+    nextLines.splice(startIdx, deleteCount, ...replacementLines);
+    onRequestReplaceFile(nextLines.join('\n'));
   };
+
+  if (!isOpen) return null;
 
   return (
     <aside
@@ -359,21 +506,21 @@ export const AiCodeAssistant = ({
           </div>
           <span className="font-mono text-xs font-medium text-white flex items-center gap-1.5">
             Friday AI
-            <span className="text-[10px] font-sans text-text-secondary rounded px-1.5 py-0.2 bg-white/[0.05] border border-white/10">
-              IDE
+            <span className="text-[10px] font-sans text-accent rounded px-1.5 py-0.2 bg-accent/10 border border-accent/25">
+              2.0
             </span>
           </span>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <select
             value={selectedModel}
             onChange={(e) => setSelectedModel(e.target.value)}
-            className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-2 py-1 font-mono text-[11px] text-white outline-none hover:border-white/25 focus:border-accent transition-all max-w-[140px]"
+            className="rounded-lg border border-white/[0.12] bg-white/[0.04] px-2 py-1 font-mono text-[11px] text-white outline-none hover:border-white/25 focus:border-accent transition-all max-w-[130px]"
             aria-label="Select AI Model"
           >
             <option value="auto" className="bg-bg text-white">
-              Auto (Optimized)
+              Auto (Smart)
             </option>
             {availableModels.map((m) => (
               <option key={m.id} value={m.id} className="bg-bg text-white">
@@ -385,7 +532,7 @@ export const AiCodeAssistant = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors focus-ring"
+            className="flex h-7 w-7 items-center justify-center rounded-lg text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors focus-ring cursor-pointer"
             title="Close AI Assistant"
             aria-label="Close AI Assistant"
           >
@@ -395,372 +542,506 @@ export const AiCodeAssistant = ({
       </div>
 
       {/* Mode Navigation Tabs */}
-      <div className="flex shrink-0 border-b border-white/[0.08] bg-white/[0.01] p-1 gap-1">
-        <button
-          type="button"
-          onClick={() => setMode('generate')}
-          className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
-            mode === 'generate'
-              ? 'bg-white/[0.1] text-primary border border-white/[0.12] shadow-sm'
-              : 'text-text-muted hover:text-white hover:bg-white/[0.04]'
-          }`}
-        >
-          <i className="ri-flashlight-line text-xs" />
-          <span>Generate</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode('review')}
-          className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
-            mode === 'review'
-              ? 'bg-white/[0.1] text-primary border border-white/[0.12] shadow-sm'
-              : 'text-text-muted hover:text-white hover:bg-white/[0.04]'
-          }`}
-        >
-          <i className="ri-shield-check-line text-xs" />
-          <span>Security Review</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setMode('explain')}
-          className={`flex-1 flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-medium transition-all ${
-            mode === 'explain'
-              ? 'bg-white/[0.1] text-accent border border-white/[0.12] shadow-sm'
-              : 'text-text-muted hover:text-white hover:bg-white/[0.04]'
-          }`}
-        >
-          <i className="ri-question-line text-xs" />
-          <span>Explain</span>
-        </button>
+      <div className="grid grid-cols-4 shrink-0 border-b border-white/[0.08] bg-white/[0.01] p-1 gap-1">
+        {[
+          { id: 'chat', label: 'Chat', icon: 'ri-chat-ai-line', accent: 'text-primary' },
+          { id: 'generate', label: 'Generate', icon: 'ri-flashlight-line', accent: 'text-primary' },
+          { id: 'review', label: 'Review', icon: 'ri-shield-check-line', accent: 'text-accent' },
+          { id: 'multi', label: 'Multi-File', icon: 'ri-git-branch-line', accent: 'text-accent' },
+        ].map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            onClick={() => setMode(tab.id)}
+            className={`flex items-center justify-center gap-1 rounded-lg py-1.5 text-[11px] font-medium transition-all cursor-pointer ${
+              mode === tab.id
+                ? `bg-white/[0.1] ${tab.accent} border border-white/[0.12] shadow-sm`
+                : 'text-text-muted hover:text-white hover:bg-white/[0.04]'
+            }`}
+          >
+            <i className={`${tab.icon} text-xs`} />
+            <span>{tab.label}</span>
+          </button>
+        ))}
       </div>
 
-      {/* Mode Body */}
-      <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {/* ================= MODE: GENERATE ================= */}
-        {mode === 'generate' && (
-          <div className="space-y-3 animate-fade-in">
-            <div className="flex items-center justify-between text-xs text-text-muted">
-              <span className="font-medium text-white flex items-center gap-1.5">
-                <i className="ri-magic-line text-primary" />
-                Prompt for {activeFile?.name || 'current file'}
-              </span>
-              <span className="text-[11px] font-mono text-text-faint">
-                {formatShortcut('Ctrl+Enter')}
-              </span>
+      {/* ================= MODE: STREAMING PROJECT CHAT ================= */}
+      {mode === 'chat' && (
+        <div className="flex flex-1 flex-col min-h-0">
+          {/* Quick Context & Actions Strip */}
+          <div className="shrink-0 border-b border-white/[0.06] bg-white/[0.01] px-3 py-2 space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-mono">
+              <label className="flex items-center gap-1.5 text-text-secondary cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={includeProjectContext}
+                  onChange={(e) => setIncludeProjectContext(e.target.checked)}
+                  className="accent-primary"
+                />
+                <span>Project Index RAG</span>
+              </label>
+
+              {chatMessages.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    stopChatStream();
+                    setChatMessages([]);
+                  }}
+                  className="text-text-faint hover:text-red-300 cursor-pointer"
+                >
+                  Clear Chat
+                </button>
+              )}
             </div>
 
-            {hasSelection && (
-              <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 text-[11px]">
-                <span className="font-mono text-primary truncate">
-                  Selection captured ({effectiveSelection.split('\n').length} lines)
-                </span>
-                {attachedCode && !liveSelectedCode && (
+            <div className="flex flex-wrap gap-1 font-mono text-[10px]">
+              {[
+                { label: 'Explain', action: 'explain', text: `Explain ${hasSelection ? 'selected code' : activeFile?.name || 'current file'}` },
+                { label: 'Refactor', action: 'refactor', text: `Refactor ${hasSelection ? 'selected code' : activeFile?.name || 'current file'} for clarity and safety` },
+                { label: 'Debug', action: 'debug', text: `Debug potential issues in ${hasSelection ? 'selected code' : activeFile?.name || 'current file'}` },
+                { label: 'Unit Tests', action: 'unit-tests', text: `Generate unit tests for ${hasSelection ? 'selected code' : activeFile?.name || 'current file'}` },
+                { label: 'Architecture', action: 'ask-project', text: 'Explain the architecture of my project and how frontend communicates with backend.' },
+              ].map((preset) => (
+                <button
+                  key={preset.action}
+                  type="button"
+                  disabled={isChatStreaming}
+                  onClick={() =>
+                    runChatStream({ userText: preset.text, action: preset.action })
+                  }
+                  className="rounded-md border border-white/[0.1] bg-white/[0.03] px-2 py-0.5 text-text-secondary hover:border-primary/40 hover:text-white transition-colors cursor-pointer disabled:opacity-40"
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Messages List */}
+          <div className="flex-1 overflow-y-auto p-3.5 space-y-3 select-text">
+            {chatMessages.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center text-center px-4 text-text-muted">
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-primary/25 bg-primary/10 text-primary mb-2.5">
+                  <i className="ri-sparkling-2-line text-xl" />
+                </div>
+                <p className="text-xs font-medium text-white">Friday AI 2.0 Assistant</p>
+                <p className="mt-1 text-[11px] text-text-muted leading-relaxed">
+                  Ask about architecture, authentication, bugs, endpoints, or select code in Monaco and click an action above.
+                </p>
+              </div>
+            ) : (
+              chatMessages.map((m) => (
+                <div
+                  key={m.id}
+                  className={`rounded-xl border p-3 text-xs space-y-2 ${
+                    m.role === 'user'
+                      ? 'border-white/[0.1] bg-white/[0.04] ml-4'
+                      : 'border-primary/20 bg-bg mr-1'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 font-mono text-[10px] text-text-muted">
+                    <span className={m.role === 'user' ? 'text-white' : 'text-primary'}>
+                      {m.role === 'user' ? 'You' : `Friday · ${m.model || 'auto'}`}
+                    </span>
+                    <div className="flex items-center gap-2">
+                      {m.latencyMs > 0 && <span>{m.latencyMs}ms</span>}
+                      {m.role === 'assistant' && m.text && !m.streaming && (
+                        <button
+                          type="button"
+                          onClick={() => copyToClipboard(m.text, m.id)}
+                          className="text-text-muted hover:text-white cursor-pointer"
+                          title="Copy entire response"
+                        >
+                          {copiedIndex === m.id ? 'Copied' : 'Copy'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Used Project Context Files */}
+                  {m.role === 'assistant' &&
+                    Array.isArray(m.usedContextFiles) &&
+                    m.usedContextFiles.length > 0 && (
+                      <div className="flex flex-wrap items-center gap-1 pt-0.5">
+                        <span className="font-mono text-[9px] text-text-faint uppercase">
+                          Context:
+                        </span>
+                        {m.usedContextFiles.map((cf) => (
+                          <button
+                            key={`${m.id}-${cf.path}`}
+                            type="button"
+                            onClick={() => onJumpToFileLine?.(cf.path, cf.startLine || 1)}
+                            className="rounded border border-white/[0.1] bg-white/[0.03] px-1.5 py-0.2 font-mono text-[9px] text-accent hover:border-accent/50 cursor-pointer"
+                            title="Open file at referenced line"
+                          >
+                            {cf.path}
+                            {cf.startLine ? `:L${cf.startLine}-${cf.endLine}` : ''}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                  {m.role === 'user' ? (
+                    <p className="whitespace-pre-wrap text-text-secondary leading-relaxed">
+                      {m.text}
+                    </p>
+                  ) : (
+                    <MarkdownRenderer
+                      text={m.text}
+                      isStreaming={Boolean(m.streaming)}
+                      onInsertCode={onInsertCode}
+                      onReplaceSelection={onReplaceSelection}
+                      onPreviewDiff={onRequestReplaceFile}
+                    />
+                  )}
+                </div>
+              ))
+            )}
+            <div ref={chatEndRef} />
+          </div>
+
+          {/* Chat Composer + Stop / Regenerate */}
+          <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] p-2.5 space-y-2">
+            {(isChatStreaming || chatMessages.length > 0) && (
+              <div className="flex items-center justify-between text-[10px] font-mono">
+                {isChatStreaming ? (
                   <button
                     type="button"
-                    onClick={() => setAttachedCode('')}
-                    className="text-text-muted hover:text-white shrink-0"
+                    onClick={stopChatStream}
+                    className="flex items-center gap-1 rounded-md border border-red-400/40 bg-red-500/15 px-2 py-0.5 text-red-300 hover:bg-red-500/25 cursor-pointer"
                   >
-                    Clear
+                    <i className="ri-stop-circle-line text-xs" />
+                    Stop Generating
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleRegenerateLast}
+                    className="flex items-center gap-1 rounded-md border border-white/[0.1] bg-white/[0.04] px-2 py-0.5 text-text-secondary hover:text-white cursor-pointer"
+                  >
+                    <i className="ri-refresh-line text-xs" />
+                    Regenerate
+                  </button>
+                )}
+
+                {hasSelection && (
+                  <span className="text-accent truncate">
+                    Using {effectiveSelection.split('\n').length} selected line(s)
+                  </span>
                 )}
               </div>
             )}
 
-            <textarea
-              value={prompt}
-              onChange={(e) => setPrompt(e.target.value)}
-              onKeyDown={(e) => {
-                if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
-                  e.preventDefault();
-                  handleGenerate();
-                }
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                const val = chatInput.trim();
+                if (!val || isChatStreaming) return;
+                setChatInput('');
+                runChatStream({
+                  userText: val,
+                  action: projectId && includeProjectContext ? 'ask-project' : 'chat',
+                });
               }}
-              placeholder="e.g. Refactor this function to handle retries cleanly, or generate a validation helper..."
-              rows={4}
-              className="w-full rounded-xl border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
-            />
-
-            {/* Include context toggle */}
-            <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
-              <input
-                type="checkbox"
-                checked={includeFileContext}
-                onChange={(e) => setIncludeFileContext(e.target.checked)}
-                className="rounded border-white/20 bg-white/5 accent-primary"
-              />
-              <span>
-                Include {hasSelection ? 'selected code' : 'current file'} as context
-              </span>
-            </label>
-
-            {/* Language & Framework Selectors */}
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] font-medium text-text-muted mb-1">
-                  Language
-                </label>
-                <select
-                  value={language}
-                  onChange={(e) => setUserLanguage(e.target.value)}
-                  className="w-full rounded-lg border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
-                >
-                  <option value="javascript" className="bg-bg">JavaScript</option>
-                  <option value="typescript" className="bg-bg">TypeScript</option>
-                  <option value="python" className="bg-bg">Python</option>
-                  <option value="java" className="bg-bg">Java</option>
-                  <option value="html" className="bg-bg">HTML</option>
-                  <option value="css" className="bg-bg">CSS / Tailwind</option>
-                  <option value="sql" className="bg-bg">SQL</option>
-                  <option value="json" className="bg-bg">JSON</option>
-                  <option value="yaml" className="bg-bg">YAML</option>
-                  <option value="xml" className="bg-bg">XML</option>
-                  <option value="markdown" className="bg-bg">Markdown</option>
-                  <option value="bash" className="bg-bg">Shell / Bash</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-[11px] font-medium text-text-muted mb-1">
-                  Framework
-                </label>
-                <select
-                  value={framework}
-                  onChange={(e) => setUserFramework(e.target.value)}
-                  className="w-full rounded-lg border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
-                >
-                  <option value="express" className="bg-bg">Express</option>
-                  <option value="react" className="bg-bg">React</option>
-                  <option value="node" className="bg-bg">Node.js Native</option>
-                  <option value="none" className="bg-bg">Vanilla / None</option>
-                </select>
-              </div>
-            </div>
-
-            <Button
-              variant="primary"
-              size="sm"
-              className="w-full justify-center mt-1"
-              onClick={handleGenerate}
-              loading={isGenerating}
-              icon={<i className="ri-sparkling-line text-sm" />}
+              className="flex items-end gap-1.5"
             >
-              Generate Code
-            </Button>
-
-            {generateError && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
-                <i className="ri-error-warning-line mr-1.5" />
-                {generateError}
-              </div>
-            )}
-
-            {/* Generated Output Card */}
-            {generatedResult && (
-              <div className="rounded-xl border border-white/[0.12] bg-bg overflow-hidden shadow-tile animate-fade-up">
-                <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-mono">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
-                    <span className="text-text-secondary truncate">
-                      {generatedResult.model}
-                    </span>
-                    <span className="text-text-faint">·</span>
-                    <span className="text-text-muted shrink-0">
-                      {generatedResult.latencyMs}ms
-                    </span>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(generatedResult.code, 1)}
-                    className="px-2 py-0.5 rounded text-[11px] text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors shrink-0"
-                    title="Copy Code"
-                  >
-                    {copiedIndex === 1 ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
-
-                <div className="p-3 max-h-60 overflow-y-auto font-mono text-[11px] text-white whitespace-pre-wrap leading-relaxed select-text bg-bg">
-                  {generatedResult.code}
-                </div>
-
-                {/* Safe Insertion Actions */}
-                <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-white/[0.08] bg-white/[0.02] p-2">
-                  <Button
-                    variant="primary"
-                    size="xs"
-                    onClick={() => {
-                      onInsertCode?.(generatedResult.code);
-                      toast.success('Inserted code at cursor');
-                    }}
-                    icon={<i className="ri-cursor-line text-xs" />}
-                  >
-                    Insert at Cursor
-                  </Button>
-
-                  <Button
-                    variant="secondary"
-                    size="xs"
-                    disabled={!selectionState?.hasSelection}
-                    title={
-                      selectionState?.hasSelection
-                        ? 'Replace only the currently selected code'
-                        : 'Select code in the editor to replace selection'
-                    }
-                    onClick={() => {
-                      if (onReplaceSelection?.(generatedResult.code)) {
-                        toast.success('Replaced selected code');
-                      }
-                    }}
-                    icon={<i className="ri-scissors-cut-line text-xs" />}
-                  >
-                    Replace Selection
-                  </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="xs"
-                    onClick={() => onRequestReplaceFile?.(generatedResult.code)}
-                    icon={<i className="ri-git-compare-line text-xs" />}
-                    title="Review diff before replacing the entire file"
-                  >
-                    Diff &amp; Replace File...
-                  </Button>
-                </div>
-              </div>
-            )}
+              <textarea
+                value={chatInput}
+                onChange={(e) => setChatInput(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    const val = chatInput.trim();
+                    if (!val || isChatStreaming) return;
+                    setChatInput('');
+                    runChatStream({
+                      userText: val,
+                      action: projectId && includeProjectContext ? 'ask-project' : 'chat',
+                    });
+                  }
+                }}
+                rows={2}
+                placeholder="Ask Friday about your project or active file..."
+                className="flex-1 rounded-xl border border-white/[0.12] bg-bg px-3 py-2 text-xs text-white placeholder-white/30 outline-none focus:border-accent resize-none"
+              />
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={!chatInput.trim() || isChatStreaming}
+                icon={<i className="ri-send-plane-2-fill text-sm" />}
+                className="h-9 px-3 shrink-0"
+                aria-label="Send AI prompt"
+              />
+            </form>
           </div>
-        )}
+        </div>
+      )}
 
-        {/* ================= MODE: SECURITY REVIEW ================= */}
-        {mode === 'review' && (
-          <div className="space-y-3.5 animate-fade-in">
-            <div className="rounded-xl border border-white/[0.1] bg-white/[0.03] p-3 text-xs leading-relaxed text-text-muted">
-              <div className="flex items-center gap-2 text-white font-medium mb-1">
-                <i className="ri-shield-keyhole-line text-primary" />
-                Target:{' '}
-                <span className="font-mono text-primary truncate">
-                  {useSelectionScope && hasSelection
-                    ? `Selection in ${activeFile?.name || 'file'}`
-                    : activeFile?.name || 'Current file'}
+      {/* ================= OTHER MODES SCROLL BODY ================= */}
+      {mode !== 'chat' && (
+        <div className="flex-1 overflow-y-auto p-3.5 space-y-4">
+          {/* ================= MODE: GENERATE ================= */}
+          {mode === 'generate' && (
+            <div className="space-y-3 animate-fade-in">
+              <div className="flex items-center justify-between text-xs text-text-muted">
+                <span className="font-medium text-white flex items-center gap-1.5">
+                  <i className="ri-magic-line text-primary" />
+                  Prompt for {activeFile?.name || 'current file'}
+                </span>
+                <span className="text-[11px] font-mono text-text-faint">
+                  {formatShortcut('Ctrl+Enter')}
                 </span>
               </div>
-              Runs static code audit for OWASP vulnerabilities, injection risks, memory leaks, and async bug patterns.
-            </div>
 
-            {renderScopeSelector()}
+              {hasSelection && (
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-primary/25 bg-primary/10 px-3 py-1.5 text-[11px]">
+                  <span className="font-mono text-primary truncate">
+                    Selection captured ({effectiveSelection.split('\n').length} lines)
+                  </span>
+                  {attachedCode && !liveSelectedCode && (
+                    <button
+                      type="button"
+                      onClick={() => setAttachedCode('')}
+                      className="text-text-muted hover:text-white shrink-0 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              )}
 
-            <Button
-              variant="primary"
-              size="sm"
-              className="w-full justify-center"
-              onClick={() => runReview()}
-              loading={isReviewing}
-              icon={<i className="ri-search-eye-line text-sm" />}
-            >
-              {useSelectionScope && hasSelection
-                ? 'Analyze Selected Code'
-                : 'Analyze Active File'}
-            </Button>
+              <textarea
+                value={prompt}
+                onChange={(e) => setPrompt(e.target.value)}
+                onKeyDown={(e) => {
+                  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                    e.preventDefault();
+                    handleGenerate();
+                  }
+                }}
+                placeholder="e.g. Refactor this function to handle retries cleanly, or generate a validation helper..."
+                rows={4}
+                className="w-full rounded-xl border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
+              />
 
-            {reviewError && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
-                <i className="ri-error-warning-line mr-1.5" />
-                {reviewError}
+              <div className="space-y-1.5">
+                <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={includeFileContext}
+                    onChange={(e) => setIncludeFileContext(e.target.checked)}
+                    className="rounded border-white/20 bg-white/5 accent-primary"
+                  />
+                  <span>Include {hasSelection ? 'selected code' : 'current file'} as context</span>
+                </label>
+
+                <label className="flex items-center gap-2 text-[11px] text-text-secondary cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={includeProjectContext}
+                    onChange={(e) => setIncludeProjectContext(e.target.checked)}
+                    className="rounded border-white/20 bg-white/5 accent-accent"
+                  />
+                  <span>Include indexed project architecture context</span>
+                </label>
               </div>
-            )}
 
-            {reviewResult && (
-              <div className="rounded-xl border border-white/[0.12] bg-bg overflow-hidden shadow-tile animate-fade-up">
-                <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-mono">
-                  <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                    <span className="text-text-secondary">{reviewResult.model}</span>
-                    <span className="text-text-faint">·</span>
-                    <span className="text-text-muted">{reviewResult.latencyMs}ms</span>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-text-muted mb-1">
+                    Language
+                  </label>
+                  <select
+                    value={language}
+                    onChange={(e) => setUserLanguage(e.target.value)}
+                    className="w-full rounded-lg border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
+                  >
+                    <option value="javascript" className="bg-bg">JavaScript</option>
+                    <option value="typescript" className="bg-bg">TypeScript</option>
+                    <option value="python" className="bg-bg">Python</option>
+                    <option value="java" className="bg-bg">Java</option>
+                    <option value="html" className="bg-bg">HTML</option>
+                    <option value="css" className="bg-bg">CSS / Tailwind</option>
+                    <option value="sql" className="bg-bg">SQL</option>
+                    <option value="json" className="bg-bg">JSON</option>
+                    <option value="yaml" className="bg-bg">YAML</option>
+                    <option value="xml" className="bg-bg">XML</option>
+                    <option value="markdown" className="bg-bg">Markdown</option>
+                    <option value="bash" className="bg-bg">Shell / Bash</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-medium text-text-muted mb-1">
+                    Framework
+                  </label>
+                  <select
+                    value={framework}
+                    onChange={(e) => setUserFramework(e.target.value)}
+                    className="w-full rounded-lg border border-white/[0.1] bg-white/[0.04] p-1.5 font-mono text-xs text-white outline-none hover:border-white/20 focus:border-accent"
+                  >
+                    <option value="express" className="bg-bg">Express</option>
+                    <option value="react" className="bg-bg">React</option>
+                    <option value="node" className="bg-bg">Node.js Native</option>
+                    <option value="none" className="bg-bg">Vanilla / None</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  className="flex-1 justify-center"
+                  onClick={handleGenerate}
+                  loading={isGenerating}
+                  icon={<i className="ri-sparkling-line text-sm" />}
+                >
+                  {isGenerating ? 'Streaming...' : 'Generate Code'}
+                </Button>
+                {isGenerating && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => generateAbortRef.current?.abort()}
+                    icon={<i className="ri-stop-circle-line text-sm text-red-300" />}
+                  >
+                    Stop
+                  </Button>
+                )}
+              </div>
+
+              {generateError && (
+                <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+                  <i className="ri-error-warning-line mr-1.5" />
+                  {generateError}
+                </div>
+              )}
+
+              {generatedResult && (
+                <div className="rounded-xl border border-white/[0.12] bg-bg overflow-hidden shadow-tile animate-fade-up">
+                  <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-mono">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${
+                          generatedResult.streaming ? 'bg-accent animate-pulse' : 'bg-primary'
+                        }`}
+                      />
+                      <span className="text-text-secondary truncate">
+                        {generatedResult.model}
+                      </span>
+                      {generatedResult.latencyMs > 0 && (
+                        <>
+                          <span className="text-text-faint">&middot;</span>
+                          <span className="text-text-muted shrink-0">
+                            {generatedResult.latencyMs}ms
+                          </span>
+                        </>
+                      )}
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() =>
+                        copyToClipboard(extractFirstCodeBlock(generatedResult.code), 1)
+                      }
+                      className="px-2 py-0.5 rounded text-[11px] text-text-muted hover:text-white hover:bg-white/[0.08] transition-colors shrink-0 cursor-pointer"
+                    >
+                      {copiedIndex === 1 ? 'Copied!' : 'Copy Code'}
+                    </button>
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(reviewResult.review, 2)}
-                    className="px-2 py-0.5 rounded text-[11px] text-text-muted hover:text-white hover:bg-white/[0.08]"
-                  >
-                    {copiedIndex === 2 ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
-
-                <div className="p-3.5 max-h-80 overflow-y-auto text-xs text-white leading-relaxed whitespace-pre-wrap select-text bg-bg font-mono">
-                  {reviewResult.review}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* ================= MODE: EXPLAIN ================= */}
-        {mode === 'explain' && (
-          <div className="space-y-3.5 animate-fade-in">
-            <div className="rounded-xl border border-white/[0.1] bg-white/[0.03] p-3 text-xs leading-relaxed text-text-muted">
-              <div className="flex items-center gap-2 text-white font-medium mb-1">
-                <i className="ri-lightbulb-line text-accent" />
-                Code Intelligence &amp; Documentation
-              </div>
-              Explains code behavior, architecture choices, time complexity, and edge cases.
-            </div>
-
-            {renderScopeSelector()}
-
-            <Button
-              variant="secondary"
-              size="sm"
-              className="w-full justify-center"
-              onClick={() => runExplain()}
-              loading={isExplaining}
-              icon={<i className="ri-question-answer-line text-sm" />}
-            >
-              {useSelectionScope && hasSelection
-                ? 'Explain Selected Code'
-                : 'Explain File Content'}
-            </Button>
-
-            {explainError && (
-              <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
-                <i className="ri-error-warning-line mr-1.5" />
-                {explainError}
-              </div>
-            )}
-
-            {explainResult && (
-              <div className="rounded-xl border border-white/[0.12] bg-bg overflow-hidden shadow-tile animate-fade-up">
-                <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-2 text-[11px] font-mono">
-                  <div className="flex items-center gap-2">
-                    <span className="h-1.5 w-1.5 rounded-full bg-accent" />
-                    <span className="text-text-secondary">{explainResult.model}</span>
-                    <span className="text-text-faint">·</span>
-                    <span className="text-text-muted">{explainResult.latencyMs}ms</span>
+                  <div className="p-3 max-h-72 overflow-y-auto text-xs select-text bg-bg">
+                    <MarkdownRenderer
+                      text={generatedResult.code}
+                      isStreaming={Boolean(generatedResult.streaming)}
+                    />
                   </div>
 
-                  <button
-                    type="button"
-                    onClick={() => copyToClipboard(explainResult.reply, 3)}
-                    className="px-2 py-0.5 rounded text-[11px] text-text-muted hover:text-white hover:bg-white/[0.08]"
-                  >
-                    {copiedIndex === 3 ? 'Copied!' : 'Copy'}
-                  </button>
-                </div>
+                  {!generatedResult.streaming && (
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 border-t border-white/[0.08] bg-white/[0.02] p-2">
+                      <Button
+                        variant="primary"
+                        size="xs"
+                        onClick={() => {
+                          onInsertCode?.(extractFirstCodeBlock(generatedResult.code));
+                          toast.success('Inserted code at cursor');
+                        }}
+                        icon={<i className="ri-cursor-line text-xs" />}
+                      >
+                        Insert at Cursor
+                      </Button>
 
-                <div className="p-3.5 max-h-80 overflow-y-auto text-xs text-white leading-relaxed whitespace-pre-wrap select-text bg-bg font-sans">
-                  {explainResult.reply}
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        disabled={!selectionState?.hasSelection}
+                        onClick={() => {
+                          if (
+                            onReplaceSelection?.(extractFirstCodeBlock(generatedResult.code))
+                          ) {
+                            toast.success('Replaced selected code');
+                          }
+                        }}
+                        icon={<i className="ri-scissors-cut-line text-xs" />}
+                      >
+                        Replace Selection
+                      </Button>
+
+                      <Button
+                        variant="ghost"
+                        size="xs"
+                        onClick={() =>
+                          onRequestReplaceFile?.(extractFirstCodeBlock(generatedResult.code))
+                        }
+                        icon={<i className="ri-git-compare-line text-xs" />}
+                      >
+                        Diff &amp; Replace File...
+                      </Button>
+                    </div>
+                  )}
                 </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+              )}
+            </div>
+          )}
+
+          {/* ================= MODE: STRUCTURED REVIEW ================= */}
+          {mode === 'review' && (
+            <AiStructuredReviewTab
+              projectId={projectId}
+              activeFile={activeFile}
+              draftContent={draftContent}
+              language={language}
+              selectedModel={selectedModel}
+              hasSelection={hasSelection}
+              effectiveSelection={effectiveSelection}
+              useSelectionScope={useSelectionScope}
+              onSetUseSelectionScope={setUseSelectionScope}
+              onJumpToFileLine={onJumpToFileLine}
+              onPreviewFindingFix={handlePreviewFindingFix}
+              externalTriggerCount={reviewTriggerCount}
+            />
+          )}
+
+          {/* ================= MODE: MULTI-FILE AI ================= */}
+          {mode === 'multi' && (
+            <AiMultiFileTab
+              projectId={projectId}
+              activeFile={activeFile}
+              draftContent={draftContent}
+              selectedModel={selectedModel}
+              onOpenDiffModal={onOpenMultiDiff}
+              onAppliedEdits={onAppliedMultiFileEdits}
+              onJumpToFileLine={onJumpToFileLine}
+            />
+          )}
+        </div>
+      )}
 
       {/* Footer Info */}
-      <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] px-4 py-2 text-[10px] font-mono text-text-faint flex items-center justify-between">
+      <div className="shrink-0 border-t border-white/[0.08] bg-white/[0.02] px-4 py-1.5 text-[10px] font-mono text-text-faint flex items-center justify-between">
         <span>
           <kbd className="rounded border border-white/20 bg-white/10 px-1 text-[9px] text-text-muted">
             {formatShortcut('Ctrl+I')}
@@ -768,7 +1049,7 @@ export const AiCodeAssistant = ({
           to toggle
         </span>
         <span className="flex items-center gap-1 text-primary/80">
-          <i className="ri-lock-line text-[10px]" /> Safe Edits
+          <i className="ri-lock-line text-[10px]" /> Explicit Diff Approval
         </span>
       </div>
     </aside>

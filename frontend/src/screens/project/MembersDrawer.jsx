@@ -112,26 +112,26 @@ export const MembersDrawer = ({
       >
         {/* Backdrop */}
         <div
-          className="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-250"
+          className="fixed inset-0 bg-scrim transition-opacity duration-200"
           onClick={onClose}
           aria-hidden="true"
         />
 
         {/* Drawer Panel */}
         <aside
-          className={`fixed inset-y-0 right-0 flex w-[380px] flex-col tile border-l border-border/70 p-5 text-white shadow-2xl transition-transform duration-300 ease-out ${
+          className={`fixed inset-y-0 right-0 flex w-[380px] flex-col bg-surface border-l border-border p-5 text-text transition-transform duration-250 ease-out ${
             isClosing ? 'animate-slide-out-right' : 'animate-slide-in-right'
           }`}
           role="dialog"
           aria-label="Project Members"
         >
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-4">
+          <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
-              <h2 className="text-sm font-semibold tracking-tight text-white">
+              <h2 className="text-sm font-medium tracking-tight text-text">
                 Project Members
               </h2>
-              <p className="text-[11px] text-[rgba(255,255,255,0.55)]">
+              <p className="text-xs text-muted">
                 {members.length} / 25 collaborators
               </p>
             </div>
@@ -139,7 +139,7 @@ export const MembersDrawer = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-7 w-7 items-center justify-center rounded-lg tile border-border/40 text-[rgba(255,255,255,0.55)] hover:text-white hover:border-primary/40 transition-colors focus-ring"
+              className="flex h-7 w-7 items-center justify-center rounded-[6px] border border-border bg-raised text-muted hover:text-text hover:border-border-strong transition-colors focus-ring"
               aria-label="Close members drawer"
             >
               <i className="ri-close-line text-lg" />
@@ -172,28 +172,28 @@ export const MembersDrawer = ({
               return (
                 <div
                   key={mId}
-                  className="flex items-center justify-between rounded-xl tile border-border/40 hover:border-border-strong/80 p-2.5 text-xs font-mono transition-all"
+                  className="flex items-center justify-between rounded-[10px] border border-border bg-raised hover:border-border-strong p-2.5 text-xs font-mono transition-colors"
                 >
                   <div className="flex items-center gap-2.5 truncate pr-2">
                     <div className="relative shrink-0">
-                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-white/[0.12] to-white/[0.04] font-mono text-[10px] font-medium text-white border border-white/[0.1] shadow-tile">
+                      <div className="flex h-7 w-7 items-center justify-center rounded-full bg-surface font-mono text-xs font-medium text-text border border-border">
                         {email.charAt(0).toUpperCase()}
                       </div>
                       {onlineUserIds.includes(mId) && (
                         <span
-                          className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-primary border border-[#070707] shadow-[0_0_6px_rgba(51,188,101,0.8)]"
+                          className="absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full bg-success border border-bg"
                           title="Online now"
                         />
                       )}
                     </div>
                     <div className="truncate">
                       <div className="flex items-center gap-1.5 truncate">
-                        <span className="truncate block text-white font-medium">
+                        <span className="truncate block text-text font-medium">
                           {email}
-                          {isCurrentUser && <span className="text-[rgba(255,255,255,0.55)] ml-1 font-normal">(you)</span>}
+                          {isCurrentUser && <span className="text-muted ml-1 font-normal">(you)</span>}
                         </span>
                         {onlineUserIds.includes(mId) && (
-                          <span className="text-[9px] font-mono text-[rgba(255,255,255,0.70)]">online</span>
+                          <span className="text-xs font-mono text-success">online</span>
                         )}
                       </div>
                     </div>
@@ -201,14 +201,14 @@ export const MembersDrawer = ({
 
                   <div className="flex items-center gap-2">
                     {isMemberOwner ? (
-                      <span className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[9px] font-mono text-primary uppercase shadow-[0_0_8px_rgba(51,188,101,0.2)]">
+                      <span className="rounded-full border border-border bg-primary-tint px-2 py-0.5 text-xs font-mono text-primary">
                         Owner
                       </span>
                     ) : isOwner ? (
                       <button
                         type="button"
                         onClick={() => setMemberToRemove(member)}
-                        className="p-1 text-[rgba(255,255,255,0.35)] hover:text-primary rounded focus-ring transition-colors"
+                        className="p-1 text-muted hover:text-danger rounded-[6px] focus-ring transition-colors"
                         title="Remove member"
                         aria-label={`Remove ${email}`}
                       >
@@ -223,7 +223,7 @@ export const MembersDrawer = ({
 
           {/* Drawer Footer: Leave Project option for non-owners */}
           {!isOwner && (
-            <div className="border-t border-white/[0.08] pt-4 mt-auto">
+            <div className="border-t border-border pt-4 mt-auto">
               <Button
                 variant="danger"
                 size="sm"

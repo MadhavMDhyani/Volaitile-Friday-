@@ -1,123 +1,138 @@
-import { useState, useEffect, useContext } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useState, useContext } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 import Logo from '../Logo';
 import { UserContext } from '../../context/user.context';
 
-export const LandingNav = ({
-  isOpen: propIsOpen,
-  onToggleMenu: propOnToggleMenu,
-  triggerRef,
-}) => {
-  const [scrolled, setScrolled] = useState(false);
+export const LandingNav = () => {
+  const [mobileOpen, setMobileOpen] = useState(false);
   const { user } = useContext(UserContext);
   const location = useLocation();
-  const navigate = useNavigate();
 
-  // If props aren't provided, derive from URL single source of truth
-  const validTabs = ['about', 'features', 'how-it-works', 'why-friday', 'faq'];
-  const currentTab = location.pathname.replace(/^\//, '');
-  const isSheetOpenFromUrl = validTabs.includes(currentTab);
-  const isOpen = propIsOpen !== undefined ? propIsOpen : isSheetOpenFromUrl;
+  const navLinks = [
+    { label: 'Features', to: '/features' },
+    { label: 'How it works', to: '/how-it-works' },
+    { label: 'FAQ', to: '/faq' },
+  ];
 
-  const handleToggle = () => {
-    if (propOnToggleMenu) {
-      propOnToggleMenu();
-    } else if (isOpen) {
-      navigate('/');
-    } else {
-      navigate('/about');
-    }
-  };
-
-  useEffect(() => {
-    let ticking = false;
-    const handleScroll = () => {
-      if (!ticking) {
-        requestAnimationFrame(() => {
-          setScrolled(window.scrollY > 20);
-          ticking = false;
-        });
-        ticking = true;
-      }
-    };
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  const closeMobile = () => setMobileOpen(false);
 
   return (
-    <header
-      id="landing-nav-header"
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
-        scrolled
-          ? 'bg-[#070707]/80 backdrop-blur-md border-b border-glass-border'
-          : 'bg-transparent border-b border-transparent'
-      }`}
-    >
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        {/* Left: Brand Logo */}
-        <div className="flex items-center">
-          <Logo size="md" to="/" />
-        </div>
+    <header className="sticky top-0 z-40 border-b border-border bg-surface">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Logo size="md" to="/" onClick={closeMobile} />
 
-        {/* Right: Auth Buttons & Three-Bars Menu Button */}
-        <div className="flex items-center gap-3">
+        {/* Desktop navigation (>= 768px) */}
+        <nav className="hidden md:flex items-center gap-6" aria-label="Primary navigation">
+          {navLinks.map((item) => {
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`text-sm font-medium transition-colors focus-ring rounded-[6px] px-1 py-1 ${
+                  active ? 'text-primary' : 'text-muted hover:text-text'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
+          <div className="h-4 w-[1px] bg-border" aria-hidden="true" />
+
           {user ? (
             <Link
               to="/dashboard"
-              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+              className="h-9 px-4 inline-flex items-center justify-center rounded-[6px] text-sm font-medium bg-primary text-primary-fg hover:bg-primary-hover transition-colors focus-ring"
             >
               Open dashboard
             </Link>
           ) : (
-            <>
+            <div className="flex items-center gap-3">
               <Link
                 to="/login"
-                className="inline-flex h-10 px-4 items-center justify-center rounded-full text-xs font-medium text-white tile hover:border-accent transition-all focus-ring"
+                className="h-9 px-3 inline-flex items-center justify-center rounded-[6px] text-sm font-medium text-text hover:text-primary transition-colors focus-ring"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                className="h-9 px-4 inline-flex items-center justify-center rounded-[6px] text-sm font-medium bg-primary text-primary-fg hover:bg-primary-hover transition-colors focus-ring"
               >
                 Get started
               </Link>
-            </>
+            </div>
           )}
+        </nav>
 
-          {/* Single Three-Bars Hamburger Button on all screen sizes */}
-          <button
-            ref={triggerRef}
-            type="button"
-            onClick={handleToggle}
-            aria-label={isOpen ? 'Close menu' : 'Open menu'}
-            aria-expanded={isOpen}
-            aria-controls="menu-sheet"
-            className="min-h-[44px] min-w-[44px] h-11 w-11 inline-flex flex-col items-center justify-center gap-1.5 rounded-full tile text-[rgba(255,255,255,0.55)] hover:text-white hover:border-accent transition-all focus-ring cursor-pointer"
-          >
-            {/* Animated three bars using CSS transforms only */}
-            <span
-              className={`h-0.5 w-5 bg-current rounded-full transition-transform duration-200 ease-out origin-center ${
-                isOpen ? 'translate-y-2 rotate-45' : 'translate-y-0 rotate-0'
-              }`}
-            />
-            <span
-              className={`h-0.5 w-5 bg-current rounded-full transition-all duration-200 ease-out ${
-                isOpen ? 'opacity-0 scale-x-0' : 'opacity-100 scale-x-100'
-              }`}
-            />
-            <span
-              className={`h-0.5 w-5 bg-current rounded-full transition-transform duration-200 ease-out origin-center ${
-                isOpen ? '-translate-y-2 -rotate-45' : 'translate-y-0 rotate-0'
-              }`}
-            />
-          </button>
-        </div>
+        {/* Mobile menu button (< 768px) */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen((prev) => !prev)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-landing-menu"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-[6px] border border-border bg-bg text-text hover:border-border-strong focus-ring cursor-pointer"
+        >
+          <i className={mobileOpen ? 'ri-close-line text-lg' : 'ri-menu-line text-lg'} />
+        </button>
       </div>
+
+      {/* Simple mobile menu (< 768px) */}
+      {mobileOpen && (
+        <nav
+          id="mobile-landing-menu"
+          aria-label="Mobile navigation"
+          className="md:hidden border-t border-border bg-surface px-4 py-4 space-y-2"
+        >
+          {navLinks.map((item) => {
+            const active = location.pathname === item.to;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                onClick={closeMobile}
+                className={`block rounded-[6px] px-3 py-2.5 text-base font-medium transition-colors ${
+                  active ? 'bg-raised text-primary' : 'text-text hover:bg-raised'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
+
+          <div className="pt-2 border-t border-border flex flex-col gap-2">
+            {user ? (
+              <Link
+                to="/dashboard"
+                onClick={closeMobile}
+                className="w-full h-11 inline-flex items-center justify-center rounded-[6px] text-base font-medium bg-primary text-primary-fg hover:bg-primary-hover"
+              >
+                Open dashboard
+              </Link>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  onClick={closeMobile}
+                  className="w-full h-11 inline-flex items-center justify-center rounded-[6px] border border-border bg-bg text-base font-medium text-text hover:border-border-strong"
+                >
+                  Log in
+                </Link>
+                <Link
+                  to="/register"
+                  onClick={closeMobile}
+                  className="w-full h-11 inline-flex items-center justify-center rounded-[6px] text-base font-medium bg-primary text-primary-fg hover:bg-primary-hover"
+                >
+                  Get started
+                </Link>
+              </>
+            )}
+          </div>
+        </nav>
+      )}
     </header>
   );
 };
 
 export default LandingNav;
-
-

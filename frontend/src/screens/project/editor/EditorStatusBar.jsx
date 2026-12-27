@@ -24,7 +24,7 @@ export const EditorStatusBar = ({
 
   return (
     <footer
-      className="flex h-7 shrink-0 items-center justify-between gap-4 border-t border-white/[0.08] bg-surface px-3.5 font-mono text-[11px] text-text-muted select-none"
+      className="flex h-7 shrink-0 items-center justify-between gap-4 border-t border-border bg-surface px-3.5 font-mono text-xs text-text-muted select-none"
       aria-label="Editor status bar"
     >
       {/* Left: Save State, Diagnostics, Console Toggle, Selection AI Actions */}
@@ -35,13 +35,13 @@ export const EditorStatusBar = ({
               saveStatus === 'error'
                 ? 'bg-red-400'
                 : saveStatus === 'saving'
-                ? 'bg-accent animate-pulse'
+                ? 'bg-accent'
                 : saveStatus === 'unsaved'
-                ? 'bg-primary animate-pulse'
+                ? 'bg-primary'
                 : 'bg-primary/70'
             }`}
           />
-          <span className="text-[10px]">
+          <span className="text-xs">
             {saveStatus === 'saving'
               ? 'Saving'
               : saveStatus === 'unsaved'
@@ -54,7 +54,7 @@ export const EditorStatusBar = ({
             <button
               type="button"
               onClick={onRetrySave}
-              className="text-[10px] text-red-400 underline hover:text-red-300 cursor-pointer"
+              className="text-xs text-red-400 underline hover:text-red-300 cursor-pointer"
             >
               Retry
             </button>
@@ -63,7 +63,7 @@ export const EditorStatusBar = ({
 
         {/* Collaboration indicator */}
         <span
-          className="flex items-center gap-1.5 border-l border-white/[0.1] pl-2.5 text-[10px]"
+          className="flex items-center gap-1.5 border-l border-border pl-2.5 text-xs"
           title={`Real-time collaboration: ${collabStatus} (${collaboratorCount} connected)`}
         >
           <span
@@ -71,8 +71,8 @@ export const EditorStatusBar = ({
               collabStatus === 'connected'
                 ? 'bg-primary'
                 : collabStatus === 'connecting' || collabStatus === 'reconnecting'
-                ? 'bg-amber-400 animate-pulse'
-                : 'bg-white/30'
+                ? 'bg-amber-400'
+                : 'bg-raised'
             }`}
           />
           <span className={collabStatus === 'connected' ? 'text-text-secondary' : 'text-text-muted'}>
@@ -85,7 +85,7 @@ export const EditorStatusBar = ({
               : 'Offline'}
           </span>
           {isReadOnly && (
-            <span className="rounded bg-amber-400/15 px-1 text-[9px] text-amber-300 border border-amber-400/30">
+            <span className="rounded bg-amber-400/15 px-1 text-xs text-amber-300 border border-amber-400/30">
               RO
             </span>
           )}
@@ -95,7 +95,7 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onOpenProblems}
-          className={`flex items-center gap-2 text-[10px] rounded px-1.5 py-0.5 transition-colors hover:bg-white/[0.06] cursor-pointer ${
+          className={`flex items-center gap-2 text-xs rounded px-1.5 py-0.5 transition-colors hover:bg-raised cursor-pointer ${
             errors > 0 || warnings > 0
               ? 'text-text-secondary'
               : 'text-text-muted'
@@ -104,11 +104,11 @@ export const EditorStatusBar = ({
           aria-label={`${errors} errors, ${warnings} warnings`}
         >
           <span className={`flex items-center gap-1 ${errors > 0 ? 'text-red-400' : ''}`}>
-            <i className="ri-close-circle-line text-[11px]" />
+            <i className="ri-close-circle-line text-xs" />
             {errors}
           </span>
           <span className={`flex items-center gap-1 ${warnings > 0 ? 'text-amber-300' : ''}`}>
-            <i className="ri-alert-line text-[11px]" />
+            <i className="ri-alert-line text-xs" />
             {warnings}
           </span>
         </button>
@@ -117,27 +117,27 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onToggleBottomPanel}
-          className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] transition-colors cursor-pointer ${
+          className={`flex items-center gap-1 rounded px-1.5 py-0.5 text-xs transition-colors cursor-pointer ${
             isBottomPanelOpen
-              ? 'bg-white/[0.1] text-white'
-              : 'text-text-muted hover:bg-white/[0.06] hover:text-white'
+              ? 'bg-raised text-text'
+              : 'text-text-muted hover:bg-raised hover:text-text'
           }`}
           title={`Toggle Problems & Workspace Log (${formatShortcut('Ctrl+`')})`}
         >
-          <i className="ri-terminal-line text-[11px]" />
+          <i className="ri-terminal-line text-xs" />
           <span>Console</span>
         </button>
 
         {/* Quick selection actions for Friday AI */}
         {hasSelection && onAskFridaySelection && (
-          <div className="flex items-center gap-1.5 border-l border-white/[0.1] pl-3">
-            <span className="text-[10px] text-accent">
+          <div className="flex items-center gap-1.5 border-l border-border pl-3">
+            <span className="text-xs text-accent">
               {selectedLineCount > 1 ? `${selectedLineCount} lines` : `${selectionLength} chars`}
             </span>
             <button
               type="button"
               onClick={() => onAskFridaySelection('explain')}
-              className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary hover:bg-primary/20 transition-colors cursor-pointer"
+              className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-xs text-primary hover:bg-primary/20 transition-colors cursor-pointer"
               title="Ask Friday to explain selected code"
             >
               Explain
@@ -145,7 +145,7 @@ export const EditorStatusBar = ({
             <button
               type="button"
               onClick={() => onAskFridaySelection('review')}
-              className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-[10px] text-accent hover:bg-accent/20 transition-colors cursor-pointer"
+              className="rounded border border-accent/30 bg-accent/10 px-1.5 py-0.5 text-xs text-accent hover:bg-accent/20 transition-colors cursor-pointer"
               title="Ask Friday to review selected code"
             >
               Review
@@ -155,7 +155,7 @@ export const EditorStatusBar = ({
       </div>
 
       {/* Right: Cursor, Indentation, Encoding, EOL, Wrap, Language */}
-      <div className="flex items-center gap-3 shrink-0 text-[10px]">
+      <div className="flex items-center gap-3 shrink-0 text-xs">
         <span className="tabular-nums text-text-secondary">
           Ln {lineNumber}, Col {column}
           {selectionLength > 0 && (
@@ -166,7 +166,7 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onToggleIndentation}
-          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-raised hover:text-text transition-colors cursor-pointer"
           title="Click to cycle indentation (2 spaces / 4 spaces / Tabs)"
         >
           {settings.insertSpaces ? `Spaces: ${settings.tabSize}` : `Tabs: ${settings.tabSize}`}
@@ -179,7 +179,7 @@ export const EditorStatusBar = ({
         <button
           type="button"
           onClick={onToggleWordWrap}
-          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+          className="inline-flex items-center rounded px-1.5 py-0.5 hover:bg-raised hover:text-text transition-colors cursor-pointer"
           title="Toggle Word Wrap"
         >
           Wrap: {settings.wordWrap ? 'On' : 'Off'}

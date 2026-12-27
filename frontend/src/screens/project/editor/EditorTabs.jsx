@@ -24,7 +24,7 @@ export const EditorTabs = ({
   }
 
   return (
-    <div className="flex h-9 shrink-0 items-center border-b border-white/[0.08] bg-bg/95 select-none">
+    <div className="flex h-9 shrink-0 items-center border-b border-border bg-bg select-none">
       <div
         ref={scrollContainerRef}
         onWheel={handleWheel}
@@ -59,23 +59,23 @@ export const EditorTabs = ({
                 }
               }}
               title={file.path || file.name}
-              className={`group relative flex h-full max-w-[200px] min-w-[110px] shrink-0 cursor-pointer items-center gap-2 border-r border-white/[0.06] px-3 text-xs font-mono transition-colors ${
+              className={`group relative flex h-full max-w-[200px] min-w-[110px] shrink-0 cursor-pointer items-center gap-2 border-r border-border px-3 text-xs font-mono transition-colors ${
                 isActive
-                  ? 'bg-surface text-white'
-                  : 'bg-transparent text-text-muted hover:bg-white/[0.03] hover:text-text-secondary'
+                  ? 'bg-surface text-text'
+                  : 'bg-transparent text-text-muted hover:bg-raised hover:text-text-secondary'
               }`}
             >
               {/* Active top accent bar */}
               {isActive && (
                 <span
-                  className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-glow to-accent"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-primary"
                   aria-hidden="true"
                 />
               )}
 
               <i className={`${icon} ${colorClass} shrink-0 text-xs`} aria-hidden="true" />
 
-              <span className="truncate flex-1 text-[11px]">{file.name}</span>
+              <span className="truncate flex-1 text-xs">{file.name}</span>
 
               {/* Unsaved / Error / Close action slot */}
               <div className="flex items-center gap-1 shrink-0">
@@ -85,7 +85,7 @@ export const EditorTabs = ({
                       isError
                         ? 'bg-red-400'
                         : status === 'saving'
-                        ? 'bg-accent animate-pulse'
+                        ? 'bg-accent'
                         : 'bg-primary'
                     }`}
                     title={
@@ -104,7 +104,7 @@ export const EditorTabs = ({
                     e.stopPropagation();
                     onCloseTab?.(file._id);
                   }}
-                  className={`flex h-4 w-4 items-center justify-center rounded transition-opacity hover:bg-white/[0.1] hover:text-white focus-ring ${
+                  className={`flex h-4 w-4 items-center justify-center rounded transition-opacity hover:bg-raised hover:text-text focus-ring ${
                     isActive
                       ? 'opacity-80 hover:opacity-100'
                       : 'opacity-0 group-hover:opacity-100'
@@ -124,7 +124,7 @@ export const EditorTabs = ({
         <button
           type="button"
           onClick={onNewFile}
-          className="flex h-full w-9 shrink-0 items-center justify-center border-l border-white/[0.06] text-text-muted hover:bg-white/[0.04] hover:text-white transition-colors focus-ring"
+          className="flex h-full w-9 shrink-0 items-center justify-center border-l border-border text-text-muted hover:bg-raised hover:text-text transition-colors focus-ring"
           title="New File"
           aria-label="Create new file"
         >

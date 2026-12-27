@@ -6,7 +6,7 @@ import getErrorMessage from '../../utils/getErrorMessage';
 export const AiQuickAsk = () => {
   const [question, setQuestion] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [result, setResult] = useState(null); // { question, reply, source, error, isRateLimited }
+  const [result, setResult] = useState(null);
 
   const handleAsk = async (e) => {
     e.preventDefault();
@@ -21,7 +21,7 @@ export const AiQuickAsk = () => {
       setResult({
         question: prompt,
         reply: res.data?.reply || 'Assistant response received.',
-        source: res.data?.source, // 'gemini' | 'offline'
+        source: res.data?.source,
         model: res.data?.model,
         latencyMs: res.data?.latencyMs,
         isRateLimited: false,
@@ -51,31 +51,28 @@ export const AiQuickAsk = () => {
   };
 
   return (
-    <div className="flex flex-col rounded-2xl tile p-4 text-xs font-sans border-border/60 shadow-tile">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-white/[0.08] pb-3 mb-3">
+    <div className="flex flex-col rounded-[10px] tile p-4 text-xs font-sans">
+      <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[#070707] font-mono font-medium text-[10px] shadow-[0_0_12px_rgba(51,188,101,0.35)]">
+          <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-primary text-primary-fg font-mono font-medium text-xs">
             AI
           </span>
-          <h3 className="font-medium text-sm text-white tracking-tight">
+          <h3 className="font-medium text-sm text-text tracking-tight">
             Friday AI Quick Ask
           </h3>
         </div>
-        <span className="text-[10px] font-mono text-primary/80 flex items-center gap-1.5">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
-          Powered by Gemini
+        <span className="text-xs font-mono text-muted">
+          Gemini
         </span>
       </div>
 
-      {/* Input Form */}
       <form onSubmit={handleAsk} className="relative flex items-center">
         <input
           type="text"
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ask a technical question, debug snippet, or explain a concept..."
-          className="w-full rounded-xl tile-input pl-3.5 pr-20 py-2.5 text-xs text-white placeholder:text-text-muted transition-all"
+          className="w-full rounded-[6px] tile-input pl-3.5 pr-20 py-2.5 text-xs text-text placeholder:text-muted transition-colors"
           maxLength={1000}
           disabled={isLoading}
           aria-label="Ask Friday AI"
@@ -96,13 +93,9 @@ export const AiQuickAsk = () => {
         </div>
       </form>
 
-      {/* Reply Container */}
       {isLoading && (
-        <div className="mt-3 flex items-center gap-2.5 rounded-xl border border-primary/25 bg-primary/10 p-3 text-xs text-text-muted animate-pulse">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
-          <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
-          <span className="font-mono text-[11px] text-primary/80 ml-1">
+        <div className="mt-3 flex items-center gap-2.5 rounded-[10px] border border-border bg-raised p-3 text-xs text-muted">
+          <span className="font-mono text-xs text-primary">
             Friday AI is thinking...
           </span>
         </div>
@@ -110,24 +103,23 @@ export const AiQuickAsk = () => {
 
       {result && !isLoading && (
         <div
-          className={`mt-3 rounded-xl border p-3.5 animate-fade-in text-xs shadow-tile ${
+          className={`mt-3 rounded-[10px] border p-3.5 animate-fade-in text-xs ${
             result.isError
               ? result.isRateLimited
-                ? 'border-accent/30 bg-accent/10 text-accent'
-                : 'border-red-400/30 bg-red-400/10 text-red-300'
-              : 'border-glass-border bg-glass-bg text-white'
+                ? 'border-warning-border bg-warning-bg text-warning'
+                : 'border-danger-border bg-danger-bg text-danger'
+              : 'border-border bg-raised text-text'
           }`}
         >
-          {/* Header of reply */}
-          <div className="flex items-center justify-between border-b border-white/[0.08] pb-2 mb-2.5 font-mono text-[10px]">
-            <span className="truncate max-w-[200px] text-[rgba(255,255,255,0.55)] italic">
+          <div className="flex items-center justify-between border-b border-border pb-2 mb-2.5 font-mono text-xs">
+            <span className="truncate max-w-[200px] text-muted italic">
               &quot;{result.question}&quot;
             </span>
 
             <div className="flex items-center gap-2 shrink-0">
               {result.source && (
                 <span
-                  className="rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5 text-[rgba(255,255,255,0.70)] uppercase cursor-default font-mono text-[9px]"
+                  className="rounded-full border border-border bg-surface px-2 py-0.5 text-text cursor-default font-mono text-xs"
                   title={result.latencyMs ? `Latency: ${result.latencyMs}ms` : undefined}
                 >
                   {result.source === 'gemini' ? (result.model || 'Gemini AI') : 'Offline Engine'}
@@ -137,7 +129,7 @@ export const AiQuickAsk = () => {
                 <button
                   type="button"
                   onClick={handleCopyReply}
-                  className="text-[rgba(255,255,255,0.55)] hover:text-white transition-colors focus-ring rounded p-1"
+                  className="text-muted hover:text-text transition-colors focus-ring rounded-[6px] p-1"
                   title="Copy AI response"
                   aria-label="Copy AI response"
                 >
@@ -147,7 +139,7 @@ export const AiQuickAsk = () => {
               <button
                 type="button"
                 onClick={() => setResult(null)}
-                className="text-[rgba(255,255,255,0.55)] hover:text-white transition-colors focus-ring rounded p-1"
+                className="text-muted hover:text-text transition-colors focus-ring rounded-[6px] p-1"
                 title="Dismiss response"
                 aria-label="Dismiss AI response"
               >
@@ -156,8 +148,7 @@ export const AiQuickAsk = () => {
             </div>
           </div>
 
-          {/* Reply Text */}
-          <p className="whitespace-pre-wrap leading-relaxed text-[rgba(255,255,255,0.70)]">
+          <p className="whitespace-pre-wrap leading-relaxed text-text">
             {result.reply}
           </p>
         </div>
@@ -167,4 +158,3 @@ export const AiQuickAsk = () => {
 };
 
 export default AiQuickAsk;
-

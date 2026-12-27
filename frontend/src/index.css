@@ -3,54 +3,100 @@
 @tailwind utilities;
 
 /* ═══════════════════════════════════════════════════════════
-   DESIGN TOKENS — Single source of truth for the palette.
-   All components reference these variables; no raw hex values
-   should appear in component code.
+   DESIGN TOKENS — Light (public/auth) & Dark (workspace)
    ═══════════════════════════════════════════════════════════ */
 :root {
-  /* Typography */
-  --font-sans: "Neue Montreal", "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: "Instrument Sans", system-ui, sans-serif;
+  --font-title: "Bricolage Grotesque", "Instrument Sans", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
-  /* Core palette */
-  --bg:          #070707;
-  --primary:     #33BC65;
-  --accent:      #12DCEF;
-  --glow:        #5DFFD9;
+  /* Light Theme (landing, login, register) */
+  --bg:             #F5F6F8;
+  --surface:        #FFFFFF;
+  --raised:         #ECEEF2;
+  --deep:           #E7EAF0;
+  --text:           #15171C;
+  --muted:          #5B616E;
+  --border:         #DDE0E6;
+  --border-subtle:  #E6E9EF;
+  --border-strong:  #C5CAD3;
+  --primary:        #2F4BFF;
+  --primary-hover:  #233DE0;
+  --primary-fg:     #FFFFFF;
+  --primary-tint:   rgba(47, 75, 255, 0.08);
 
-  /* Text */
-  --text:        #FFFFFF;
-  --text-muted:  rgba(255, 255, 255, 0.55);
-  --text-faint:  rgba(255, 255, 255, 0.35);
+  /* Highlight marker (only behind ink text, max once per screen) */
+  --highlight:      #D4F25A;
+  --highlight-fg:   #15171C;
 
-  /* Glass surfaces */
-  --glass-bg:     rgba(255, 255, 255, 0.06);
-  --glass-border: rgba(255, 255, 255, 0.18);
+  /* Semantic status colors (WCAG AA on Light surfaces) */
+  --danger:         #B91C1C;
+  --danger-bg:      #FEF2F2;
+  --danger-border:  #FECACA;
+  --success:        #15803D;
+  --success-bg:     #F0FDF4;
+  --success-border: #BBF7D0;
+  --warning:        #A16207;
+  --warning-bg:     #FFFBEB;
+  --warning-border: #FDE68A;
 
-  /* Derived tile aliases (all map to glass) */
-  --tile:       rgba(255, 255, 255, 0.06);
-  --tile-raised: rgba(255, 255, 255, 0.09);
-  --tile-deep:  rgba(0, 0, 0, 0.35);
+  --scrim:          rgba(21, 23, 28, 0.45);
+  --thumb:          rgba(21, 23, 28, 0.18);
+  --thumb-hover:    rgba(47, 75, 255, 0.45);
 
-  /* Borders */
-  --border-subtle: rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.22);
+  /* Legacy alias mappings pointing strictly to semantic tokens */
+  --accent:         var(--primary);
+  --glow:           var(--primary);
+  --text-muted:     var(--muted);
+  --text-faint:     var(--muted);
+  --text-primary:   var(--text);
+  --text-secondary: var(--text);
+  --bg-page:        var(--bg);
+  --bg-surface:     var(--surface);
+  --bg-raised:      var(--raised);
+  --glass-bg:       var(--surface);
+  --glass-border:   var(--border);
+  --tile:           var(--surface);
+  --tile-raised:    var(--raised);
+  --tile-deep:      var(--deep);
+  --scrim-bg:       var(--scrim);
+}
 
-  /* Page aliases */
-  --bg-page:    #070707;
-  --page-rgb:   7 7 7;
-  --bg-surface: #0c0c0c;
-  --bg-raised:  #121212;
+/* Dark Theme (dashboard, workspace) */
+html.dark,
+.theme-dark,
+[data-theme="dark"] {
+  --bg:             #121419;
+  --surface:        #1A1D24;
+  --raised:         #222630;
+  --deep:           #0E1014;
+  --text:           #ECEEF2;
+  --muted:          #9CA3B0;
+  --border:         #2C313B;
+  --border-subtle:  #242832;
+  --border-strong:  #3B414E;
+  --primary:        #7D8CFF;
+  --primary-hover:  #93A0FF;
+  --primary-fg:     #121419;
+  --primary-tint:   rgba(125, 140, 255, 0.12);
 
-  /* Text aliases */
-  --text-primary:   #FFFFFF;
-  --text-secondary: rgba(255, 255, 255, 0.80);
+  --highlight:      #D4F25A;
+  --highlight-fg:   #15171C;
 
-  /* Shadows */
-  --tile-shadow: 0 1px 0 rgba(0, 0, 0, 0.5);
+  /* Semantic status colors (WCAG AA on Dark surfaces) */
+  --danger:         #F87171;
+  --danger-bg:      #2B1619;
+  --danger-border:  #5C282D;
+  --success:        #4ADE80;
+  --success-bg:     #132A1E;
+  --success-border: #24533A;
+  --warning:        #FBBF24;
+  --warning-bg:     #2B2112;
+  --warning-border: #5A421C;
 
-  /* Scrim */
-  --scrim-bg: rgba(7, 7, 7, 0.75);
+  --scrim:          rgba(18, 20, 25, 0.72);
+  --thumb:          rgba(236, 238, 242, 0.18);
+  --thumb-hover:    rgba(125, 140, 255, 0.45);
 }
 
 /* ── Reset ──────────────────────────────────────────────── */
@@ -66,6 +112,7 @@ body {
   width: 100%;
   font-family: var(--font-sans);
   font-weight: 400;
+  font-size: 16px;
   background-color: var(--bg);
   color: var(--text);
   text-rendering: optimizeLegibility;
@@ -73,59 +120,24 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Typography constraints: weights 400 and 500 only */
 h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-sans);
-  font-weight: 500;
-  letter-spacing: -0.025em;
+  font-family: var(--font-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
 
-/* ── Fixed background: #070707 + soft green (#33BC65) radial glow top-right ── */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  background:
-    radial-gradient(ellipse 75% 65% at 92% 0%, rgba(51, 188, 101, 0.28) 0%, rgba(51, 188, 101, 0.10) 35%, rgba(93, 255, 217, 0.03) 55%, transparent 75%),
-    #070707;
-}
-
-@keyframes bgPulse {
-  0% {
-    opacity: 0.25;
-    transform: scale(0.98);
-  }
-  100% {
-    opacity: 0.55;
-    transform: scale(1.02);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .css-fallback-pulse {
-    animation: none !important;
-  }
-}
-
-/* ── Menu blur ──────────────────────────────────────────── */
-main, footer, header {
-  transition: filter 220ms ease, opacity 220ms ease;
-}
-body.menu-open main,
-body.menu-open footer,
-body.menu-open header {
-  filter: blur(18px);
-  opacity: 0.55;
-}
-@media (prefers-reduced-motion: reduce) {
-  main, footer, header { transition: none; }
+/* ── Marker Highlight (max once per screen, behind ink text) ── */
+.marker-highlight {
+  background-color: var(--highlight);
+  color: var(--highlight-fg);
+  padding: 0 0.25em;
+  border-radius: 4px;
 }
 
 /* ── Selection ─────────────────────────────────────────── */
 ::selection {
-  background-color: var(--primary);
-  color: #070707;
+  background-color: var(--highlight);
+  color: var(--highlight-fg);
 }
 
 /* ── Links / Active / Hover ────────────────────────────── */
@@ -134,10 +146,11 @@ a {
   transition: color 150ms ease;
 }
 a:hover {
-  color: var(--accent);
+  color: var(--primary);
 }
-a.active, .nav-link-active {
-  color: var(--glow);
+a.active,
+.nav-link-active {
+  color: var(--primary);
 }
 
 /* ── Scrollbar ─────────────────────────────────────────── */
@@ -149,15 +162,14 @@ a.active, .nav-link-active {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(255, 255, 255, 0.12);
+  background: var(--thumb);
   border-radius: 9999px;
-  transition: background 0.15s ease-out;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(51, 188, 101, 0.45);
+  background: var(--thumb-hover);
 }
 
-/* ── Focus ring — uses --glow ───────────────────────────── */
+/* ── Focus ring ─────────────────────────────────────────── */
 .focus-ring {
   outline: none;
 }
@@ -166,246 +178,151 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 2px #070707, 0 0 0 4px var(--glow);
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
 @layer components {
-  /* ════════════════════════════════════════════
-     GLASS / TILE PRIMITIVES
-     All surfaces: translucent glass, 1px border,
-     backdrop blur, fully-rounded pills.
-     ════════════════════════════════════════════ */
-
-  /* Base tile → glass card (20-24px radius) */
   .tile {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    box-shadow: var(--tile-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: border-color 180ms ease, transform 180ms ease;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 150ms ease;
     position: relative;
   }
   .tile:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-2px);
+    border-color: var(--border-strong);
   }
 
-  /* Raised tile */
   .tile-raised {
-    background: var(--tile-raised);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    box-shadow: var(--tile-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: border-color 180ms ease, transform 180ms ease;
+    background: var(--raised);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 150ms ease;
   }
   .tile-raised:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-2px);
+    border-color: var(--border-strong);
   }
 
-  /* Deep tile — inputs, code areas */
   .tile-deep {
-    background: var(--tile-deep);
-    border: 1px solid var(--border-subtle);
-    border-radius: 16px;
-    box-shadow: var(--tile-shadow);
+    background: var(--deep);
+    border: 1px solid var(--border);
+    border-radius: 10px;
   }
 
-  /* Primary Button style — solid --primary with dark text and faint mint glow on hover */
   .btn-primary,
   .tile-accent {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     background: var(--primary);
-    border: 1px solid rgba(51, 188, 101, 0.4);
-    border-radius: 9999px;
-    box-shadow: 0 4px 16px rgba(51, 188, 101, 0.25);
-    color: #070707;
+    border: 1px solid var(--primary);
+    border-radius: 6px;
+    color: var(--primary-fg);
     font-weight: 500;
-    transition: border-color 180ms ease, transform 180ms ease,
-                box-shadow 180ms ease, background-color 180ms ease;
+    transition: background-color 150ms ease, border-color 150ms ease;
   }
   .btn-primary:hover,
   .tile-accent:hover {
-    border-color: rgba(93, 255, 217, 0.6);
-    box-shadow: 0 0 20px rgba(93, 255, 217, 0.45);
-    transform: translateY(-1px);
+    background: var(--primary-hover);
+    border-color: var(--primary-hover);
   }
 
-  /* Secondary Button style — glass style, border turns --accent on hover */
   .btn-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 9999px;
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     color: var(--text);
     font-weight: 500;
-    transition: border-color 180ms ease, transform 180ms ease,
-                background-color 180ms ease, color 180ms ease;
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
   .btn-secondary:hover {
-    border-color: var(--accent);
-    color: #FFFFFF;
-    transform: translateY(-1px);
+    border-color: var(--border-strong);
+    background: var(--raised);
   }
 
-  /* Highlight tile — mint/glow */
   .tile-highlight {
-    background: var(--glow);
-    border: 1px solid rgba(93, 255, 217, 0.4);
-    border-radius: 20px;
-    box-shadow: var(--tile-shadow);
-    color: #070707;
-    transition: border-color 180ms ease, transform 180ms ease;
+    background: var(--highlight);
+    border: 1px solid var(--highlight);
+    border-radius: 10px;
+    color: var(--highlight-fg);
   }
 
-  /* Ghost tile */
   .tile-ghost {
     background: transparent;
-    border: 1px dashed rgba(255, 255, 255, 0.18);
-    border-radius: 22px;
-    transition: border-color 180ms ease, background 180ms ease;
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    transition: border-color 150ms ease, background-color 150ms ease;
   }
   .tile-ghost:hover {
-    border-color: rgba(255, 255, 255, 0.35);
-    background: rgba(255, 255, 255, 0.02);
+    border-color: var(--border-strong);
+    background: var(--surface);
   }
 
-  /* Input tile / glass-input: translucent glass with 1px border */
   .tile-input,
   .glass-input {
-    background: rgba(0, 0, 0, 0.35);
-    border: 1px solid var(--glass-border);
-    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
     color: var(--text);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    transition: border-color 160ms ease, box-shadow 160ms ease;
+    transition: border-color 150ms ease;
   }
   .tile-input:hover,
   .glass-input:hover {
-    border-color: rgba(255, 255, 255, 0.30);
+    border-color: var(--border-strong);
   }
   .tile-input:focus,
   .tile-input:focus-visible,
   .glass-input:focus,
   .glass-input:focus-visible {
-    outline: none;
-    border-color: var(--glow);
-    box-shadow: 0 0 0 2px #070707, 0 0 0 4px var(--glow);
+    outline: 2px solid var(--primary);
+    outline-offset: 0px;
+    border-color: var(--primary);
   }
 
-  /* Pill / chip / tags — fully rounded */
   .tile-pill,
   .glass-pill {
     display: inline-flex;
     align-items: center;
     border-radius: 9999px;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: var(--raised);
+    border: 1px solid var(--border);
     padding: 2px 10px;
-    font-size: 11px;
-    transition: border-color 160ms ease;
-  }
-  .tile-pill:hover,
-  .glass-pill:hover {
-    border-color: rgba(255, 255, 255, 0.30);
+    font-size: 12px;
   }
 
-  /* Glass card alias */
-  .glass {
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    box-shadow: var(--tile-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: border-color 180ms ease, transform 180ms ease;
-  }
-  .glass:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-2px);
-  }
-
-  .glass-strong {
-    background: var(--glass-bg);
-    border: 1px solid var(--border-strong);
-    border-radius: 24px;
-    box-shadow: var(--tile-shadow);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transition: border-color 180ms ease;
-  }
-
+  .glass,
+  .glass-strong,
   .glass-liquid {
-    background: var(--tile-raised);
-    border: 1px solid var(--glass-border);
-    border-radius: 22px;
-    box-shadow: var(--tile-shadow);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    transition: border-color 180ms ease, transform 180ms ease;
-  }
-  .glass-liquid:hover {
-    border-color: rgba(255, 255, 255, 0.28);
-    transform: translateY(-2px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
   }
 
-  /* Scrim */
   .glass-scrim {
-    background: var(--scrim-bg);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    background: var(--scrim);
   }
 
-  /* Solid overlay panel */
-  .surface-overlay {
-    background: rgba(7, 7, 7, 0.90);
-    border: 1px solid var(--glass-border);
-    border-radius: 24px;
-    box-shadow: var(--tile-shadow);
-  }
-
-  /* Menu dialog */
+  .surface-overlay,
   .menu-glass {
-    background: rgba(10, 10, 10, 0.92);
-    border: 1px solid var(--glass-border);
-    border-radius: 24px;
-    box-shadow: 0 32px 64px rgba(0, 0, 0, 0.8);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
   }
 }
 
-/* ── Skeleton shimmer ───────────────────────────────────── */
+/* ── Skeleton pulse ───────────────────────────────────── */
 .skeleton-shimmer {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.02) 0%,
-    rgba(255, 255, 255, 0.06) 50%,
-    rgba(255, 255, 255, 0.02) 100%
-  );
-  background-size: 200% 100%;
-  animation: shimmer 1.8s ease-in-out infinite;
+  background-color: var(--raised);
+  animation: fade-in 1.2s ease-in-out infinite alternate;
 }
 
-/* ── Modal shadow ───────────────────────────────────────── */
+/* ── Modal border helper ────────────────────────────────── */
 .modal-shadow {
-  box-shadow:
-    0 24px 50px -12px rgba(0, 0, 0, 0.9),
-    0 0 0 1px rgba(255, 255, 255, 0.10);
+  border: 1px solid var(--border);
 }
 
 /* ── Reduced-motion override ────────────────────────────── */
@@ -415,9 +332,6 @@ select:focus-visible {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
-  }
-  .tile:hover, .tile-raised:hover, .tile-accent:hover, .glass:hover, .glass-liquid:hover, .btn-primary:hover, .btn-secondary:hover {
-    transform: none !important;
   }
 }
 
@@ -430,24 +344,24 @@ select:focus-visible {
 .monaco-editor,
 .monaco-editor-background,
 .monaco-editor .margin {
-  background-color: #070707 !important;
+  background-color: var(--bg) !important;
 }
 
 .monaco-editor .suggest-widget,
 .monaco-editor .monaco-hover,
 .monaco-editor .find-widget {
-  border-radius: 10px !important;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65) !important;
+  border-radius: 6px !important;
+  border: 1px solid var(--border) !important;
 }
 
 /* ── Yjs Collaborative Cursors & Selections ─────────────── */
 .yRemoteSelection {
-  background-color: rgba(18, 220, 239, 0.2);
+  background-color: var(--primary-tint);
 }
 
 .yRemoteSelectionHead {
   position: relative;
-  border-left: 2px solid var(--accent);
+  border-left: 2px solid var(--primary);
   box-sizing: border-box;
   height: 100%;
 }
@@ -459,18 +373,11 @@ select:focus-visible {
   padding: 1px 6px;
   border-radius: 4px 4px 4px 0;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;
   z-index: 40;
-  opacity: 0.92;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-  transition: opacity 0.15s ease, transform 0.15s ease;
-}
-
-.yRemoteSelectionHead:hover::after {
-  opacity: 1;
-  transform: translateY(-1px);
+  opacity: 0.95;
 }

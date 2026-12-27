@@ -1,99 +1,89 @@
-import { useRef } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 import LandingNav from '../components/landing/LandingNav';
 import Hero from '../components/landing/Hero';
+import FeaturesShowcase from '../components/landing/FeaturesShowcase';
+import HowItWorks from '../components/landing/HowItWorks';
+import FAQ from '../components/landing/FAQ';
 import Footer from '../components/landing/Footer';
-import MenuSheet from '../components/landing/MenuSheet';
 import usePageMeta from '../hooks/usePageMeta';
 
-const TAB_METAS = {
-  about: {
-    title: 'About | Volaitile Friday',
-    description:
-      'Learn about Volaitile Friday: an engineering workspace uniting cloud file editing, live team chat, and Friday AI into one synchronized canvas.',
-  },
-  features: {
+const ROUTE_SECTION_MAP = {
+  '/features': {
+    id: 'features',
     title: 'Features | Volaitile Friday',
     description:
-      'Explore Volaitile Friday features: real-time room chat, in-browser file workspace, team access controls, and Friday AI.',
+      'Edit code together in Monaco with Yjs, stream project-aware answers from Friday AI, and approve multi-file diffs.',
   },
-  'how-it-works': {
-    title: 'How It Works | Volaitile Friday',
+  '/how-it-works': {
+    id: 'how-it-works',
+    title: 'How it works | Volaitile Friday',
     description:
-      'From zero to shipping in 3 steps with Volaitile Friday: create projects, invite teammates, and code with Friday AI.',
+      'Create a project workspace, invite collaborators by email, and edit or review code together.',
   },
-  'why-friday': {
-    title: 'Why Friday | Volaitile Friday',
-    description:
-      'Why engineering teams choose Volaitile Friday: eliminate context-switching, reduce developer friction, and ship faster.',
-  },
-  faq: {
+  '/faq': {
+    id: 'faq',
     title: 'FAQ | Volaitile Friday',
     description:
-      'Frequently asked questions about Volaitile Friday architecture, security, self-hosting, and resource limits.',
+      'Answers about real-time editing, Friday AI context retrieval, JWT/Redis security, and Docker Compose self-hosting.',
+  },
+  '/about': {
+    id: 'about',
+    title: 'About | Volaitile Friday',
+    description:
+      'How Volaitile Friday indexes project files and brings Monaco, room chat, and Friday AI together.',
+  },
+  '/why-friday': {
+    id: 'why-friday',
+    title: 'Why Friday | Volaitile Friday',
+    description:
+      'Review findings with verified lines and approve every multi-file diff before writing to your repository.',
   },
 };
 
 const DEFAULT_META = {
-  title: 'Volaitile Friday - Code together. Ask Friday. Ship faster.',
+  title: 'Volaitile Friday — Edit together, ask Friday, ship from one workspace.',
   description:
-    'Real-time project workspaces with a cloud file editor, live team chat, and a context-aware AI assistant in one place.',
+    'Collaborative developer workspace with Monaco Editor, Yjs sync, live room chat, and Friday AI.',
 };
 
 export const Landing = () => {
   const location = useLocation();
-  const navigate = useNavigate();
-  const triggerRef = useRef(null);
+  const matched = ROUTE_SECTION_MAP[location.pathname];
 
-  // Single source of truth for sheet open state and active tab from URL
-  const validTabs = ['about', 'features', 'how-it-works', 'why-friday', 'faq'];
-  const pathSegment = location.pathname.replace(/^\//, '');
-  const isSheetOpen = validTabs.includes(pathSegment);
-  const activeTab = isSheetOpen ? pathSegment : 'about';
+  usePageMeta(matched || DEFAULT_META);
 
-  // Synchronize title and meta description with current tab or default
-  usePageMeta(isSheetOpen && TAB_METAS[activeTab] ? TAB_METAS[activeTab] : DEFAULT_META);
-
-  const handleOpenMenu = () => {
-    navigate('/about');
-  };
-
-  const handleCloseMenu = () => {
-    navigate('/');
-  };
-
-  const handleTabChange = (tabId) => {
-    navigate(`/${tabId}`);
-  };
+  useEffect(() => {
+    if (!matched?.id) return;
+    let cancelled = false;
+    const scrollToSection = () => {
+      if (cancelled) return;
+      const el = document.getElementById(matched.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    };
+    const rafId = requestAnimationFrame(scrollToSection);
+    const timer = setTimeout(scrollToSection, 80);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
+  }, [matched]);
 
   return (
-    <div className="relative min-h-screen w-full bg-transparent text-white selection:bg-primary selection:text-[#070707] overflow-x-hidden flex flex-col justify-between">
-      {/* Sticky Translucent tile Header with Three-Bars Button */}
-      <LandingNav
-        isOpen={isSheetOpen}
-        onToggleMenu={isSheetOpen ? handleCloseMenu : handleOpenMenu}
-        triggerRef={triggerRef}
-      />
-
-      {/* Main Landing Hero (Shrunk, minimal scrolling) */}
+    <div className="min-h-screen w-full bg-bg text-text flex flex-col font-sans text-base">
+      <LandingNav />
       <main id="main-content" className="flex-1">
         <Hero />
+        <FeaturesShowcase />
+        <HowItWorks />
+        <FAQ />
       </main>
-
-      {/* Slim Footer */}
       <Footer />
-
-      {/* Accessible tile Dialog MenuSheet */}
-      <MenuSheet
-        isOpen={isSheetOpen}
-        activeTab={activeTab}
-        onTabChange={handleTabChange}
-        onClose={handleCloseMenu}
-        triggerRef={triggerRef}
-      />
     </div>
   );
 };
 
 export default Landing;
-

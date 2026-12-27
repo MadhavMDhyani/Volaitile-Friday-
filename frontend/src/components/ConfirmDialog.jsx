@@ -16,9 +16,9 @@ export const ConfirmDialog = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title} maxWidth="max-w-md">
       <div className="space-y-4">
-        <p className="text-sm text-[rgba(255,255,255,0.55)] leading-relaxed">{message}</p>
+        <p className="text-sm text-muted leading-relaxed">{message}</p>
         {description && (
-          <div className="rounded-lg tile-input p-3 text-xs text-[rgba(255,255,255,0.55)] font-mono">
+          <div className="rounded-[6px] border border-border bg-raised p-3 text-xs text-muted font-mono">
             {description}
           </div>
         )}

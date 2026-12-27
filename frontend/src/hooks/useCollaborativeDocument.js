@@ -85,7 +85,7 @@ const syncAwarenessCursorStyles = (collaborators) => {
 .yRemoteSelectionHead-${cid}::after {
   content: "${label}";
   background-color: ${c.color};
-  color: #070707;
+  color: var(--bg);
 }`;
     })
     .filter(Boolean)

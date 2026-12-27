@@ -8,11 +8,11 @@ ensureMonacoConfigured();
 
 const EditorLoadingSkeleton = () => (
   <div className="flex h-full w-full flex-col gap-2.5 bg-bg p-4 font-mono text-xs">
-    <div className="h-3.5 w-48 rounded bg-white/[0.05] skeleton-shimmer" />
-    <div className="h-3.5 w-72 rounded bg-white/[0.04] skeleton-shimmer" />
-    <div className="h-3.5 w-60 rounded bg-white/[0.04] skeleton-shimmer" />
-    <div className="h-3.5 w-80 rounded bg-white/[0.03] skeleton-shimmer" />
-    <div className="h-3.5 w-52 rounded bg-white/[0.03] skeleton-shimmer" />
+    <div className="h-3.5 w-48 rounded bg-raised skeleton-shimmer" />
+    <div className="h-3.5 w-72 rounded bg-raised skeleton-shimmer" />
+    <div className="h-3.5 w-60 rounded bg-raised skeleton-shimmer" />
+    <div className="h-3.5 w-80 rounded bg-raised skeleton-shimmer" />
+    <div className="h-3.5 w-52 rounded bg-raised skeleton-shimmer" />
   </div>
 );
 

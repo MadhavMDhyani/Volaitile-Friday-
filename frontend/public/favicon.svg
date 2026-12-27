@@ -1,18 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <!-- Minimal simple mark in #33BC65 -->
+  <rect width="32" height="32" rx="6" fill="#2F4BFF" />
   <path
-    d="M5 8 L16 26 L27 8"
-    stroke="#33BC65"
-    stroke-width="3.2"
+    d="M7 9 L16 24 L25 9"
+    stroke="#FFFFFF"
+    stroke-width="2.8"
     stroke-linecap="round"
     stroke-linejoin="round"
   />
   <path
-    d="M10 8 L16 18 L22 8"
-    stroke="#33BC65"
-    stroke-width="2.4"
+    d="M12.5 9 L16 15 L19.5 9"
+    stroke="#D4F25A"
+    stroke-width="2.2"
     stroke-linecap="round"
     stroke-linejoin="round"
-    opacity="0.8"
   />
 </svg>

@@ -99,7 +99,7 @@ export const CommandPaletteModal = ({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim px-4 pt-16 sm:pt-24 backdrop-blur-sm animate-fade-in"
+      className="fixed inset-0 z-50 flex items-start justify-center bg-scrim px-4 pt-16 sm:pt-24 animate-fade-in"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -107,10 +107,10 @@ export const CommandPaletteModal = ({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-glass-border bg-raised/95 shadow-2xl backdrop-blur-xl animate-scale-in"
+        className="w-full max-w-xl overflow-hidden rounded-[10px] border border-glass-border bg-raised animate-scale-in"
       >
         {/* Search Input */}
-        <div className="flex items-center gap-2.5 border-b border-white/[0.08] px-4 py-3">
+        <div className="flex items-center gap-2.5 border-b border-border px-4 py-3">
           <i className="ri-command-line text-sm text-primary" />
           <input
             ref={inputRef}
@@ -121,9 +121,9 @@ export const CommandPaletteModal = ({
               setSelectedIndex(0);
             }}
             placeholder="Type a command or search project files..."
-            className="w-full bg-transparent font-mono text-xs text-white placeholder:text-text-muted outline-none"
+            className="w-full bg-transparent font-mono text-xs text-text placeholder:text-text-muted outline-none"
           />
-          <kbd className="rounded border border-white/[0.15] bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+          <kbd className="rounded border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-text-muted">
             ESC
           </kbd>
         </div>
@@ -146,10 +146,10 @@ export const CommandPaletteModal = ({
                     onClose();
                     item.action?.();
                   }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-[6px] px-3 py-2 text-left text-xs transition-colors ${
                     isSelected
-                      ? 'bg-primary/15 text-white border border-primary/30'
-                      : 'text-text-secondary hover:bg-white/[0.04] border border-transparent'
+                      ? 'bg-primary/15 text-text border border-primary/30'
+                      : 'text-text-secondary hover:bg-raised border border-transparent'
                   }`}
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
@@ -158,13 +158,13 @@ export const CommandPaletteModal = ({
                         item.iconColor || (isSelected ? 'text-primary' : 'text-text-muted')
                       }`}
                     />
-                    <span className="rounded bg-white/[0.06] px-1.5 py-0.5 font-mono text-[10px] text-text-muted shrink-0">
+                    <span className="rounded bg-raised px-1.5 py-0.5 font-mono text-xs text-text-muted shrink-0">
                       {item.category}
                     </span>
                     <span className="truncate font-mono">{item.label}</span>
                   </div>
                   {item.shortcut && (
-                    <kbd className="shrink-0 rounded border border-white/[0.12] bg-white/[0.04] px-1.5 py-0.5 font-mono text-[10px] text-text-muted">
+                    <kbd className="shrink-0 rounded border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-text-muted">
                       {item.type === 'command' ? formatShortcut(item.shortcut) : item.shortcut}
                     </kbd>
                   )}

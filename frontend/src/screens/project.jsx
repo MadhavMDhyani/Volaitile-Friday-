@@ -165,28 +165,28 @@ export const Project = () => {
   // Loading State with Skeletons
   if (fetchStatus === 'loading') {
     return (
-      <div className="flex h-screen w-full flex-col bg-bg text-white font-sans">
-        <div className="flex h-12 items-center justify-between border-b border-white/[0.08] bg-surface px-4">
+      <div className="flex h-screen w-full flex-col bg-bg text-text font-sans">
+        <div className="flex h-12 items-center justify-between border-b border-border bg-surface px-4">
           <div className="flex items-center gap-3">
-            <Skeleton width="28px" height="28px" rounded="rounded-lg" />
+            <Skeleton width="28px" height="28px" rounded="rounded-[6px]" />
             <Skeleton width="150px" height="18px" />
           </div>
-          <Skeleton width="140px" height="28px" rounded="rounded-lg" />
+          <Skeleton width="140px" height="28px" rounded="rounded-[6px]" />
         </div>
 
         <div className="flex flex-1 overflow-hidden">
-          <div className="w-60 border-r border-white/[0.08] bg-surface p-3 space-y-2">
+          <div className="w-60 border-r border-border bg-surface p-3 space-y-2">
             <Skeleton width="60%" height="16px" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
           </div>
           <div className="flex-1 bg-bg p-4">
-            <Skeleton width="100%" height="100%" rounded="rounded-2xl" />
+            <Skeleton width="100%" height="100%" rounded="rounded-[10px]" />
           </div>
-          <div className="w-96 border-l border-white/[0.08] bg-surface p-4 space-y-3">
+          <div className="w-96 border-l border-border bg-surface p-4 space-y-3">
             <Skeleton width="50%" height="18px" />
-            <Skeleton width="100%" height="64px" rounded="rounded-xl" />
+            <Skeleton width="100%" height="64px" rounded="rounded-[6px]" />
           </div>
         </div>
       </div>
@@ -196,15 +196,15 @@ export const Project = () => {
   // 404 Not Found State
   if (fetchStatus === 'notfound') {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-6 text-center text-white font-sans">
-        <div className="tile max-w-md w-full p-8 rounded-3xl shadow-tile flex flex-col items-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-glass-border bg-glass-bg text-text-muted mb-4 shadow-tile">
-            <i className="ri-folder-warning-line text-2xl text-primary" />
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg px-6 text-center text-text font-sans">
+        <div className="tile max-w-md w-full p-8 rounded-[10px] flex flex-col items-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-[10px] border border-border bg-raised text-primary mb-4">
+            <i className="ri-folder-warning-line text-2xl" />
           </div>
-          <h1 className="text-xl font-medium tracking-tight text-white">
+          <h1 className="text-xl font-medium tracking-tight text-text">
             Project Not Found
           </h1>
-          <p className="mt-2 text-xs text-text-muted leading-relaxed">
+          <p className="mt-2 text-xs text-muted leading-relaxed">
             Project not found, or you don&apos;t have access.
           </p>
           <Link to="/" className="mt-6">
@@ -220,15 +220,15 @@ export const Project = () => {
   // Error State with Retry
   if (fetchStatus === 'error') {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-6 text-center text-white font-sans">
-        <div className="tile max-w-md w-full p-8 rounded-3xl shadow-tile flex flex-col items-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/30 bg-primary/10 text-primary mb-4 shadow-[0_0_24px_rgba(51,188,101,0.25)]">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg px-6 text-center text-text font-sans">
+        <div className="tile max-w-md w-full p-8 rounded-[10px] flex flex-col items-center">
+          <div className="flex h-14 w-14 items-center justify-center rounded-[10px] border border-danger-border bg-danger-bg text-danger mb-4">
             <i className="ri-error-warning-line text-2xl" />
           </div>
-          <h1 className="text-xl font-medium tracking-tight text-white">
+          <h1 className="text-xl font-medium tracking-tight text-text">
             Unable to Load Workspace
           </h1>
-          <p className="mt-2 text-xs text-text-muted leading-relaxed">
+          <p className="mt-2 text-xs text-muted leading-relaxed">
             {fetchErrorMsg || 'A network error occurred while retrieving project details.'}
           </p>
           <div className="mt-6 flex gap-3">
@@ -248,7 +248,7 @@ export const Project = () => {
 
   return (
     <div
-      className={`flex h-screen w-full flex-col bg-bg/95 text-white font-sans overflow-hidden ${
+      className={`flex h-screen w-full flex-col bg-bg text-text font-sans overflow-hidden ${
         isResizingChat ? 'select-none cursor-col-resize' : ''
       }`}
     >
@@ -282,7 +282,7 @@ export const Project = () => {
               aria-orientation="vertical"
               aria-label="Resize collaboration panel"
               onMouseDown={handleStartChatResize}
-              className="w-1 shrink-0 cursor-col-resize bg-white/[0.06] hover:bg-primary/60 active:bg-primary transition-colors"
+              className="w-1 shrink-0 cursor-col-resize bg-border hover:bg-primary active:bg-primary transition-colors"
               title="Drag to resize collaboration panel"
             />
             <section

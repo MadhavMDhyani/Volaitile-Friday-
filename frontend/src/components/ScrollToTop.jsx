@@ -1,10 +1,14 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-/**
- * ScrollToTop component: instant scroll to top on route change, honoring hashes.
- * Mount once inside BrowserRouter.
- */
+const LANDING_SECTION_PATHS = new Set([
+  '/features',
+  '/how-it-works',
+  '/faq',
+  '/about',
+  '/why-friday',
+]);
+
 export const ScrollToTop = () => {
   const { pathname, hash } = useLocation();
 
@@ -16,6 +20,9 @@ export const ScrollToTop = () => {
         element.scrollIntoView({ behavior: 'auto' });
         return;
       }
+    }
+    if (LANDING_SECTION_PATHS.has(pathname)) {
+      return;
     }
     window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
   }, [pathname, hash]);

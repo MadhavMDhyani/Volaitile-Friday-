@@ -390,22 +390,22 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
   const otherTypingUsers = (typingUsers || []).filter((u) => u.userId !== currentUserId);
 
   return (
-    <div className="flex h-full w-full flex-col bg-tile-deep text-white overflow-hidden select-none">
+    <div className="flex h-full w-full flex-col bg-surface text-text overflow-hidden select-none">
       {/* Chat Header */}
-      <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] bg-tile-deep px-3.5 text-xs">
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-border bg-surface px-3.5 text-xs">
         <div className="flex items-center gap-2 min-w-0">
           <i className="ri-chat-3-line text-primary shrink-0" />
-          <span className="font-semibold text-xs text-white truncate">Room Chat & Friday AI</span>
+          <span className="font-medium text-xs text-text truncate">Room Chat & Friday AI</span>
         </div>
 
         {/* Live presence indicator */}
-        <div className="flex items-center gap-1.5 shrink-0 font-mono text-[10px] tabular-nums">
+        <div className="flex items-center gap-1.5 shrink-0 font-mono text-xs tabular-nums">
           <span
             className={`h-2 w-2 rounded-full shrink-0 transition-colors ${
-              connected ? 'bg-white shadow-[0_0_8px_rgba(255,255,255,0.6)]' : 'bg-primary animate-pulse'
+              connected ? 'bg-success' : 'bg-warning'
             }`}
           />
-          <span className={`whitespace-nowrap ${connected ? 'text-[rgba(255,255,255,0.55)]' : 'text-primary'}`}>
+          <span className={`whitespace-nowrap ${connected ? 'text-muted' : 'text-warning'}`}>
             {connected
               ? `${onlineUserIds.length} ${onlineUserIds.length === 1 ? 'member' : 'members'} online`
               : 'Connecting...'}
@@ -415,12 +415,12 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
 
       {/* Disconnected / Reconnecting banner */}
       {isReconnecting && (
-        <div className="flex items-center justify-between bg-primary-tint/30">
+        <div className="flex items-center justify-between border-b border-warning-border bg-warning-bg px-3 py-1.5 text-xs text-warning">
           <div className="flex items-center gap-2">
             <i className="ri-loader-4-line animate-spin text-xs" />
             <span>Reconnecting to real-time chat...</span>
           </div>
-          <span className="text-[10px] text-primary/70">Syncing live events</span>
+          <span className="text-xs text-warning">Syncing</span>
         </div>
       )}
 
@@ -428,16 +428,16 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
       <div
         ref={messagesContainerRef}
         onScroll={handleScroll}
-        className="flex-1 overflow-y-auto p-3.5 space-y-3 relative select-text"
+        className="flex-1 overflow-y-auto p-3.5 space-y-3 relative select-text bg-bg"
       >
         {messages.length === 0 ? (
-          <div className="flex h-full flex-col items-center justify-center text-center p-6 text-[rgba(255,255,255,0.35)]">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl tile border-border/40 text-primary/50 mb-3 shadow-tile">
+          <div className="flex h-full flex-col items-center justify-center text-center p-6 text-muted">
+            <div className="flex h-12 w-12 items-center justify-center rounded-[10px] border border-border bg-surface text-primary mb-3">
               <i className="ri-chat-smile-2-line text-2xl" />
             </div>
-            <p className="text-xs font-medium text-white">No messages in this workspace yet</p>
-            <p className="text-[11px] text-[rgba(255,255,255,0.55)] mt-1 max-w-xs leading-relaxed">
-              Chat live with collaborators or mention <span className="font-mono text-primary font-semibold">@friday</span> for AI
+            <p className="text-xs font-medium text-text">No messages in this workspace yet</p>
+            <p className="text-xs text-muted mt-1 max-w-xs leading-relaxed">
+              Chat live with collaborators or mention <span className="font-mono text-primary font-medium">@friday</span> for AI
               assistance.
             </p>
           </div>
@@ -460,10 +460,10 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                 }`}
               >
                 {/* Header label */}
-                <div className="flex items-center gap-1.5 mb-1 text-[11px] font-mono text-[rgba(255,255,255,0.55)] max-w-full">
+                <div className="flex items-center gap-1.5 mb-1 text-xs font-mono text-muted max-w-full">
                   {isAi ? (
-                    <span className="inline-flex items-center gap-1.5 font-medium text-white min-w-0 flex-wrap">
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary shadow-[0_0_6px_var(--glow)] animate-pulse" />
+                    <span className="inline-flex items-center gap-1.5 font-medium text-text min-w-0 flex-wrap">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
                       <span className="text-primary font-medium shrink-0">Friday AI</span>
                       {(() => {
                         const isOffline =
@@ -483,14 +483,14 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                           return (
                             <span className="inline-flex items-center gap-1">
                               <span
-                                className="text-[9px] rounded-full border border-white/[0.1] bg-white/[0.05] px-2 py-0.2 text-[rgba(255,255,255,0.55)] uppercase cursor-default font-mono"
+                                className="text-xs rounded-full border border-border bg-raised px-2 py-0.5 text-muted cursor-default font-mono"
                                 title={latencyMs ? `Latency: ${latencyMs}ms` : undefined}
                               >
                                 Offline
                               </span>
                               {isFallback && (
                                 <span
-                                  className="text-[9px] text-primary-hover font-mono lowercase italic"
+                                  className="text-xs text-primary font-mono italic"
                                   title={`Requested ${requestedModel}`}
                                 >
                                   fallback used
@@ -518,14 +518,14 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                         return (
                           <span className="inline-flex items-center gap-1">
                             <span
-                              className="text-[9px] rounded-full border border-primary/30 bg-primary/10 px-2 py-0.2 text-primary font-mono cursor-default"
+                              className="text-xs rounded-full border border-primary/30 bg-primary/10 px-2 py-0.2 text-primary font-mono cursor-default"
                               title={latencyMs ? `Latency: ${latencyMs}ms` : undefined}
                             >
                               {label}
                             </span>
                             {isFallback && (
                               <span
-                                className="text-[9px] text-primary-hover font-mono lowercase italic"
+                                className="text-xs text-primary-hover font-mono lowercase italic"
                                 title={`Requested ${requestedModel}`}
                               >
                                 fallback used
@@ -538,20 +538,20 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                   ) : (
                     <span className="font-mono truncate max-w-[150px] sm:max-w-[220px]" title={senderEmail}>{senderEmail}</span>
                   )}
-                  {formattedTime && <span className="text-[10px] text-white/35 tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
+                  {formattedTime && <span className="text-xs text-muted tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
                   {isOptimistic && (
-                    <span className="text-[9px] text-primary/70 italic shrink-0">sending...</span>
+                    <span className="text-xs text-primary/70 italic shrink-0">sending...</span>
                   )}
                 </div>
 
-                {/* Message Bubble - translucent without individual blur for maximum performance */}
+                {/* Message Bubble */}
                 <div
-                  className={`max-w-[88%] sm:max-w-[82%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[88%] sm:max-w-[82%] rounded-[10px] px-4 py-2.5 text-xs leading-relaxed ${
                     isAi
-                      ? 'border border-primary/20 bg-primary/5 text-[rgba(255,255,255,0.70)] shadow-tile'
+                      ? 'border border-primary bg-primary-tint text-text'
                       : isMe
-                      ? `border border-glass-border bg-glass-bg text-white shadow-tile ${isOptimistic ? 'opacity-70' : ''}`
-                      : 'border border-white/[0.08] bg-white/[0.04] text-white'
+                      ? `border border-border-strong bg-raised text-text ${isOptimistic ? 'opacity-70' : ''}`
+                      : 'border border-border bg-surface text-text'
                   }`}
                 >
                   {isAi ? (
@@ -568,14 +568,11 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
         {/* AI Typing Indicator */}
         {isAiTyping && (
           <div className="flex flex-col items-start animate-fade-in">
-            <span className="text-[11px] font-mono text-primary/80 mb-1 flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
+            <span className="text-xs font-mono text-primary mb-1">
               Friday AI is thinking...
             </span>
-            <div className="flex items-center gap-1.5 rounded-2xl border border-primary/20 bg-primary/5 px-3.5 py-2 text-xs text-primary shadow-tile">
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '0ms' }} />
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '150ms' }} />
-              <span className="h-1.5 w-1.5 rounded-full bg-primary animate-bounce" style={{ animationDelay: '300ms' }} />
+            <div className="flex items-center gap-1.5 rounded-[10px] border border-border bg-surface px-3.5 py-2 text-xs text-muted">
+              Loading response
             </div>
           </div>
         )}
@@ -585,12 +582,7 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
 
       {/* Typing indicator for other members */}
       {otherTypingUsers.length > 0 && (
-        <div className="flex items-center gap-2 border-t border-white/[0.08] bg-tile px-3.5 py-1.5">
-          <div className="flex items-center gap-1">
-            <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="h-1.5 w-1.5 rounded-full bg-white animate-bounce" style={{ animationDelay: '300ms' }} />
-          </div>
+        <div className="flex items-center gap-2 border-t border-border bg-surface px-3.5 py-1.5 text-xs text-muted">
           <span className="truncate">
             {otherTypingUsers.length === 1
               ? `${otherTypingUsers[0].email} is typing...`
@@ -609,35 +601,33 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
             size="xs"
             onClick={() => scrollToBottom(true)}
             icon={<i className="ri-arrow-down-line text-xs" />}
-            className="shadow-tile"
           >
             New messages
           </Button>
         </div>
       )}
 
-      {/* Input Box Area - Liquid tile Composer */}
-      {/* Input Box Area - Liquid tile Composer pinned to bottom */}
-      <form onSubmit={handleSendMessage} className="tile border-t border-white/[0.08] p-2 sm:p-2.5 shrink-0 sticky bottom-0 z-20 safe-pb">
+      {/* Input Box Area */}
+      <form onSubmit={handleSendMessage} className="border-t border-border bg-surface p-2 sm:p-2.5 shrink-0 sticky bottom-0 z-20 safe-pb">
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
-          {/* Model picker - fits on one row at 360px */}
+          {/* Model picker */}
           {availableModels.length > 0 && (
             <div className="relative inline-flex items-center shrink-0">
               <select
                 value={selectedModel}
                 onChange={handleModelChange}
-                className="h-10 rounded-xl tile-pill border border-white/[0.12] bg-raised/90 pl-2.5 pr-6 text-[10px] font-mono text-primary hover:text-white focus:border-primary/60 cursor-pointer appearance-none transition-all outline-none max-w-[80px] sm:max-w-none truncate"
+                className="h-10 rounded-[6px] border border-border bg-raised pl-2.5 pr-6 text-xs font-mono text-primary hover:text-text focus:border-primary cursor-pointer appearance-none transition-colors outline-none max-w-[96px] sm:max-w-none truncate"
                 title="Select Friday AI model"
                 aria-label="Friday AI model selection"
               >
-                <option value="auto" className="bg-[#070707] text-white">Auto</option>
+                <option value="auto" className="bg-surface text-text">Auto</option>
                 {availableModels.map((m) => (
-                  <option key={m.id} value={m.id} className="bg-[#070707] text-white">
+                  <option key={m.id} value={m.id} className="bg-surface text-text">
                     {m.label.replace('Gemini ', '')}
                   </option>
                 ))}
               </select>
-              <i className="ri-arrow-down-s-line pointer-events-none absolute right-2 text-[10px] text-primary/70" />
+              <i className="ri-arrow-down-s-line pointer-events-none absolute right-2 text-xs text-muted" />
             </div>
           )}
 
@@ -648,7 +638,7 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
               value={inputMessage}
               onChange={handleInputChange}
               placeholder="Message or @friday..."
-              className="w-full h-10 min-w-0 rounded-xl tile-input px-3 text-xs text-white placeholder-white/40 transition-all"
+              className="w-full h-10 min-w-0 rounded-[6px] tile-input px-3 text-xs text-text placeholder:text-muted transition-colors"
               maxLength={MAX_MESSAGE_LENGTH}
               disabled={isSending}
             />
@@ -662,7 +652,7 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
             disabled={!inputMessage.trim() || isSending}
             loading={isSending}
             icon={<i className="ri-send-plane-2-fill text-sm" />}
-            className="h-10 w-10 min-w-[40px] shrink-0 p-0 flex items-center justify-center rounded-xl"
+            className="h-10 w-10 min-w-[40px] shrink-0 p-0 flex items-center justify-center rounded-[6px]"
             title="Send message"
             aria-label="Send message"
           />

@@ -21,13 +21,13 @@ export const OfflineBanner = ({ onRetry }) => {
 
   return (
     <aside
-      className="sticky top-0 z-50 flex items-center justify-between border-b border-accent/25 bg-primary-tint/40 px-4 py-2 text-xs text-white font-sans"
+      className="sticky top-0 z-50 flex items-center justify-between border-b border-warning-border bg-warning-bg px-4 py-2 text-xs text-text font-sans"
       aria-label="Network status banner"
     >
       <div className="flex items-center gap-2">
-        <span className="flex h-2 w-2 rounded-full bg-primary" />
+        <span className="flex h-2 w-2 rounded-full bg-warning" />
         <span className="font-medium">You are currently offline.</span>
-        <span className="text-[rgba(255,255,255,0.55)]">
+        <span className="text-muted">
           Changes will not synchronize with the cloud until your connection is restored.
         </span>
       </div>
@@ -47,4 +47,3 @@ export const OfflineBanner = ({ onRetry }) => {
 };
 
 export default OfflineBanner;
-

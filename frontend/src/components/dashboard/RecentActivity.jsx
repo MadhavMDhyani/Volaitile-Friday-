@@ -55,21 +55,20 @@ export const RecentActivity = () => {
   }, []);
 
   return (
-    <div className="flex flex-col rounded-2xl tile p-4 sm:p-5 text-xs font-sans">
-      {/* Panel Header */}
-      <div className="flex items-center justify-between border-b border-white/10 pb-3 mb-3">
+    <div className="flex flex-col rounded-[10px] tile p-4 sm:p-5 text-xs font-sans">
+      <div className="flex items-center justify-between border-b border-border pb-3 mb-3">
         <div className="flex items-center gap-2">
-          <div className="flex h-6 w-6 items-center justify-center rounded-lg tile text-primary">
+          <div className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-border bg-raised text-primary">
             <i className="ri-history-line text-xs" />
           </div>
-          <h3 className="font-semibold text-sm text-white tracking-tight">
+          <h3 className="font-medium text-sm text-text tracking-tight">
             Recent Activity
           </h3>
         </div>
         <button
           type="button"
           onClick={fetchActivity}
-          className="text-[rgba(255,255,255,0.35)] hover:text-white p-1 rounded-md hover:bg-white/10 focus-ring transition-colors"
+          className="text-muted hover:text-text p-1 rounded-[6px] hover:bg-raised focus-ring transition-colors"
           title="Refresh activity"
           aria-label="Refresh recent activity"
         >
@@ -77,24 +76,23 @@ export const RecentActivity = () => {
         </button>
       </div>
 
-      {/* Content */}
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3, 4, 5].map((i) => (
-            <div key={i} className="space-y-1.5 p-2.5 rounded-xl border border-white/10 bg-white/[0.02]">
+            <div key={i} className="space-y-1.5 p-2.5 rounded-[10px] border border-border bg-raised">
               <div className="flex items-center justify-between">
                 <Skeleton width="40%" height="12px" />
-                <Skeleton width="20%" height="10px" />
+                <Skeleton width="20%" height="12px" />
               </div>
               <Skeleton width="90%" height="14px" />
             </div>
           ))}
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-accent/25 bg-primary-tint/40 p-3 text-primary">
+        <div className="rounded-[10px] border border-danger-border bg-danger-bg p-3 text-danger">
           <div className="flex items-center gap-2">
             <i className="ri-error-warning-line text-sm" />
-          <p>{error}</p>
+            <p>{error}</p>
           </div>
           <Button variant="secondary" size="xs" onClick={fetchActivity} className="mt-2">
             Retry
@@ -120,7 +118,7 @@ export const RecentActivity = () => {
                 onClick={() => {
                   if (projectId) navigate(`/project/${projectId}`);
                 }}
-                className="group flex flex-col gap-1.5 rounded-xl border border-white/10 bg-white/[0.03] p-3 cursor-pointer transition-all duration-150 hover:border-white/20 hover:bg-white/[0.06] focus-ring"
+                className="group flex flex-col gap-1.5 rounded-[10px] border border-border bg-raised p-3 cursor-pointer transition-colors duration-150 hover:border-border-strong focus-ring"
                 role="button"
                 tabIndex={0}
                 onKeyDown={(e) => {
@@ -131,25 +129,23 @@ export const RecentActivity = () => {
                 }}
                 aria-label={`Open project ${projectName}`}
               >
-                {/* Activity Meta */}
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-[rgba(255,255,255,0.35)]">
+                <div className="flex items-center justify-between gap-2 text-xs font-mono text-muted">
                   <div className="flex items-center gap-1.5 truncate">
-                    <span className="rounded-full bg-white/[0.08] border border-white/10 px-2 py-0.2 text-white truncate max-w-[120px]">
+                    <span className="rounded-full bg-surface border border-border px-2 py-0.5 text-text truncate max-w-[120px]">
                       {projectName}
                     </span>
                     <span>·</span>
-                    <span className="truncate text-[rgba(255,255,255,0.55)]">
+                    <span className="truncate text-muted">
                       {isAi && (
                         <span className="mr-1 inline-block h-1.5 w-1.5 rounded-full bg-primary" />
                       )}
                       {senderName}
                     </span>
                   </div>
-                  {timeStr && <span className="shrink-0 text-[rgba(255,255,255,0.35)]">{timeStr}</span>}
+                  {timeStr && <span className="shrink-0 text-muted">{timeStr}</span>}
                 </div>
 
-                {/* Message snippet */}
-                <p className="line-clamp-2 text-xs text-[rgba(255,255,255,0.55)] group-hover:text-white transition-colors leading-relaxed break-words">
+                <p className="line-clamp-2 text-xs text-muted group-hover:text-text transition-colors leading-relaxed break-words">
                   {item.text}
                 </p>
               </div>
@@ -157,13 +153,12 @@ export const RecentActivity = () => {
           })}
         </div>
       ) : (
-        /* Empty State */
-        <div className="flex flex-col items-center justify-center py-8 text-center text-[rgba(255,255,255,0.35)]">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl tile mb-2 text-[rgba(255,255,255,0.55)]">
-            <i className="ri-chat-voice-line text-lg text-primary" />
+        <div className="flex flex-col items-center justify-center py-8 text-center text-muted">
+          <div className="flex h-10 w-10 items-center justify-center rounded-[10px] border border-border bg-raised mb-2 text-primary">
+            <i className="ri-chat-voice-line text-lg" />
           </div>
-          <p className="text-xs text-[rgba(255,255,255,0.55)] font-medium">No recent activity yet</p>
-          <p className="text-[11px] text-[rgba(255,255,255,0.35)] mt-1 max-w-[200px]">
+          <p className="text-xs text-text font-medium">No recent activity yet</p>
+          <p className="text-xs text-muted mt-1 max-w-[200px]">
             Send a message in any project workspace to view live team updates here.
           </p>
         </div>

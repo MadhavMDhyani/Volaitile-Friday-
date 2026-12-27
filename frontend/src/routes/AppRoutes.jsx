@@ -1,4 +1,4 @@
-import { lazy, Suspense, useContext } from 'react';
+import { lazy, Suspense, useContext, useEffect } from 'react';
 import { BrowserRouter, Route, Routes, Navigate, Link, useLocation } from 'react-router-dom';
 import { UserContext } from '../context/user.context';
 import PageTransition from '../components/PageTransition';
@@ -6,8 +6,8 @@ import Skeleton from '../components/Skeleton';
 import Button from '../components/Button';
 import ScrollToTop from '../components/ScrollToTop';
 import DesktopOnlyGuard from '../components/DesktopOnlyGuard';
+import { LIGHT_PALETTE, DARK_PALETTE } from '../config/palette';
 
-// Lazy-load all screens
 const Home = lazy(() => import('../screens/Home'));
 const Dashboard = lazy(() => import('../screens/Dashboard'));
 const Login = lazy(() => import('../screens/Login'));
@@ -15,34 +15,67 @@ const Register = lazy(() => import('../screens/Register'));
 const Project = lazy(() => import('../screens/project'));
 const Landing = lazy(() => import('../screens/Landing'));
 
+const PUBLIC_LIGHT_ROUTES = new Set([
+  '/welcome',
+  '/about',
+  '/features',
+  '/how-it-works',
+  '/why-friday',
+  '/faq',
+  '/login',
+  '/register',
+]);
+
+const ThemeController = () => {
+  const { pathname } = useLocation();
+  const { user, loading } = useContext(UserContext);
+
+  useEffect(() => {
+    const isLightRoute =
+      PUBLIC_LIGHT_ROUTES.has(pathname) || (pathname === '/' && !loading && !user);
+    const root = document.documentElement;
+    if (isLightRoute) {
+      root.classList.remove('dark');
+    } else {
+      root.classList.add('dark');
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.content = isLightRoute ? LIGHT_PALETTE.bg : DARK_PALETTE.bg;
+    }
+  }, [pathname, user, loading]);
+
+  return null;
+};
+
 const ScreenFallback = () => (
-  <div className="flex min-h-screen w-full flex-col bg-transparent p-6 text-white">
-    <div className="flex h-12 items-center justify-between border-b border-white/10 pb-3">
+  <div className="flex min-h-screen w-full flex-col bg-bg p-6 text-text">
+    <div className="flex h-12 items-center justify-between border-b border-border pb-3">
       <Skeleton width="120px" height="20px" />
-      <Skeleton width="32px" height="32px" rounded="rounded-lg" />
+      <Skeleton width="32px" height="32px" rounded="rounded-md" />
     </div>
     <div className="mt-8 space-y-4">
       <Skeleton width="40%" height="28px" />
       <Skeleton width="60%" height="16px" />
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 mt-6">
-        <Skeleton height="160px" rounded="rounded-2xl" />
-        <Skeleton height="160px" rounded="rounded-2xl" />
-        <Skeleton height="160px" rounded="rounded-2xl" />
+      <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <Skeleton height="160px" rounded="rounded-[6px]" />
+        <Skeleton height="160px" rounded="rounded-[6px]" />
+        <Skeleton height="160px" rounded="rounded-[6px]" />
       </div>
     </div>
   </div>
 );
 
 const NotFoundPage = () => (
-  <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-4 text-center text-white font-sans">
-    <div className="tile rounded-3xl p-8 sm:p-10 max-w-md w-full flex flex-col items-center modal-shadow">
-      <div className="flex h-14 w-14 items-center justify-center rounded-full tile mb-4 text-white">
-        <i className="ri-compass-3-line text-2xl text-primary" />
+  <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg px-4 text-center text-text font-sans">
+    <div className="tile max-w-md w-full p-8 flex flex-col items-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-border bg-raised text-primary">
+        <i className="ri-compass-3-line text-2xl" />
       </div>
-      <h1 className="text-xl font-medium tracking-tight text-white sm:text-2xl">
+      <h1 className="text-xl font-medium tracking-tight text-text sm:text-2xl">
         Page Not Found
       </h1>
-      <p className="mt-2 max-w-xs text-xs text-[rgba(255,255,255,0.55)] leading-relaxed">
+      <p className="mt-2 max-w-xs text-sm text-muted leading-relaxed">
         The requested route or workspace view does not exist.
       </p>
       <Link to="/dashboard" className="mt-6">
@@ -62,13 +95,13 @@ const ProtectedRoute = ({ children }) => {
 
   if (serverError) {
     return (
-      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-transparent px-4 text-center text-white font-sans">
-        <div className="tile rounded-3xl p-8 sm:p-10 max-w-md w-full flex flex-col items-center modal-shadow">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full border border-red-500/30 bg-red-500/10 text-red-400 mb-4">
+      <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg px-4 text-center text-text font-sans">
+        <div className="tile max-w-md w-full p-8 flex flex-col items-center">
+          <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-md border border-danger-border bg-danger-bg text-danger">
             <i className="ri-wifi-off-line text-2xl" />
           </div>
-          <h2 className="text-lg font-medium tracking-tight text-white">Server Unreachable</h2>
-          <p className="mt-2 max-w-xs text-xs text-[rgba(255,255,255,0.55)] leading-relaxed">{serverError}</p>
+          <h2 className="text-lg font-medium tracking-tight text-text">Server Unreachable</h2>
+          <p className="mt-2 max-w-xs text-sm text-muted leading-relaxed">{serverError}</p>
           <div className="mt-6">
             <Button variant="primary" size="sm" onClick={retryProfileFetch}>
               Retry Connection
@@ -93,7 +126,6 @@ const GuestRoute = ({ children }) => {
   return children;
 };
 
-// Root route: Shows Home when logged in, Landing when guest
 const RootRoute = () => {
   const { user, loading } = useContext(UserContext);
   if (loading) return <ScreenFallback />;
@@ -104,59 +136,58 @@ const RootRoute = () => {
 export const AppRoutes = () => {
   return (
     <BrowserRouter>
+      <ThemeController />
       <ScrollToTop />
-      <DesktopOnlyGuard>
-        <PageTransition>
-          <Suspense fallback={<ScreenFallback />}>
-            <Routes>
-              <Route path="/" element={<RootRoute />} />
-              <Route path="/welcome" element={<Landing />} />
-              <Route path="/about" element={<Landing />} />
-              <Route path="/features" element={<Landing />} />
-              <Route path="/how-it-works" element={<Landing />} />
-              <Route path="/why-friday" element={<Landing />} />
-              <Route path="/faq" element={<Landing />} />
-              <Route
-                path="/dashboard"
-                element={
-                  <ProtectedRoute>
-                    <Dashboard />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/login"
-                element={
-                  <GuestRoute>
-                    <Login />
-                  </GuestRoute>
-                }
-              />
-              <Route
-                path="/register"
-                element={
-                  <GuestRoute>
-                    <Register />
-                  </GuestRoute>
-                }
-              />
-              <Route
-                path="/project/:projectId"
-                element={
-                  <ProtectedRoute>
+      <PageTransition>
+        <Suspense fallback={<ScreenFallback />}>
+          <Routes>
+            <Route path="/" element={<RootRoute />} />
+            <Route path="/welcome" element={<Landing />} />
+            <Route path="/about" element={<Landing />} />
+            <Route path="/features" element={<Landing />} />
+            <Route path="/how-it-works" element={<Landing />} />
+            <Route path="/why-friday" element={<Landing />} />
+            <Route path="/faq" element={<Landing />} />
+            <Route
+              path="/dashboard"
+              element={
+                <ProtectedRoute>
+                  <Dashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/login"
+              element={
+                <GuestRoute>
+                  <Login />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/register"
+              element={
+                <GuestRoute>
+                  <Register />
+                </GuestRoute>
+              }
+            />
+            <Route
+              path="/project/:projectId"
+              element={
+                <ProtectedRoute>
+                  <DesktopOnlyGuard>
                     <Project />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </PageTransition>
-      </DesktopOnlyGuard>
+                  </DesktopOnlyGuard>
+                </ProtectedRoute>
+              }
+            />
+            <Route path="*" element={<NotFoundPage />} />
+          </Routes>
+        </Suspense>
+      </PageTransition>
     </BrowserRouter>
   );
 };
 
 export default AppRoutes;
-
-

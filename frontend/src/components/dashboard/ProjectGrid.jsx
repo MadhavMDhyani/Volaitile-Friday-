@@ -44,23 +44,22 @@ export const ProjectGrid = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Search and Sort Toolbar */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 max-w-sm">
-          <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-xs text-[rgba(255,255,255,0.35)]" />
+          <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-xs text-muted" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search projects..."
-            className="w-full tile-input rounded-xl pl-8 pr-8 py-2 text-xs text-white placeholder:text-text-muted focus-ring"
+            className="w-full tile-input rounded-[6px] pl-8 pr-8 py-2 text-xs text-text placeholder:text-muted focus-ring"
             aria-label="Search projects by name"
           />
           {searchQuery && (
             <button
               type="button"
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[rgba(255,255,255,0.35)] hover:text-white p-0.5"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-text p-0.5"
               aria-label="Clear search input"
             >
               <i className="ri-close-line text-xs" />
@@ -69,22 +68,21 @@ export const ProjectGrid = ({
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
-          <span className="text-xs text-[rgba(255,255,255,0.35)]">Sort:</span>
+          <span className="text-xs text-muted">Sort:</span>
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="tile-input rounded-xl px-3 py-2 text-xs text-white focus-ring cursor-pointer"
+            className="tile-input rounded-[6px] px-3 py-2 text-xs text-text focus-ring cursor-pointer"
             aria-label="Sort projects"
           >
-            <option value="updated" className="bg-tile-deep">Recently updated</option>
-            <option value="name" className="bg-tile-deep">Name (A-Z)</option>
+            <option value="updated" className="bg-surface text-text">Recently updated</option>
+            <option value="name" className="bg-surface text-text">Name (A-Z)</option>
           </select>
         </div>
       </div>
 
-      {/* Error state */}
       {error && (
-        <div className="flex items-center justify-between rounded-xl border border-accent/25 bg-primary-tint/40 p-4 text-xs text-primary">
+        <div className="flex items-center justify-between rounded-[10px] border border-danger-border bg-danger-bg p-4 text-xs text-danger">
           <span>{error}</span>
           {onRetry && (
             <Button variant="secondary" size="xs" onClick={onRetry}>Retry</Button>
@@ -92,7 +90,6 @@ export const ProjectGrid = ({
         </div>
       )}
 
-      {/* Loading state */}
       {loading ? (
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3 lg:gap-4">
           {[1, 2, 3, 4, 5, 6].map((i) => (
@@ -113,7 +110,7 @@ export const ProjectGrid = ({
               <div
                 key={proj._id}
                 onClick={() => navigate(`/project/${proj._id}`)}
-                className="tile group relative flex flex-col justify-between rounded-2xl p-5 cursor-pointer animate-fade-up"
+                className="tile group relative flex flex-col justify-between rounded-[10px] p-5 cursor-pointer animate-fade-up"
                 style={{
                   animationDelay: `${Math.min(idx, 6) * 35}ms`,
                   animationFillMode: 'both',
@@ -129,13 +126,12 @@ export const ProjectGrid = ({
                 aria-label={`Open project ${proj.name}`}
               >
                 <div>
-                  {/* Card Header */}
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0 max-w-[70%]">
-                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-tile-raised text-[rgba(255,255,255,0.55)] group-hover:text-primary transition-colors">
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[6px] bg-raised text-muted group-hover:text-primary transition-colors">
                         <i className="ri-folder-line text-sm" />
                       </div>
-                      <h3 className="font-mono font-semibold text-xs sm:text-sm text-white truncate tracking-tight">
+                      <h3 className="font-mono font-medium text-xs sm:text-sm text-text truncate tracking-tight">
                         {proj.name}
                       </h3>
                     </div>
@@ -143,33 +139,31 @@ export const ProjectGrid = ({
                     <div className="flex items-center gap-1.5 shrink-0">
                       {onlineCount > 0 && (
                         <span
-                          className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/10 px-2 py-0.5 text-[9px] font-mono text-[rgba(255,255,255,0.70)]"
+                          className="inline-flex items-center gap-1 rounded-full border border-success-border bg-success-bg px-2 py-0.5 text-xs font-mono text-success"
                           title={`${onlineCount} collaborator online now`}
                         >
-                          <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
+                          <span className="h-1.5 w-1.5 rounded-full bg-success" />
                           {onlineCount} online
                         </span>
                       )}
-                      <span className="inline-flex items-center rounded-full border border-white/15 bg-tile-raised px-2 py-0.5 text-[10px] font-mono text-[rgba(255,255,255,0.55)]">
+                      <span className="inline-flex items-center rounded-full border border-border bg-raised px-2 py-0.5 text-xs font-mono text-muted">
                         {isProjOwner ? 'Owner' : 'Member'}
                       </span>
                     </div>
                   </div>
 
-                  {/* Metadata */}
-                  <div className="mt-3 flex items-center gap-3 text-xs text-[rgba(255,255,255,0.35)] font-mono">
+                  <div className="mt-3 flex items-center gap-3 text-xs text-muted font-mono">
                     <span className="flex items-center gap-1">
                       <i className="ri-file-code-line text-xs" />
                       <span>{stats ? `${stats.filesCount} files` : '— files'}</span>
                     </span>
                     {stats?.totalLines > 0 && (
-                      <span className="text-[11px] text-[rgba(255,255,255,0.55)]">
+                      <span className="text-xs text-muted">
                         {stats.totalLines.toLocaleString()} LOC
                       </span>
                     )}
                   </div>
 
-                  {/* Collaborator Avatars */}
                   <div className="mt-3.5 flex items-center gap-1.5">
                     <div className="flex -space-x-1.5 overflow-hidden">
                       {displayMembers.map((member, mIdx) => {
@@ -178,7 +172,7 @@ export const ProjectGrid = ({
                         return (
                           <div
                             key={member?._id || mIdx}
-                            className="flex h-5 w-5 items-center justify-center rounded-full border border-white/15 bg-tile-raised font-mono text-[9px] font-bold text-white"
+                            className="flex h-5 w-5 items-center justify-center rounded-full border border-border bg-raised font-mono text-xs font-medium text-text"
                             title={email}
                           >
                             {initial}
@@ -187,16 +181,15 @@ export const ProjectGrid = ({
                       })}
                     </div>
                     {extraCount > 0 && (
-                      <span className="rounded-full bg-tile-raised border border-white/10 px-1.5 text-[10px] font-mono text-[rgba(255,255,255,0.35)]">
+                      <span className="rounded-full bg-raised border border-border px-1.5 text-xs font-mono text-muted">
                         +{extraCount}
                       </span>
                     )}
                   </div>
                 </div>
 
-                {/* Card Footer */}
-                <div className="mt-4 flex items-center justify-between border-t border-white/[0.08] pt-2.5 text-xs">
-                  <span className="text-[11px] font-mono text-[rgba(255,255,255,0.35)]">
+                <div className="mt-4 flex items-center justify-between border-t border-border pt-2.5 text-xs">
+                  <span className="text-xs font-mono text-muted">
                     {proj.createdAt
                       ? new Date(proj.createdAt).toLocaleDateString([], { month: 'short', day: 'numeric' })
                       : 'Active'}
@@ -206,7 +199,7 @@ export const ProjectGrid = ({
                     size="xs"
                     onClick={(e) => { e.stopPropagation(); navigate(`/project/${proj._id}`); }}
                     iconRight={<i className="ri-arrow-right-line text-xs" />}
-                    className="text-[rgba(255,255,255,0.55)] hover:text-white font-mono"
+                    className="text-muted hover:text-text font-mono"
                   >
                     Open
                   </Button>
@@ -215,29 +208,27 @@ export const ProjectGrid = ({
             );
           })}
 
-          {/* New Project ghost tile */}
           <button
             type="button"
             onClick={onNewProject}
-            className="tile-ghost rounded-2xl p-5 flex flex-col items-center justify-center gap-2 min-h-[120px] cursor-pointer focus-ring"
+            className="tile-ghost rounded-[10px] p-5 flex flex-col items-center justify-center gap-2 min-h-[120px] cursor-pointer focus-ring"
             aria-label="Create new project"
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-dashed border-white/20 text-[rgba(255,255,255,0.35)]">
+            <div className="flex h-10 w-10 items-center justify-center rounded-[6px] border border-dashed border-border text-muted">
               <i className="ri-add-line text-lg" />
             </div>
-            <span className="text-xs font-mono text-[rgba(255,255,255,0.35)]">New project</span>
+            <span className="text-xs font-mono text-muted">New project</span>
           </button>
         </div>
       ) : (
-        /* Empty State */
-        <div className="tile-ghost rounded-2xl flex flex-col items-center justify-center py-12 px-4 text-center">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-tile-raised text-primary mb-3">
+        <div className="tile-ghost rounded-[10px] flex flex-col items-center justify-center py-12 px-4 text-center">
+          <div className="flex h-12 w-12 items-center justify-center rounded-[6px] bg-raised text-primary mb-3">
             <i className="ri-folder-add-line text-xl" />
           </div>
-          <h4 className="text-sm font-semibold text-white">
+          <h4 className="text-sm font-medium text-text">
             {searchQuery ? 'No matching projects found' : 'No projects yet'}
           </h4>
-          <p className="mt-1 text-xs text-[rgba(255,255,255,0.55)] max-w-sm">
+          <p className="mt-1 text-xs text-muted max-w-sm">
             {searchQuery
               ? `No project matches "${searchQuery}". Clear your search to view all workspaces.`
               : 'Create your first collaborative developer project to start coding and chatting.'}

@@ -243,7 +243,7 @@ export const DiffPreviewModal = ({
       <div className="space-y-3">
         {/* Multi-file operation selector strip */}
         {isMultiMode && (
-          <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-white/[0.08] bg-white/[0.02] p-2">
+          <div className="flex flex-wrap items-center gap-1.5 rounded-[6px] border border-border bg-raised p-2">
             {operations.map((op) => {
               const isSelected = activeOp?.id === op.id;
               return (
@@ -251,14 +251,14 @@ export const DiffPreviewModal = ({
                   key={op.id}
                   type="button"
                   onClick={() => onSelectOperation?.(op.id)}
-                  className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 font-mono text-[11px] transition-colors cursor-pointer ${
+                  className={`flex items-center gap-1.5 rounded-[6px] border px-2.5 py-1 font-mono text-xs transition-colors cursor-pointer ${
                     isSelected
-                      ? 'border-accent/60 bg-accent/15 text-white'
-                      : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white'
+                      ? 'border-accent/60 bg-accent/15 text-text'
+                      : 'border-border bg-raised text-text-muted hover:text-text'
                   }`}
                 >
                   <span
-                    className={`rounded px-1 text-[9px] uppercase ${
+                    className={`rounded px-1 text-xs uppercase ${
                       op.type === 'create'
                         ? 'bg-primary/20 text-primary'
                         : op.type === 'delete'
@@ -285,7 +285,7 @@ export const DiffPreviewModal = ({
 
         {/* Conflict Warning Banner */}
         {conflictDetected && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-amber-400/40 bg-amber-400/10 px-3 py-2 text-xs text-amber-200">
             <div className="flex items-center gap-2">
               <i className="ri-alert-line text-amber-300 text-sm shrink-0" />
               <span>
@@ -302,30 +302,30 @@ export const DiffPreviewModal = ({
         )}
 
         {/* Diff Controls Header */}
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-xs text-text-secondary">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-raised px-3 py-2 text-xs text-text-secondary">
           <div className="flex items-center gap-2 min-w-0">
             <i className="ri-git-compare-line text-accent text-sm shrink-0" />
-            <span className="font-mono text-white truncate">{effectiveFileName}</span>
+            <span className="font-mono text-text truncate">{effectiveFileName}</span>
             {activeOp?.newPath && (
-              <span className="font-mono text-amber-300 text-[11px]">
+              <span className="font-mono text-amber-300 text-xs">
                 &rarr; {activeOp.newPath}
               </span>
             )}
-            <span className="font-mono text-[10px] text-primary">+{stats.added}</span>
-            <span className="font-mono text-[10px] text-red-400">-{stats.removed}</span>
+            <span className="font-mono text-xs text-primary">+{stats.added}</span>
+            <span className="font-mono text-xs text-red-400">-{stats.removed}</span>
           </div>
 
           <div className="flex items-center gap-2">
             {/* Hunk navigation & individual hunk discard */}
             {hunkCount > 0 && activeOp?.type !== 'delete' && (
-              <div className="flex items-center gap-1 rounded-lg border border-white/[0.1] bg-bg/80 px-2 py-0.5 font-mono text-[10px]">
+              <div className="flex items-center gap-1 rounded-[6px] border border-border bg-bg px-2 py-0.5 font-mono text-xs">
                 <span className="text-text-muted">
                   Hunk {selectedHunkIdx + 1}/{hunkCount}
                 </span>
                 <button
                   type="button"
                   onClick={() => handleJumpToHunk((selectedHunkIdx - 1 + hunkCount) % hunkCount)}
-                  className="px-1 text-text-secondary hover:text-white cursor-pointer"
+                  className="px-1 text-text-secondary hover:text-text cursor-pointer"
                   title="Previous hunk"
                 >
                   &uarr;
@@ -333,7 +333,7 @@ export const DiffPreviewModal = ({
                 <button
                   type="button"
                   onClick={() => handleJumpToHunk((selectedHunkIdx + 1) % hunkCount)}
-                  className="px-1 text-text-secondary hover:text-white cursor-pointer"
+                  className="px-1 text-text-secondary hover:text-text cursor-pointer"
                   title="Next hunk"
                 >
                   &darr;
@@ -350,12 +350,12 @@ export const DiffPreviewModal = ({
             )}
 
             {/* Side-by-Side / Inline Toggle */}
-            <div className="flex items-center rounded-lg border border-white/[0.1] bg-bg/80 p-0.5 font-mono text-[10px]">
+            <div className="flex items-center rounded-[6px] border border-border bg-bg p-0.5 font-mono text-xs">
               <button
                 type="button"
                 onClick={() => setRenderSideBySide(true)}
                 className={`rounded px-2 py-0.5 cursor-pointer ${
-                  renderSideBySide ? 'bg-white/[0.12] text-white' : 'text-text-muted hover:text-white'
+                  renderSideBySide ? 'bg-raised text-text' : 'text-text-muted hover:text-text'
                 }`}
               >
                 Split
@@ -364,7 +364,7 @@ export const DiffPreviewModal = ({
                 type="button"
                 onClick={() => setRenderSideBySide(false)}
                 className={`rounded px-2 py-0.5 cursor-pointer ${
-                  !renderSideBySide ? 'bg-white/[0.12] text-white' : 'text-text-muted hover:text-white'
+                  !renderSideBySide ? 'bg-raised text-text' : 'text-text-muted hover:text-text'
                 }`}
               >
                 Inline
@@ -375,9 +375,9 @@ export const DiffPreviewModal = ({
 
         {/* Destructive delete notice */}
         {activeOp?.type === 'delete' ? (
-          <div className="flex h-[240px] flex-col items-center justify-center rounded-xl border border-red-500/30 bg-red-500/5 p-6 text-center">
+          <div className="flex h-[240px] flex-col items-center justify-center rounded-[6px] border border-red-500/30 bg-red-500/5 p-6 text-center">
             <i className="ri-delete-bin-line text-3xl text-red-400 mb-2" />
-            <p className="text-sm font-medium text-white">
+            <p className="text-sm font-medium text-text">
               Delete <span className="font-mono text-red-300">{activeOp.filePath}</span>?
             </p>
             <p className="mt-1 max-w-md text-xs text-text-muted">
@@ -387,7 +387,7 @@ export const DiffPreviewModal = ({
         ) : (
           <div
             ref={containerRef}
-            className="h-[360px] sm:h-[420px] w-full overflow-hidden rounded-xl border border-white/[0.12] bg-bg"
+            className="h-[360px] sm:h-[420px] w-full overflow-hidden rounded-[6px] border border-border bg-bg"
           />
         )}
 

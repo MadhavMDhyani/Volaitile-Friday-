@@ -5,52 +5,33 @@ export const Footer = () => {
   const currentYear = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-border bg-tile-deep py-4 sm:py-5 relative z-10">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-          {/* Logo & Tagline / Copyright (Row 1 on desktop, Row 2 on mobile) */}
-          <div className="flex items-center gap-3 order-2 sm:order-1 text-center sm:text-left">
+    <footer className="border-t border-border bg-bg py-8">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-sm">
+          <div className="flex items-center gap-3">
             <Logo size="sm" to="/" />
-            <span className="hidden sm:inline text-muted">|</span>
-            <span className="text-muted text-xs sm:text-xs">
-              &copy; {currentYear} Volaitile Friday
-            </span>
+            <span className="text-muted">&middot;</span>
+            <span className="text-muted">&copy; {currentYear} Volaitile Friday</span>
           </div>
 
-          {/* Navigation Links (Row 1 on mobile, right side on desktop) */}
           <nav
-            className="flex flex-wrap items-center justify-center gap-x-4 sm:gap-x-5 gap-y-1 text-xs text-muted order-1 sm:order-2"
-            aria-label="Footer Navigation"
+            className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted"
+            aria-label="Footer navigation"
           >
-            <Link
-              to="/features"
-              className="min-h-[44px] sm:min-h-0 py-2 sm:py-0 flex items-center hover:text-accent transition-colors"
-            >
+            <Link to="/features" className="hover:text-text transition-colors">
               Features
             </Link>
-            <Link
-              to="/faq"
-              className="min-h-[44px] sm:min-h-0 py-2 sm:py-0 flex items-center hover:text-accent transition-colors"
-            >
+            <Link to="/how-it-works" className="hover:text-text transition-colors">
+              How it works
+            </Link>
+            <Link to="/faq" className="hover:text-text transition-colors">
               FAQ
             </Link>
-            <Link
-              to="/about"
-              className="min-h-[44px] sm:min-h-0 py-2 sm:py-0 flex items-center hover:text-accent transition-colors"
-            >
-              About
-            </Link>
-            <Link
-              to="/login"
-              className="min-h-[44px] sm:min-h-0 py-2 sm:py-0 flex items-center hover:text-accent transition-colors"
-            >
+            <Link to="/login" className="hover:text-text transition-colors">
               Log in
             </Link>
-            <Link
-              to="/register"
-              className="min-h-[44px] sm:min-h-0 py-2 sm:py-0 flex items-center text-glow hover:text-accent transition-colors font-medium"
-            >
-              Register
+            <Link to="/register" className="text-primary font-medium hover:underline">
+              Get started
             </Link>
           </nav>
         </div>
@@ -60,4 +41,3 @@ export const Footer = () => {
 };
 
 export default Footer;
-

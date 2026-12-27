@@ -1,77 +1,65 @@
+import { Link } from 'react-router-dom';
 
-export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) => {
-  const TitleTag = asH1 ? 'h1' : 'h2';
+export const HowItWorks = () => {
   const steps = [
     {
       num: '01',
-      title: 'Create a project',
-      desc: 'Initialize an isolated workspace in seconds. Projects automatically track code lines, files, and members.',
-      icon: 'ri-add-box-line',
+      title: 'Create a project workspace',
+      desc: 'Start a project from your dashboard with starter README.md, index.js, and package.json files ready immediately.',
     },
     {
       num: '02',
-      title: 'Invite your team',
-      desc: 'Search team members by email prefix to grant workspace access with clear owner and collaborator controls.',
-      icon: 'ri-user-add-line',
+      title: 'Invite collaborators by email',
+      desc: 'Search teammates, add up to 25 project members, and verify JWT permissions before anyone opens a room or file.',
     },
     {
       num: '03',
-      title: 'Chat, code & ask Friday',
-      desc: 'Edit files in real time, discuss ideas in room chat, and summon Friday AI for instant code review or generation.',
-      icon: 'ri-terminal-box-line',
+      title: 'Edit, chat, and apply AI diffs',
+      desc: 'Write code together in Monaco, ask @friday inside room chat, and apply reviewed multi-file diffs with rollback safety.',
     },
   ];
 
   return (
-    <section id="how-it-works" className={compact ? 'space-y-6' : `${isPage ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
-      <div className={compact ? 'w-full' : 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8'}>
-        <div className={compact ? 'mb-6 text-left' : 'text-center max-w-3xl mx-auto mb-16'}>
-          
-            <span className="text-xs font-mono font-medium text-primary font-medium">
-              SIMPLE WORKFLOW
-            </span>
-            <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
-              From zero to shipping in 3 steps
-            </TitleTag>
-            <p className="mt-3 text-xs sm:text-sm text-text-muted leading-relaxed">
-              No complex pipeline setup or external plugins required. Everything is ready the moment you sign in.
+    <section id="how-it-works" className="scroll-mt-20 border-t border-border bg-bg py-16 sm:py-24">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+          <div className="max-w-xl">
+            <h2 className="font-title font-bold text-3xl sm:text-4xl tracking-tight text-text leading-tight">
+              How it works
+            </h2>
+            <p className="mt-3 text-base text-muted leading-relaxed">
+              Sign in, create a repository workspace, and invite your team in three concrete steps.
             </p>
-          
+          </div>
+          <Link
+            to="/register"
+            className="h-10 px-5 inline-flex items-center justify-center rounded-[6px] text-sm font-medium bg-primary text-primary-fg hover:bg-primary-hover transition-colors focus-ring self-start md:self-auto"
+          >
+            Start a workspace
+          </Link>
         </div>
 
-        <div className={`grid grid-cols-1 md:grid-cols-3 ${compact ? 'gap-3.5' : 'gap-6'}`}>
-          {steps.map((step, idx) => (
-            
-              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-border transition-all duration-200`}>
-                <div>
-                  <div className={`flex items-center justify-between ${compact ? 'mb-4' : 'mb-6'}`}>
-                    <span className="font-mono text-2xl font-medium text-primary tabular-nums">
-                      {step.num}
-                    </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full tile border-glass-border text-text">
-                      <i className={`${step.icon} text-base`} />
-                    </div>
-                  </div>
-
-                  <h3 className="text-base sm:text-lg font-medium text-text">
-                    {step.title}
-                  </h3>
-                  <p className="mt-2 text-xs sm:text-sm text-text-muted leading-relaxed">
-                    {step.desc}
-                  </p>
-                </div>
-
-                <div className="mt-4 border-t border-border pt-2.5 text-xs font-mono text-muted font-medium">
-                  Step {idx + 1} of 3
-                </div>
+        <ol className="divide-y divide-border border-y border-border bg-surface rounded-[10px]">
+          {steps.map((step) => (
+            <li
+              key={step.num}
+              className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-8 p-6 sm:p-8 items-start"
+            >
+              <div className="md:col-span-2 font-mono text-sm font-semibold text-primary">
+                Step {step.num}
               </div>
-            
+              <div className="md:col-span-4 font-title text-xl font-semibold text-text">
+                {step.title}
+              </div>
+              <div className="md:col-span-6 text-base text-muted leading-relaxed">
+                {step.desc}
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
   );
 };
 
 export default HowItWorks;
-

@@ -3,91 +3,84 @@ import { useState } from 'react';
 const FAQ_ITEMS = [
   {
     q: 'What is Volaitile Friday?',
-    a: 'Volaitile Friday is an all-in-one real-time developer workspace. It combines an in-browser code editor, multi-file project workspace, live Socket.IO room chat with typing indicators, and Friday AI assistance powered by Google Gemini.',
+    a: 'Volaitile Friday is a collaborative developer workspace that puts a multi-tab Monaco editor, Socket.IO room chat, and Friday AI 2.0 in one place.',
   },
   {
-    q: 'How does Friday AI work in the workspace?',
-    a: 'Friday AI is powered by Google Gemini models (Fast, Balanced and Deep modes) and is integrated into your project chat rooms. You can mention @friday or use slash commands like /docker, /auth, /db, or /help. If an external AI connection is unavailable, it automatically falls back to a resilient offline assistance engine.',
+    q: 'How does real-time code editing handle concurrent users?',
+    a: 'Each project file connects to a dedicated Yjs room through Hocuspocus so edits merge cleanly without overwriting teammates, and documents persist to MongoDB.',
   },
   {
-    q: 'How is project data and source code secured?',
-    a: 'All project routes are protected with strict JWT verification and Mongoose membership checks. Sensitive passwords are cryptographically hashed using bcrypt. When you sign out, your JWT token is actively blacklisted in Redis to prevent session reuse. The Express server enforces Helmet HTTP security headers and endpoint rate limiting.',
+    q: 'How does Friday AI read my project safely?',
+    a: 'Friday indexes active project files and symbols to supply relevant lines as context, skips .env files and keys, redacts secret patterns, and falls back to an offline engine if Gemini is unavailable.',
   },
   {
-    q: 'Can I self-host Volaitile Friday on my own server?',
-    a: 'Yes! Volaitile Friday includes a production-ready docker-compose.yml file orchestrating MongoDB, Redis, a Node 20 Express backend container, and a multi-stage Nginx Alpine frontend container. Database ports are kept on an isolated internal network for maximum security.',
+    q: 'Can I self-host Volaitile Friday with Docker?',
+    a: 'Yes. The repository includes a docker-compose.yml setup with MongoDB, Redis, the Node.js Express backend, and an Nginx frontend container.',
   },
   {
-    q: 'What limits exist for files, members, and API calls?',
-    a: 'Each workspace supports up to 25 members and 100 files, with a 200 KB per-file safety guard. Authentication and AI endpoints feature built-in rate limiters (20 AI requests/min, 30 chat messages/min, 15 login attempts/15 min in production) to prevent resource exhaustion and ensure high availability.',
+    q: 'What limits and security checks are enforced?',
+    a: 'Workspaces support up to 25 members and 100 files at 200 KB per file. Passwords are hashed with bcrypt, JWT logout tokens are denylisted in Redis, and endpoints apply rate limiting.',
   },
 ];
 
-export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
-  const TitleTag = asH1 ? 'h1' : 'h2';
-  const [openIdx, setOpenIdx] = useState(null);
+export const FAQ = () => {
+  const [openIdx, setOpenIdx] = useState(0);
 
   const toggle = (idx) => {
     setOpenIdx((curr) => (curr === idx ? null : idx));
   };
 
   return (
-    <section id="faq" className={compact ? 'space-y-4' : `${isPage ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
-      <div className={compact ? 'w-full' : 'mx-auto max-w-4xl px-4 sm:px-6 lg:px-8'}>
-        <div className={compact ? 'mb-4 text-left' : 'text-center mb-16'}>
-          
-            <span className="text-xs font-mono font-medium text-primary font-medium">
-              GOT QUESTIONS?
-            </span>
-            <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
-              Frequently Asked Questions
-            </TitleTag>
-            <p className="mt-3 text-xs sm:text-sm text-muted leading-relaxed">
-              Clear, honest answers about our tech stack, security, and hosting.
-            </p>
-          
+    <section id="faq" className="scroll-mt-20 border-t border-border bg-surface py-16 sm:py-24">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+        <div className="mb-10">
+          <h2 className="font-title font-bold text-3xl sm:text-4xl tracking-tight text-text leading-tight">
+            Frequently asked questions
+          </h2>
+          <p className="mt-3 text-base text-muted leading-relaxed">
+            Direct answers about collaboration, security checks, and self-hosting.
+          </p>
         </div>
 
-        <div className={compact ? 'space-y-2.5' : 'space-y-3.5'}>
+        <div className="space-y-3">
           {FAQ_ITEMS.map((item, idx) => {
             const isOpen = openIdx === idx;
             const contentId = `faq-content-${idx}`;
             const headerId = `faq-header-${idx}`;
 
             return (
-              
-                <div className="rounded-[10px] tile border border-border overflow-hidden transition-all duration-200">
-                  <button
-                    id={headerId}
-                    type="button"
-                    onClick={() => toggle(idx)}
-                    aria-expanded={isOpen}
-                    aria-controls={contentId}
-                    className={`w-full flex items-center justify-between ${compact ? 'p-3.5 sm:p-4 text-xs sm:text-sm' : 'p-5 sm:p-6 text-sm sm:text-base'} text-left font-medium text-text hover:text-text transition-colors focus-ring cursor-pointer`}
-                  >
-                    <span>{item.q}</span>
-                    <span
-                      className={`ml-4 flex h-7 w-7 shrink-0 items-center justify-center rounded-full tile text-xs text-muted transition-transform duration-200 ${
-                        isOpen ? 'rotate-180 text-primary' : ''
-                      }`}
-                      aria-hidden="true"
-                    >
-                      <i className="ri-arrow-down-s-line" />
-                    </span>
-                  </button>
+              <div
+                key={item.q}
+                className="rounded-[10px] border border-border bg-bg overflow-hidden"
+              >
+                <button
+                  id={headerId}
+                  type="button"
+                  onClick={() => toggle(idx)}
+                  aria-expanded={isOpen}
+                  aria-controls={contentId}
+                  className="w-full flex items-center justify-between p-5 text-left text-base font-medium text-text hover:text-primary transition-colors focus-ring cursor-pointer"
+                >
+                  <span>{item.q}</span>
+                  <i
+                    className={`ri-arrow-down-s-line ml-4 text-lg text-muted transition-transform duration-150 ${
+                      isOpen ? 'rotate-180 text-primary' : ''
+                    }`}
+                    aria-hidden="true"
+                  />
+                </button>
 
-                  {isOpen && (
-                    <div
-                      id={contentId}
-                      role="region"
-                      aria-labelledby={headerId}
-                      className={`${compact ? 'px-4 pb-4 pt-2 text-xs' : 'px-5 pb-5 sm:px-6 sm:pb-6 text-xs sm:text-sm'} text-muted leading-relaxed border-t border-border pt-3.5 animate-fade-in`}
-                    >
-                      <p>{item.a}</p>
-                    </div>
-                  )}
-                </div>
-              
+                {isOpen && (
+                  <div
+                    id={contentId}
+                    role="region"
+                    aria-labelledby={headerId}
+                    className="px-5 pb-5 text-base text-muted leading-relaxed border-t border-border pt-4"
+                  >
+                    <p>{item.a}</p>
+                  </div>
+                )}
+              </div>
             );
           })}
         </div>
@@ -97,4 +90,3 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
 };
 
 export default FAQ;
-

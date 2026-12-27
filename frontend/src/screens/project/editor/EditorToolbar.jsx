@@ -96,14 +96,14 @@ export const EditorToolbar = ({
   };
 
   return (
-    <div className="flex h-10 shrink-0 items-center justify-between gap-3 border-b border-white/[0.08] bg-surface px-3.5 text-xs select-none">
-      {/* Left: Explorer toggle, Project Name & File Path */}
-      <div className="flex items-center gap-2.5 min-w-0 flex-1">
+    <div className="flex h-10 shrink-0 items-center justify-between gap-2 border-b border-border bg-surface px-3 text-xs select-none">
+      {/* Left: Explorer toggle & File Path */}
+      <div className="flex items-center gap-2 min-w-0 flex-1 overflow-hidden">
         {onToggleSidebar && (
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text hover:border-border transition-colors focus-ring cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-border bg-raised text-muted hover:text-text hover:border-border-strong transition-colors focus-ring cursor-pointer"
             title={`${isSidebarCollapsed ? 'Show Explorer' : 'Hide Explorer'} (${formatShortcut('Ctrl+B')})`}
             aria-label={isSidebarCollapsed ? 'Show file explorer' : 'Hide file explorer'}
           >
@@ -111,29 +111,29 @@ export const EditorToolbar = ({
           </button>
         )}
 
-        <div className="flex items-center gap-1.5 min-w-0 font-mono text-xs">
+        <div className="flex items-center gap-1.5 min-w-0 flex-1 overflow-hidden font-mono text-xs">
           {projectName && (
             <>
-              <span className="max-w-[160px] truncate text-text-muted">
+              <span className="hidden 2xl:inline max-w-[140px] truncate text-muted shrink-0">
                 {projectName}
               </span>
-              <span className="text-text-faint">/</span>
+              <span className="hidden 2xl:inline text-muted shrink-0">/</span>
             </>
           )}
           <span
-            className="truncate font-medium text-text"
+            className="truncate font-medium text-text min-w-0"
             title={activeFile.path || activeFile.name}
           >
             {activeFile.path || activeFile.name}
           </span>
-          <span className="inline-flex shrink-0 items-center rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-xs text-text-secondary">
+          <span className="hidden 2xl:inline-flex shrink-0 items-center rounded-[6px] border border-border bg-raised px-1.5 py-0.5 text-xs text-muted">
             {getLanguageDisplayName(language)}
           </span>
         </div>
       </div>
 
       {/* Right: Collaborators + Save Status + IDE Controls */}
-      <div className="flex items-center gap-2 shrink-0">
+      <div className="flex items-center gap-1.5 shrink-0">
         <CollaboratorsPresence
           collabStatus={collabStatus}
           collaborators={collaborators}
@@ -143,11 +143,11 @@ export const EditorToolbar = ({
           onReconnect={onReconnectCollab}
         />
 
-        <div className="h-3.5 w-[1px] bg-white/[0.1]" />
+        <div className="h-3.5 w-[1px] bg-border" />
 
         <div className="mr-0.5">{renderStatus()}</div>
 
-        <div className="h-3.5 w-[1px] bg-white/[0.1]" />
+        <div className="h-3.5 w-[1px] bg-border" />
 
         {/* Friday AI Toggle */}
         <Button
@@ -204,7 +204,7 @@ export const EditorToolbar = ({
 
           {isSettingsOpen && (
             <div className="absolute right-0 top-9 z-50 w-64 rounded-[10px] border border-glass-border bg-raised p-3.5 animate-scale-in text-xs">
-              <div className="mb-2.5 flex items-center justify-between border-b border-white/[0.08] pb-2">
+              <div className="mb-2.5 flex items-center justify-between border-b border-border pb-2">
                 <span className="font-mono text-xs font-medium font-medium text-text-secondary">
                   Editor Settings
                 </span>
@@ -228,7 +228,7 @@ export const EditorToolbar = ({
                       onClick={() =>
                         onUpdateSettings({ fontSize: Math.max(11, settings.fontSize - 1) })
                       }
-                      className="flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.12] bg-white/[0.04] hover:border-accent text-text"
+                      className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-raised hover:border-accent text-text"
                       aria-label="Decrease font size"
                     >
                       -
@@ -239,7 +239,7 @@ export const EditorToolbar = ({
                       onClick={() =>
                         onUpdateSettings({ fontSize: Math.min(22, settings.fontSize + 1) })
                       }
-                      className="flex h-6 w-6 items-center justify-center rounded-md border border-white/[0.12] bg-white/[0.04] hover:border-accent text-text"
+                      className="flex h-6 w-6 items-center justify-center rounded-md border border-border bg-raised hover:border-accent text-text"
                       aria-label="Increase font size"
                     >
                       +
@@ -257,7 +257,7 @@ export const EditorToolbar = ({
                       className={`rounded-md px-2 py-1 border ${
                         settings.tabSize === 2 && settings.insertSpaces
                           ? 'border-primary/50 bg-primary/15 text-primary'
-                          : 'border-white/[0.1] bg-white/[0.03] text-text-muted hover:text-text'
+                          : 'border-border bg-raised text-text-muted hover:text-text'
                       }`}
                     >
                       2 sp
@@ -268,7 +268,7 @@ export const EditorToolbar = ({
                       className={`rounded-md px-2 py-1 border ${
                         settings.tabSize === 4 && settings.insertSpaces
                           ? 'border-primary/50 bg-primary/15 text-primary'
-                          : 'border-white/[0.1] bg-white/[0.03] text-text-muted hover:text-text'
+                          : 'border-border bg-raised text-text-muted hover:text-text'
                       }`}
                     >
                       4 sp
@@ -279,7 +279,7 @@ export const EditorToolbar = ({
                       className={`rounded-md px-2 py-1 border ${
                         !settings.insertSpaces
                           ? 'border-primary/50 bg-primary/15 text-primary'
-                          : 'border-white/[0.1] bg-white/[0.03] text-text-muted hover:text-text'
+                          : 'border-border bg-raised text-text-muted hover:text-text'
                       }`}
                     >
                       Tab
@@ -307,7 +307,7 @@ export const EditorToolbar = ({
                       className={`relative h-5 w-9 rounded-full border transition-colors ${
                         settings[key]
                           ? 'border-primary/50 bg-primary/30'
-                          : 'border-white/[0.15] bg-white/[0.06]'
+                          : 'border-border bg-raised'
                       }`}
                     >
                       <span

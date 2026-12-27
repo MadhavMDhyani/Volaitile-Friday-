@@ -55,10 +55,21 @@ export const Landing = () => {
 
   useEffect(() => {
     if (!matched?.id) return;
-    const el = document.getElementById(matched.id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    let cancelled = false;
+    const scrollToSection = () => {
+      if (cancelled) return;
+      const el = document.getElementById(matched.id);
+      if (el) {
+        el.scrollIntoView({ behavior: 'auto', block: 'start' });
+      }
+    };
+    const rafId = requestAnimationFrame(scrollToSection);
+    const timer = setTimeout(scrollToSection, 80);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+      clearTimeout(timer);
+    };
   }, [matched]);
 
   return (

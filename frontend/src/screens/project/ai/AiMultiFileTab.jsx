@@ -178,7 +178,7 @@ export const AiMultiFileTab = ({
 
   return (
     <div className="space-y-3 animate-fade-in">
-      <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-3 text-xs leading-relaxed text-text-muted">
+      <div className="rounded-[6px] border border-border bg-raised p-3 text-xs leading-relaxed text-text-muted">
         <div className="flex items-center gap-1.5 font-medium text-text mb-1">
           <i className="ri-git-branch-line text-accent" />
           Safe Multi-File Planning
@@ -192,7 +192,7 @@ export const AiMultiFileTab = ({
           onChange={(e) => setInstruction(e.target.value)}
           placeholder="e.g. Add input validation middleware in backend and connect the API error handling in frontend..."
           rows={4}
-          className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-text placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
+          className="w-full rounded-[6px] border border-border bg-bg p-3 font-sans text-xs text-text placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
         />
 
         <Button
@@ -219,7 +219,7 @@ export const AiMultiFileTab = ({
         <div className="space-y-3 animate-fade-up">
           {/* Context Chips */}
           {Array.isArray(plan.usedContextFiles) && plan.usedContextFiles.length > 0 && (
-            <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-2.5 space-y-1.5">
+            <div className="rounded-[6px] border border-border bg-raised p-2.5 space-y-1.5">
               <span className="font-mono text-xs font-medium text-text-faint block">
                 Context Analyzed ({plan.usedContextFiles.length} files)
               </span>
@@ -229,7 +229,7 @@ export const AiMultiFileTab = ({
                     key={`${cf.fileId}-${cf.path}`}
                     type="button"
                     onClick={() => onJumpToFileLine?.(cf.path, cf.startLine || 1)}
-                    className="rounded-md border border-white/[0.1] bg-bg px-2 py-0.5 font-mono text-xs text-text-secondary hover:border-accent/50 hover:text-text cursor-pointer"
+                    className="rounded-md border border-border bg-bg px-2 py-0.5 font-mono text-xs text-text-secondary hover:border-accent/50 hover:text-text cursor-pointer"
                   >
                     {cf.path}
                     {cf.startLine ? `:L${cf.startLine}-${cf.endLine}` : ''}
@@ -240,7 +240,7 @@ export const AiMultiFileTab = ({
           )}
 
           {/* Plan Summary */}
-          <div className="rounded-[6px] border border-white/[0.1] bg-bg p-3 text-xs space-y-2">
+          <div className="rounded-[6px] border border-border bg-bg p-3 text-xs space-y-2">
             <div className="flex items-center justify-between text-xs font-mono text-text-muted">
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -259,7 +259,7 @@ export const AiMultiFileTab = ({
                 return (
                   <div
                     key={op.id}
-                    className="rounded-[6px] border border-white/[0.1] bg-bg p-2.5 space-y-2 text-xs"
+                    className="rounded-[6px] border border-border bg-bg p-2.5 space-y-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
@@ -353,7 +353,7 @@ export const AiMultiFileTab = ({
                       <button
                         type="button"
                         onClick={() => handleDecision(op.id, 'rejected')}
-                        className="rounded-[6px] border border-white/[0.1] px-2 py-1 font-mono text-xs text-text-muted hover:text-red-300 cursor-pointer"
+                        className="rounded-[6px] border border-border px-2 py-1 font-mono text-xs text-text-muted hover:text-red-300 cursor-pointer"
                       >
                         Reject
                       </button>
@@ -372,7 +372,7 @@ export const AiMultiFileTab = ({
               })}
 
               {/* Batch Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-white/[0.1] bg-white/[0.02] p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-border bg-raised p-2.5">
                 <div className="flex items-center gap-1.5">
                   <Button
                     variant="ghost"

@@ -11,7 +11,7 @@ const SEVERITY_STYLE = {
   High: 'border-orange-500/45 bg-orange-500/15 text-orange-300',
   Medium: 'border-amber-400/40 bg-amber-400/10 text-amber-300',
   Low: 'border-accent/40 bg-accent/10 text-accent',
-  Informational: 'border-border bg-white/[0.06] text-text-secondary',
+  Informational: 'border-border bg-raised text-text-secondary',
 };
 
 export const AiStructuredReviewTab = ({
@@ -126,7 +126,7 @@ export const AiStructuredReviewTab = ({
   return (
     <div className="space-y-3 animate-fade-in">
       {/* Target Scope Selector */}
-      <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-2.5 space-y-2">
+      <div className="rounded-[6px] border border-border bg-raised p-2.5 space-y-2">
         <div className="flex items-center justify-between text-xs">
           <span className="font-mono text-text-secondary flex items-center gap-1.5">
             <i className="ri-shield-keyhole-line text-primary" />
@@ -150,7 +150,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${
               activeScope === 'selection'
                 ? 'border-accent/50 bg-accent/15 text-accent'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
+                : 'border-border bg-raised text-text-muted hover:text-text'
             }`}
           >
             Selection
@@ -164,7 +164,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer ${
               activeScope === 'file'
                 ? 'border-primary/50 bg-primary/15 text-primary'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
+                : 'border-border bg-raised text-text-muted hover:text-text'
             }`}
           >
             Current File
@@ -176,7 +176,7 @@ export const AiStructuredReviewTab = ({
             className={`rounded-[6px] py-1.5 px-1.5 border transition-colors cursor-pointer disabled:opacity-40 ${
               activeScope === 'project'
                 ? 'border-primary/50 bg-primary/15 text-primary'
-                : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
+                : 'border-border bg-raised text-text-muted hover:text-text'
             }`}
           >
             Project-Wide
@@ -209,7 +209,7 @@ export const AiStructuredReviewTab = ({
       {report && (
         <div className="space-y-2.5 animate-fade-up">
           {/* Summary & Meta */}
-          <div className="rounded-[6px] border border-white/[0.1] bg-bg p-3 text-xs space-y-2">
+          <div className="rounded-[6px] border border-border bg-bg p-3 text-xs space-y-2">
             <div className="flex items-center justify-between text-xs font-mono text-text-muted">
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
@@ -237,7 +237,7 @@ export const AiStructuredReviewTab = ({
                     className={`rounded-md border px-1.5 py-0.5 font-mono text-xs cursor-pointer transition-colors ${
                       severityFilter === sev
                         ? 'border-accent/60 bg-accent/15 text-text'
-                        : 'border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-text'
+                        : 'border-border bg-raised text-text-muted hover:text-text'
                     }`}
                   >
                     {sev} ({count})
@@ -257,9 +257,9 @@ export const AiStructuredReviewTab = ({
             groupedByFile.map(([filePath, items]) => (
               <div
                 key={filePath}
-                className="rounded-[6px] border border-white/[0.1] bg-bg overflow-hidden"
+                className="rounded-[6px] border border-border bg-bg overflow-hidden"
               >
-                <div className="flex items-center justify-between border-b border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs">
+                <div className="flex items-center justify-between border-b border-border bg-raised px-3 py-1.5 font-mono text-xs">
                   <span className="truncate text-text" title={filePath}>
                     {filePath}
                   </span>
@@ -268,7 +268,7 @@ export const AiStructuredReviewTab = ({
                   </span>
                 </div>
 
-                <div className="divide-y divide-white/[0.06]">
+                <div className="divide-y divide-border">
                   {items.map((f) => {
                     const isExpanded = expandedIds.has(f.id);
                     const sevClass =
@@ -284,7 +284,7 @@ export const AiStructuredReviewTab = ({
                               >
                                 {f.severity}
                               </span>
-                              <span className="rounded border border-white/[0.08] bg-white/[0.04] px-1.5 py-0.2 font-mono text-xs text-text-muted">
+                              <span className="rounded border border-border bg-raised px-1.5 py-0.2 font-mono text-xs text-text-muted">
                                 {f.category}
                               </span>
                               <button
@@ -306,7 +306,7 @@ export const AiStructuredReviewTab = ({
                           <button
                             type="button"
                             onClick={() => toggleExpand(f.id)}
-                            className="rounded p-1 text-text-muted hover:text-text hover:bg-white/[0.06] cursor-pointer"
+                            className="rounded p-1 text-text-muted hover:text-text hover:bg-raised cursor-pointer"
                             aria-label="Toggle finding details"
                           >
                             <i
@@ -322,7 +322,7 @@ export const AiStructuredReviewTab = ({
                         </p>
 
                         {isExpanded && (
-                          <div className="space-y-2 border-t border-white/[0.06] pt-2 text-xs">
+                          <div className="space-y-2 border-t border-border pt-2 text-xs">
                             {f.technicalExplanation && (
                               <div>
                                 <span className="font-mono text-xs uppercase text-text-faint block">
@@ -369,7 +369,7 @@ export const AiStructuredReviewTab = ({
                           <button
                             type="button"
                             onClick={() => handleDismiss(f.id)}
-                            className="rounded-md border border-white/[0.08] px-2 py-0.5 font-mono text-xs text-text-muted hover:text-text cursor-pointer"
+                            className="rounded-md border border-border px-2 py-0.5 font-mono text-xs text-text-muted hover:text-text cursor-pointer"
                           >
                             Dismiss
                           </button>

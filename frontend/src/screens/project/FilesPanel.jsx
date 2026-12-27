@@ -921,7 +921,7 @@ export const FilesPanel = ({
             className="flex shrink-0 bg-surface flex-col overflow-hidden"
           >
         {/* Files Header & Add Button */}
-        <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] px-3.5">
+        <div className="flex h-10 shrink-0 items-center justify-between border-b border-border px-3.5">
           <span className="text-xs font-mono font-medium text-text-muted font-medium flex items-center gap-1.5">
             <i className="ri-folder-open-line text-xs text-primary" />
             Explorer ({files.length})
@@ -934,7 +934,7 @@ export const FilesPanel = ({
               setNewFilePath('');
               setIsNewFileModalOpen(true);
             }}
-            className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-text hover:border-primary/40 transition-all focus-ring"
+            className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-border bg-raised text-text-muted hover:text-text hover:border-primary/40 transition-all focus-ring"
             title="Create new file"
             aria-label="Create new file"
           >
@@ -946,9 +946,9 @@ export const FilesPanel = ({
         <div className="flex-1 overflow-y-auto py-1.5">
           {loading ? (
             <div className="space-y-1.5 p-2.5">
-              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
-              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
-              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-raised skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-raised skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-raised skeleton-shimmer" />
             </div>
           ) : files.length > 0 ? (
             <ul className="space-y-0.5 px-2" role="list">
@@ -964,8 +964,8 @@ export const FilesPanel = ({
                     onClick={() => openFileTab(file._id)}
                     className={`group relative flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-xs font-mono transition-colors duration-150 cursor-pointer ${
                       isActive
-                        ? 'bg-white/[0.08] text-text font-medium border border-primary/30'
-                        : 'text-text-muted hover:bg-white/[0.04] hover:text-text border border-transparent'
+                        ? 'bg-raised text-text font-medium border border-primary/30'
+                        : 'text-text-muted hover:bg-raised hover:text-text border border-transparent'
                     }`}
                   >
                     {/* Active Bar indicator */}
@@ -1065,7 +1065,7 @@ export const FilesPanel = ({
             aria-orientation="vertical"
             aria-label="Resize file explorer"
             onMouseDown={handleStartExplorerResize}
-            className="w-1 shrink-0 cursor-col-resize bg-white/[0.06] hover:bg-primary/60 active:bg-primary transition-colors"
+            className="w-1 shrink-0 cursor-col-resize bg-raised hover:bg-primary/60 active:bg-primary transition-colors"
             title="Drag to resize file explorer"
           />
         </>

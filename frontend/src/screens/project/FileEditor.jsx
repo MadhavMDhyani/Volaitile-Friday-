@@ -646,7 +646,7 @@ export const FileEditor = ({
         />
 
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-text-faint bg-bg">
-          <div className="flex h-16 w-16 items-center justify-center rounded-[10px] border border-white/[0.1] bg-surface text-primary/70 mb-4">
+          <div className="flex h-16 w-16 items-center justify-center rounded-[10px] border border-border bg-surface text-primary/70 mb-4">
             <i className="ri-code-box-line text-3xl" />
           </div>
           <p className="text-sm font-medium text-text">Volaitile Friday IDE</p>
@@ -787,7 +787,7 @@ export const FileEditor = ({
 
         {/* Desktop Split Friday AI Assistant Panel */}
         {isAiAssistantOpen && (
-          <div className="w-[360px] xl:w-[420px] shrink-0 h-full border-l border-white/[0.1] bg-surface z-20">
+          <div className="w-[360px] xl:w-[420px] shrink-0 h-full border-l border-border bg-surface z-20">
             <AiCodeAssistant
               isOpen={isAiAssistantOpen}
               onClose={() => setIsAiAssistantOpen(false)}

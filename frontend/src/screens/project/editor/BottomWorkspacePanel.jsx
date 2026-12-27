@@ -12,18 +12,18 @@ export const BottomWorkspacePanel = ({
 
   return (
     <section
-      className="flex h-44 shrink-0 flex-col border-t border-white/[0.08] bg-bg select-none"
+      className="flex h-44 shrink-0 flex-col border-t border-border bg-bg select-none"
       aria-label="Workspace problems and console"
     >
       {/* Header Tabs */}
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-white/[0.08] bg-surface px-3 text-xs font-mono">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-border bg-surface px-3 text-xs font-mono">
         <div className="flex items-center gap-1">
           <button
             type="button"
             onClick={() => onChangeTab?.('problems')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
               activeTab === 'problems'
-                ? 'bg-white/[0.08] text-text'
+                ? 'bg-raised text-text'
                 : 'text-text-muted hover:text-text'
             }`}
           >
@@ -32,7 +32,7 @@ export const BottomWorkspacePanel = ({
               className={`rounded-full px-1.5 py-0.2 text-xs tabular-nums ${
                 problems.length > 0
                   ? 'bg-red-500/20 text-red-300'
-                  : 'bg-white/[0.06] text-text-muted'
+                  : 'bg-raised text-text-muted'
               }`}
             >
               {problems.length}
@@ -44,12 +44,12 @@ export const BottomWorkspacePanel = ({
             onClick={() => onChangeTab?.('console')}
             className={`flex items-center gap-1.5 rounded-md px-2.5 py-1 transition-colors cursor-pointer ${
               activeTab === 'console'
-                ? 'bg-white/[0.08] text-text'
+                ? 'bg-raised text-text'
                 : 'text-text-muted hover:text-text'
             }`}
           >
             <span>Workspace Log</span>
-            <span className="rounded-full bg-white/[0.06] px-1.5 py-0.2 text-xs text-text-muted tabular-nums">
+            <span className="rounded-full bg-raised px-1.5 py-0.2 text-xs text-text-muted tabular-nums">
               {logs.length}
             </span>
           </button>
@@ -60,7 +60,7 @@ export const BottomWorkspacePanel = ({
             <button
               type="button"
               onClick={onClearLogs}
-              className="rounded px-2 py-0.5 text-xs text-text-muted hover:bg-white/[0.06] hover:text-text transition-colors cursor-pointer"
+              className="rounded px-2 py-0.5 text-xs text-text-muted hover:bg-raised hover:text-text transition-colors cursor-pointer"
             >
               Clear
             </button>
@@ -68,7 +68,7 @@ export const BottomWorkspacePanel = ({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-5 w-5 items-center justify-center rounded text-text-muted hover:bg-white/[0.08] hover:text-text transition-colors focus-ring cursor-pointer"
+            className="flex h-5 w-5 items-center justify-center rounded text-text-muted hover:bg-raised hover:text-text transition-colors focus-ring cursor-pointer"
             title="Close Panel"
             aria-label="Close bottom panel"
           >
@@ -91,7 +91,7 @@ export const BottomWorkspacePanel = ({
                   <button
                     type="button"
                     onClick={() => onJumpToLine?.(p.lineNumber, p.column)}
-                    className="flex w-full items-center justify-between gap-3 rounded-[6px] px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-[6px] px-2.5 py-1.5 text-left hover:bg-raised transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <i

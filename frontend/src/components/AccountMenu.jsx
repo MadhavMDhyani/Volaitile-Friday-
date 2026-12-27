@@ -89,18 +89,20 @@ export const AccountMenu = () => {
 
               <div className="my-1 border-t border-border" />
 
-              <button
-                type="button"
-                onClick={() => {
-                  setIsOpen(false);
-                  setIsPasswordModalOpen(true);
-                }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-raised hover:text-text focus-ring"
-                role="menuitem"
-              >
-                <i className="ri-lock-password-line text-sm" />
-                <span>Change password</span>
-              </button>
+              {user?.hasPassword !== false && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setIsPasswordModalOpen(true);
+                  }}
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-raised hover:text-text focus-ring"
+                  role="menuitem"
+                >
+                  <i className="ri-lock-password-line text-sm" />
+                  <span>Change password</span>
+                </button>
+              )}
 
               <button
                 type="button"

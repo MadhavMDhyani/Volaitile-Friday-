@@ -12,6 +12,7 @@ const Home = lazy(() => import('../screens/Home'));
 const Dashboard = lazy(() => import('../screens/Dashboard'));
 const Login = lazy(() => import('../screens/Login'));
 const Register = lazy(() => import('../screens/Register'));
+const OAuthCallback = lazy(() => import('../screens/OAuthCallback'));
 const Project = lazy(() => import('../screens/project'));
 const Landing = lazy(() => import('../screens/Landing'));
 
@@ -24,6 +25,7 @@ const PUBLIC_LIGHT_ROUTES = new Set([
   '/faq',
   '/login',
   '/register',
+  '/oauth/callback',
 ]);
 
 const ThemeController = () => {
@@ -172,6 +174,7 @@ export const AppRoutes = () => {
                 </GuestRoute>
               }
             />
+            <Route path="/oauth/callback" element={<OAuthCallback />} />
             <Route
               path="/project/:projectId"
               element={

@@ -2,7 +2,20 @@ import { useState, useRef, useEffect } from 'react';
 import Button from '../../../components/Button';
 import CollaboratorsPresence from './CollaboratorsPresence';
 import { getLanguageDisplayName } from '../../../utils/editorLanguage';
+import { LIVE_TEMPLATE_GROUPS } from '../../../utils/javaSnippets';
 import { formatShortcut } from '../../../utils/platform';
+
+const SHORTCUT_REFERENCE = [
+  { keys: 'Ctrl+Alt+L', desc: 'Format code (Prettier)' },
+  { keys: 'Ctrl+D', desc: 'Duplicate line or selection' },
+  { keys: 'Tab / Enter', desc: 'Expand template or Emmet' },
+  { keys: 'Ctrl+.', desc: 'Quick fix (Fix with Friday AI)' },
+  { keys: 'Ctrl+/', desc: 'Toggle line comment' },
+  { keys: 'Ctrl+F / H', desc: 'Find / Find and replace' },
+  { keys: 'Ctrl+S', desc: 'Save active file' },
+  { keys: 'Ctrl+Shift+P', desc: 'Command palette' },
+  { keys: 'Ctrl+I', desc: 'Toggle Friday AI' },
+];
 
 export const EditorToolbar = ({
   projectName,
@@ -31,18 +44,23 @@ export const EditorToolbar = ({
   onUpdateSettings,
 }) => {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState(false);
   const settingsRef = useRef(null);
+  const shortcutsRef = useRef(null);
 
   useEffect(() => {
-    if (!isSettingsOpen) return;
+    if (!isSettingsOpen && !isShortcutsOpen) return;
     const handleOutside = (e) => {
-      if (settingsRef.current && !settingsRef.current.contains(e.target)) {
+      if (isSettingsOpen && settingsRef.current && !settingsRef.current.contains(e.target)) {
         setIsSettingsOpen(false);
+      }
+      if (isShortcutsOpen && shortcutsRef.current && !shortcutsRef.current.contains(e.target)) {
+        setIsShortcutsOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [isSettingsOpen]);
+  }, [isSettingsOpen, isShortcutsOpen]);
 
   const renderStatus = () => {
     switch (saveStatus) {
@@ -174,11 +192,99 @@ export const EditorToolbar = ({
           size="xs"
           onClick={onFormat}
           icon={<i className="ri-magic-line text-xs" />}
-          title={`Format Document (${formatShortcut('Alt+Shift+F')})`}
+          title={`Format Document (${formatShortcut('Ctrl+Alt+L')})`}
           aria-label="Format document"
         >
           <span>Format</span>
         </Button>
+
+        {/* Shortcuts & Live Templates Popover */}
+        <div className="relative" ref={shortcutsRef}>
+          <Button
+            variant={isShortcutsOpen ? 'secondary' : 'ghost'}
+            size="xs"
+            onClick={() => {
+              setIsSettingsOpen(false);
+              setIsShortcutsOpen((prev) => !prev);
+            }}
+            icon={<i className="ri-keyboard-box-line text-xs" />}
+            title="Editor Shortcuts & Live Templates"
+            aria-label="Shortcuts"
+            aria-expanded={isShortcutsOpen}
+          >
+            <span>Shortcuts</span>
+          </Button>
+
+          {isShortcutsOpen && (
+            <div className="absolute right-0 top-9 z-50 w-80 max-h-[70vh] overflow-y-auto rounded-[10px] border border-border bg-surface p-3.5 animate-scale-in text-xs">
+              <div className="mb-2.5 flex items-center justify-between border-b border-border pb-2">
+                <span className="font-mono text-xs font-medium text-text">
+                  Shortcuts &amp; Templates
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsShortcutsOpen(false)}
+                  className="text-muted hover:text-text rounded p-0.5 focus-ring"
+                  aria-label="Close shortcuts"
+                >
+                  <i className="ri-close-line text-sm" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                <div>
+                  <div className="mb-1.5 font-mono text-xs font-medium text-primary">
+                    Keyboard Shortcuts
+                  </div>
+                  <ul className="space-y-1">
+                    {SHORTCUT_REFERENCE.map((item) => (
+                      <li
+                        key={item.keys}
+                        className="flex items-center justify-between gap-2 text-xs text-muted"
+                      >
+                        <span>{item.desc}</span>
+                        <kbd className="shrink-0 rounded-[4px] border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-text">
+                          {formatShortcut(item.keys)}
+                        </kbd>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                {LIVE_TEMPLATE_GROUPS.map((group) => (
+                  <div key={group.language} className="border-t border-border pt-2.5">
+                    <div className="mb-1.5 font-mono text-xs font-medium text-primary">
+                      {group.language} Live Templates
+                    </div>
+                    <ul className="space-y-1">
+                      {group.items.map((tpl) => (
+                        <li
+                          key={`${group.language}-${tpl.trigger}`}
+                          className="flex items-center justify-between gap-2 text-xs"
+                        >
+                          <code className="shrink-0 rounded-[4px] border border-border bg-raised px-1.5 py-0.5 font-mono text-xs text-text">
+                            {tpl.trigger}
+                          </code>
+                          <span className="truncate font-mono text-xs text-muted" title={tpl.detail}>
+                            {tpl.detail}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+
+                <div className="border-t border-border pt-2.5 text-xs text-muted">
+                  <span className="font-mono text-text">Emmet:</span> HTML, CSS, and JSX abbreviations expand with{' '}
+                  <kbd className="rounded-[4px] border border-border bg-raised px-1 py-0.5 font-mono text-xs text-text">
+                    Tab
+                  </kbd>
+                  .
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
 
         {/* Command Palette */}
         <Button
@@ -293,6 +399,8 @@ export const EditorToolbar = ({
                   { key: 'minimap', label: 'Minimap' },
                   { key: 'lineNumbers', label: 'Line Numbers' },
                   { key: 'renderWhitespace', label: 'Show Whitespace' },
+                  { key: 'formatOnType', label: 'Format on Type' },
+                  { key: 'inlineErrors', label: 'Inline Errors' },
                 ].map(({ key, label }) => (
                   <label
                     key={key}

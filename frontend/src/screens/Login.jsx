@@ -1,16 +1,22 @@
 import { useState, useContext } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import axios from '../config/axios';
 import { UserContext } from '../context/user.context';
 import getErrorMessage from '../utils/getErrorMessage';
+import { getOAuthErrorMessage } from '../utils/oauth';
 import Button from '../components/Button';
 import Logo from '../components/Logo';
+import OAuthButtons from '../components/OAuthButtons';
 
 export const Login = () => {
+  const [searchParams] = useSearchParams();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState(() => {
+    const oauthErr = searchParams.get('error');
+    return oauthErr ? getOAuthErrorMessage(oauthErr) : '';
+  });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const navigate = useNavigate();
@@ -171,6 +177,10 @@ export const Login = () => {
                 </Button>
               </div>
             </form>
+
+            <div className="mt-4">
+              <OAuthButtons onError={setErrorMessage} disabled={isSubmitting} />
+            </div>
 
             <div className="mt-6 border-t border-border pt-4 text-center text-sm text-muted">
               Don&apos;t have an account?{' '}

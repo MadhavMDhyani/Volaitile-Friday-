@@ -5,6 +5,7 @@ import axios from '../config/axios';
 import getErrorMessage from '../utils/getErrorMessage';
 import Button from '../components/Button';
 import Logo from '../components/Logo';
+import OAuthButtons from '../components/OAuthButtons';
 
 export const Register = () => {
   const [email, setEmail] = useState('');
@@ -207,6 +208,10 @@ export const Register = () => {
                 </Button>
               </div>
             </form>
+
+            <div className="mt-4">
+              <OAuthButtons onError={setErrorMessage} disabled={isSubmitting} />
+            </div>
 
             <div className="mt-6 border-t border-border pt-4 text-center text-sm text-muted">
               Already have an account?{' '}

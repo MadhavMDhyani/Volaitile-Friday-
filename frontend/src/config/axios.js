@@ -33,7 +33,9 @@ axiosInstance.interceptors.response.use(
   (error) => {
     const requestUrl = error.config?.url || '';
     const isAuthEndpoint =
-      requestUrl.includes('/users/login') || requestUrl.includes('/users/register');
+      requestUrl.includes('/users/login') ||
+      requestUrl.includes('/users/register') ||
+      requestUrl.includes('/users/oauth/exchange');
 
     if (error.response?.status === 401 && !isAuthEndpoint) {
       localStorage.removeItem('token');

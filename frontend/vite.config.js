@@ -10,6 +10,9 @@ export default defineConfig({
       'monaco-editor/esm/vs/editor/editor.api.js': 'monaco-editor/editor/editor.api.js',
     },
   },
+  optimizeDeps: {
+    exclude: ['prettier-plugin-java', 'web-tree-sitter'],
+  },
   build: {
     rollupOptions: {
       output: {

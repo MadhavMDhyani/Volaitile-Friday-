@@ -289,6 +289,7 @@ export const AiCodeAssistant = ({
               : m
           )
         );
+        return finalPayload;
       } catch (err) {
         if (controller.signal.aborted || err?.name === 'AbortError') {
           setChatMessages((prev) =>
@@ -342,6 +343,36 @@ export const AiCodeAssistant = ({
     });
   };
 
+  const buildProposedFixForDiff = useCallback(
+    (aiText, targetRange) => {
+      const extracted = extractFirstCodeBlock(aiText);
+      if (!extracted) return null;
+
+      const fileLines = String(draftContent || '').split('\n');
+      const extractedLines = extracted.split('\n');
+
+      const looksLikeWholeFile =
+        (targetRange?.snippetStartLine === 1 &&
+          targetRange?.snippetEndLine >= fileLines.length) ||
+        extractedLines.length >= Math.max(8, Math.floor(fileLines.length * 0.65)) ||
+        (/\b(class|interface|enum)\s+\w+/.test(extracted) && fileLines.length > 0 && /\b(class|interface|enum)\s+\w+/.test(draftContent));
+
+      if (looksLikeWholeFile || !targetRange?.snippetStartLine || !draftContent) {
+        return extracted;
+      }
+
+      const startIdx = Math.max(0, targetRange.snippetStartLine - 1);
+      const deleteCount = Math.max(
+        1,
+        (targetRange.snippetEndLine || targetRange.snippetStartLine) - startIdx
+      );
+      const nextLines = [...fileLines];
+      nextLines.splice(startIdx, deleteCount, ...extractedLines);
+      return nextLines.join('\n');
+    },
+    [draftContent]
+  );
+
   // React to context-menu / status-bar Friday AI triggers from Monaco
   useEffect(() => {
     if (!externalAction || externalAction.id === lastActionIdRef.current) return;
@@ -365,19 +396,43 @@ export const AiCodeAssistant = ({
         const labelMap = {
           explain: `Explain this ${language} code (${activeFile?.name || 'selection'})`,
           refactor: `Refactor this ${language} code cleanly (${activeFile?.name || 'selection'})`,
-          debug: `Find bugs and debug this ${language} code (${activeFile?.name || 'selection'})`,
+          debug: externalAction.errorMessage
+            ? `Fix the error on line ${externalAction.lineNumber || 1} in ${
+                activeFile?.name || 'this file'
+              }: ${externalAction.errorMessage}`
+            : `Find bugs and debug this ${language} code (${activeFile?.name || 'selection'})`,
           'unit-tests': `Generate unit tests for this ${language} code (${activeFile?.name || 'selection'})`,
         };
-        runChatStream({
+        const streamPromise = runChatStream({
           userText: labelMap[externalAction.mode],
           action: externalAction.mode,
           explicitCode: code,
         });
+        if (externalAction.autoDiff && onRequestReplaceFile) {
+          streamPromise.then((res) => {
+            if (!res?.text) return;
+            const proposed = buildProposedFixForDiff(res.text, {
+              snippetStartLine: externalAction.snippetStartLine,
+              snippetEndLine: externalAction.snippetEndLine,
+            });
+            if (proposed && proposed !== draftContent) {
+              onRequestReplaceFile(proposed);
+            }
+          });
+        }
       }
     }, 0);
 
     return () => clearTimeout(timer);
-  }, [activeFile?.name, externalAction, language, runChatStream]);
+  }, [
+    activeFile?.name,
+    buildProposedFixForDiff,
+    draftContent,
+    externalAction,
+    language,
+    onRequestReplaceFile,
+    runChatStream,
+  ]);
 
   // Handle Streamed Code Generation in Generate Tab
   const handleGenerate = async (e) => {

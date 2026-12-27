@@ -166,23 +166,23 @@ export const Dashboard = () => {
   const userGreeting = user?.name || (user?.email ? user.email.split('@')[0] : 'Developer');
 
   return (
-    <div className="min-h-screen bg-transparent text-white flex flex-col font-sans selection:bg-primary selection:text-[#070707]">
+    <div className="min-h-screen bg-bg text-text flex flex-col font-sans selection:bg-highlight selection:text-highlight-fg">
       {/* Top Navigation Header */}
-      <header className="sticky top-0 z-30 border-b border-glass-border bg-[#070707]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6 min-w-0">
             <Logo size="md" to="/dashboard" />
             <nav className="flex items-center gap-4 text-xs font-medium" aria-label="Main Navigation">
               <Link
                 to="/dashboard"
-                className="text-glow border-b-2 border-glow pb-0.5 transition-colors"
+                className="text-primary border-b-2 border-primary pb-0.5 transition-colors"
                 aria-current="page"
               >
                 Dashboard
               </Link>
               <Link
                 to="/"
-                className="text-text-muted hover:text-white transition-colors"
+                className="text-muted hover:text-text transition-colors"
               >
                 Projects
               </Link>
@@ -199,14 +199,14 @@ export const Dashboard = () => {
       {/* Main Container */}
       <main className="mx-auto flex-1 w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8 space-y-8">
         {/* Welcome Banner & Actions */}
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-glass-border pb-6">
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-6">
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-white">
+              <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-text">
                 Welcome back, {userGreeting}
               </h1>
             </div>
-            <p className="mt-1 text-xs sm:text-sm text-text-muted">
+            <p className="mt-1 text-xs sm:text-sm text-muted">
               Workspace overview, code intelligence metrics, and live collaborator activity.
             </p>
           </div>
@@ -249,17 +249,17 @@ export const Dashboard = () => {
           <section className="lg:col-span-2 space-y-4" aria-label="Projects grid">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-base font-semibold tracking-tight text-white">
+                <h2 className="text-base font-medium tracking-tight text-text">
                   Your Workspaces
                 </h2>
-                <p className="text-[11px] text-[rgba(255,255,255,0.35)]">
+                <p className="text-xs text-muted">
                   Select a project to start coding, editing files, or chatting.
                 </p>
               </div>
 
               <Link
                 to="/"
-                className="text-xs text-[rgba(255,255,255,0.55)] hover:text-white flex items-center gap-1 transition-colors font-mono"
+                className="text-xs text-muted hover:text-text flex items-center gap-1 transition-colors font-mono"
               >
                 <span>View all</span>
                 <i className="ri-arrow-right-line text-xs" />
@@ -302,7 +302,7 @@ export const Dashboard = () => {
           <div>
             <label
               htmlFor="dashboard-project-name"
-              className="block text-xs font-medium text-[rgba(255,255,255,0.55)] mb-1.5"
+              className="block text-xs font-medium text-muted mb-1.5"
             >
               Project Name <span className="text-primary">*</span>
             </label>
@@ -316,21 +316,21 @@ export const Dashboard = () => {
                 setCreateError('');
               }}
               placeholder="e.g. backend-microservice, my-awesome-app"
-              className="w-full tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted focus-ring transition-colors font-mono"
+              className="w-full tile-input px-3.5 py-2.5 text-xs text-text placeholder:text-muted focus-ring transition-colors font-mono"
               maxLength={50}
               autoFocus
               disabled={isCreating}
             />
             {createError ? (
-              <p className="mt-1.5 text-xs text-primary font-medium">{createError}</p>
+              <p className="mt-1.5 text-xs text-danger font-medium">{createError}</p>
             ) : (
-              <p className="mt-1.5 text-[11px] text-[rgba(255,255,255,0.35)]">
+              <p className="mt-1.5 text-xs text-muted">
                 Names must be unique to your account. Standard seed files will be created automatically.
               </p>
             )}
           </div>
 
-          <div className="flex justify-end gap-2.5 pt-3 border-t border-white/10">
+          <div className="flex justify-end gap-2.5 pt-3 border-t border-border">
             <Button
               variant="secondary"
               size="sm"

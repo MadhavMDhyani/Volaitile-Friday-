@@ -101,10 +101,10 @@ const CodeFenceBlock = ({
   const lines = code.split('\n');
 
   return (
-    <div className="my-2.5 rounded-xl border border-white/[0.1] bg-[#070707]/95 text-xs font-mono overflow-hidden shadow-tile">
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-white/[0.08] bg-white/[0.03] px-3 py-1.5 text-[10px] text-text-muted">
-        <span className="uppercase text-primary font-semibold tracking-wide">
-          {lang || 'CODE'}
+    <div className="my-2.5 rounded-[10px] border border-border bg-deep text-xs font-mono overflow-hidden">
+      <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-border bg-surface px-3 py-1.5 text-xs text-muted">
+        <span className="text-primary font-medium tracking-wide">
+          {lang || 'code'}
         </span>
 
         <div className="flex items-center gap-1">
@@ -112,7 +112,7 @@ const CodeFenceBlock = ({
             <button
               type="button"
               onClick={() => onInsertCode(code)}
-              className="rounded px-1.5 py-0.5 text-text-secondary hover:bg-white/[0.08] hover:text-primary transition-colors cursor-pointer"
+              className="rounded-[4px] px-1.5 py-0.5 text-text hover:bg-raised hover:text-primary transition-colors cursor-pointer"
               title="Insert at cursor in Monaco"
             >
               Insert
@@ -122,7 +122,7 @@ const CodeFenceBlock = ({
             <button
               type="button"
               onClick={() => onReplaceSelection(code)}
-              className="rounded px-1.5 py-0.5 text-text-secondary hover:bg-white/[0.08] hover:text-accent transition-colors cursor-pointer"
+              className="rounded-[4px] px-1.5 py-0.5 text-text hover:bg-raised hover:text-primary transition-colors cursor-pointer"
               title="Replace active selection in Monaco"
             >
               Replace
@@ -132,7 +132,7 @@ const CodeFenceBlock = ({
             <button
               type="button"
               onClick={() => onPreviewDiff(code)}
-              className="rounded px-1.5 py-0.5 text-text-secondary hover:bg-white/[0.08] hover:text-white transition-colors cursor-pointer"
+              className="rounded-[4px] px-1.5 py-0.5 text-text hover:bg-raised transition-colors cursor-pointer"
               title="Open Monaco diff preview"
             >
               Diff
@@ -141,16 +141,16 @@ const CodeFenceBlock = ({
           <button
             type="button"
             onClick={handleCopy}
-            className="text-text-muted hover:text-white flex items-center gap-1 focus-ring rounded px-1.5 py-0.5 transition-colors cursor-pointer"
+            className="text-muted hover:text-text flex items-center gap-1 focus-ring rounded-[4px] px-1.5 py-0.5 transition-colors cursor-pointer"
             title="Copy code"
             aria-label="Copy code block"
           >
-            <i className={copied ? 'ri-check-line text-primary text-xs' : 'ri-file-copy-line text-xs'} />
+            <i className={copied ? 'ri-check-line text-success text-xs' : 'ri-file-copy-line text-xs'} />
             <span>{copied ? 'Copied' : 'Copy'}</span>
           </button>
         </div>
       </div>
-      <pre className="p-3 overflow-x-auto text-white leading-relaxed text-[11px]">
+      <pre className="p-3 overflow-x-auto text-text leading-relaxed text-xs">
         <code>{lines.map((line, i) => highlightCodeLine(line, i))}</code>
       </pre>
     </div>

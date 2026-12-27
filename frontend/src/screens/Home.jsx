@@ -144,22 +144,22 @@ export const Home = () => {
   };
 
   return (
-    <div className="min-h-screen bg-transparent text-white flex flex-col font-sans selection:bg-primary selection:text-[#070707]">
+    <div className="min-h-screen bg-bg text-text flex flex-col font-sans selection:bg-highlight selection:text-highlight-fg">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-glass-border bg-[#070707]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-border bg-surface">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-6 min-w-0">
             <Logo size="md" to="/dashboard" />
             <nav className="flex items-center gap-4 text-xs font-medium" aria-label="Main Navigation">
               <Link
                 to="/dashboard"
-                className="text-text-muted hover:text-white transition-colors"
+                className="text-muted hover:text-text transition-colors"
               >
                 Dashboard
               </Link>
               <Link
                 to="/"
-                className="text-glow border-b-2 border-glow pb-0.5 transition-colors"
+                className="text-primary border-b-2 border-primary pb-0.5 transition-colors"
                 aria-current="page"
               >
                 Projects
@@ -175,12 +175,12 @@ export const Home = () => {
       {/* Main Container */}
       <main className="mx-auto flex-1 w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         {/* Title & Actions Bar */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-glass-border pb-5">
+        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between border-b border-border pb-5">
           <div>
-            <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl font-medium tracking-tight text-text">
               Projects
             </h1>
-            <p className="mt-1 text-xs sm:text-sm text-text-muted">
+            <p className="mt-1 text-xs sm:text-sm text-muted">
               Cloud developer workspaces with collaborative editing and Friday AI.
             </p>
           </div>
@@ -202,20 +202,20 @@ export const Home = () => {
         {/* Filters and Controls */}
         <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative flex-1 max-w-md">
-            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[rgba(255,255,255,0.35)]" />
+            <i className="ri-search-line absolute left-3 top-1/2 -translate-y-1/2 text-sm text-muted" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search projects..."
-              className="w-full tile-input pl-9 pr-8 py-2 text-xs text-white placeholder:text-text-muted focus-ring transition-colors"
+              className="w-full tile-input pl-9 pr-8 py-2 text-xs text-text placeholder:text-muted focus-ring transition-colors"
               aria-label="Search projects by name"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[rgba(255,255,255,0.35)] hover:text-white p-0.5"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted hover:text-text p-0.5"
                 aria-label="Clear search"
               >
                 <i className="ri-close-line text-xs" />
@@ -224,22 +224,22 @@ export const Home = () => {
           </div>
 
           <div className="flex items-center gap-2 self-end sm:self-auto">
-            <span className="text-xs text-[rgba(255,255,255,0.35)]">Sort:</span>
+            <span className="text-xs text-muted">Sort:</span>
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value)}
-              className="tile-input px-3 py-2 text-xs text-white focus-ring cursor-pointer"
+              className="tile-input px-3 py-2 text-xs text-text focus-ring cursor-pointer"
               aria-label="Sort projects"
             >
-              <option value="newest" className="bg-[#070707]">Newest first</option>
-              <option value="name" className="bg-[#070707]">Name (A-Z)</option>
+              <option value="newest" className="bg-surface text-text">Newest first</option>
+              <option value="name" className="bg-surface text-text">Name (A-Z)</option>
             </select>
           </div>
         </div>
 
         {/* Fetch Error Display */}
         {fetchError && (
-          <div className="mb-6 flex items-center justify-between rounded-xl border border-accent/25 bg-primary-tint/40 p-3 text-xs text-primary">
+          <div className="mb-6 flex items-center justify-between rounded-[10px] border border-danger-border bg-danger-bg p-3 text-xs text-danger">
             <span>{fetchError}</span>
             <Button variant="secondary" size="xs" onClick={fetchProjects}>
               Retry
@@ -268,7 +268,7 @@ export const Home = () => {
                     animationDelay: `${Math.min(index, 8) * 40}ms`,
                     animationFillMode: 'both',
                   }}
-                  className={`group relative flex flex-col justify-between rounded-2xl tile p-5 cursor-pointer transition-all duration-180 ease-out hover:border-white/25 hover:shadow-[0_24px_48px_-12px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.45)] animate-fade-up ${
+                  className={`group relative flex flex-col justify-between rounded-[10px] tile p-5 cursor-pointer transition-colors duration-150 animate-fade-up ${
                     isRemoving ? 'opacity-0 scale-95 transition-all duration-150' : ''
                   }`}
                   role="button"
@@ -283,26 +283,26 @@ export const Home = () => {
                   <div>
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex items-center gap-2 max-w-[80%]">
-                        <i className="ri-folder-line text-[rgba(255,255,255,0.55)] text-base group-hover:text-primary transition-colors" />
-                        <h2 className="font-semibold text-sm tracking-tight text-white truncate font-mono">
+                        <i className="ri-folder-line text-muted text-base group-hover:text-primary transition-colors" />
+                        <h2 className="font-medium text-sm tracking-tight text-text truncate font-mono">
                           {proj.name}
                         </h2>
                       </div>
 
                       {isProjOwner && (
-                        <span className="inline-flex items-center rounded-full border border-white/15 bg-white/[0.06] px-2 py-0.5 text-[10px] font-mono text-[rgba(255,255,255,0.55)]">
+                        <span className="inline-flex items-center rounded-full border border-border bg-raised px-2 py-0.5 text-xs font-mono text-muted">
                           Owner
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-4 flex items-center gap-4 text-xs text-[rgba(255,255,255,0.35)]">
+                    <div className="mt-4 flex items-center gap-4 text-xs text-muted">
                       <span className="flex items-center gap-1.5">
                         <i className="ri-group-line text-xs" />
                         <span>{proj.users?.length || 1} member{proj.users?.length !== 1 ? 's' : ''}</span>
                       </span>
                       {proj.createdAt && (
-                        <span className="font-mono text-[11px]">
+                        <span className="font-mono text-xs">
                           {new Date(proj.createdAt).toLocaleDateString([], {
                             month: 'short',
                             day: 'numeric',
@@ -314,10 +314,10 @@ export const Home = () => {
                   </div>
 
                   {/* Card Footer */}
-                  <div className="mt-5 flex items-center justify-between border-t border-white/10 pt-3 text-xs">
-                    <span className="inline-flex items-center gap-1 text-[rgba(255,255,255,0.55)] group-hover:text-white transition-colors">
+                  <div className="mt-5 flex items-center justify-between border-t border-border pt-3 text-xs">
+                    <span className="inline-flex items-center gap-1 text-muted group-hover:text-text transition-colors">
                       Open workspace
-                      <i className="ri-arrow-right-line text-xs transition-transform duration-150 group-hover:translate-x-0.5" />
+                      <i className="ri-arrow-right-line text-xs" />
                     </span>
 
                     {isProjOwner && (
@@ -327,7 +327,7 @@ export const Home = () => {
                           e.stopPropagation();
                           setDeletingProjectId(proj._id);
                         }}
-                        className="text-[rgba(255,255,255,0.35)] hover:text-primary p-1 rounded-md hover:bg-white/10 focus-ring transition-colors"
+                        className="text-muted hover:text-danger p-1 rounded-[6px] hover:bg-raised focus-ring transition-colors"
                         title="Delete project"
                         aria-label={`Delete project ${proj.name}`}
                       >
@@ -340,14 +340,14 @@ export const Home = () => {
             })}
           </div>
         ) : (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-white/15 tile py-16 px-4 text-center">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl tile text-[rgba(255,255,255,0.55)] mb-4">
-              <i className="ri-folder-add-line text-2xl text-primary" />
+          <div className="flex flex-col items-center justify-center rounded-[10px] border border-dashed border-border bg-surface py-16 px-4 text-center">
+            <div className="flex h-14 w-14 items-center justify-center rounded-[10px] border border-border bg-raised text-primary mb-4">
+              <i className="ri-folder-add-line text-2xl" />
             </div>
-            <h3 className="text-sm font-semibold text-white">
+            <h3 className="text-sm font-medium text-text">
               {searchQuery ? 'No matching projects' : 'No projects yet'}
             </h3>
-            <p className="mt-1 text-xs text-[rgba(255,255,255,0.55)] max-w-sm">
+            <p className="mt-1 text-xs text-muted max-w-sm">
               {searchQuery
                 ? `No projects matched "${searchQuery}". Try a different search query.`
                 : 'Get started by creating your first project workspace with automatic seed files.'}
@@ -378,13 +378,13 @@ export const Home = () => {
       >
         <form onSubmit={handleCreateProject} className="space-y-4">
           {createError && (
-            <div className="rounded-lg border border-accent/25 bg-primary-tint/40 p-2.5 text-xs text-primary">
+            <div className="rounded-[6px] border border-danger-border bg-danger-bg p-2.5 text-xs text-danger">
               {createError}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-medium text-[rgba(255,255,255,0.55)] mb-1.5" htmlFor="new-proj-name">
+            <label className="block text-xs font-medium text-muted mb-1.5" htmlFor="new-proj-name">
               Project Name
             </label>
             <input
@@ -396,11 +396,11 @@ export const Home = () => {
                 setCreateError('');
               }}
               placeholder="e.g. backend-api or auth-service"
-              className="w-full tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted focus-ring transition-colors font-mono"
+              className="w-full tile-input px-3.5 py-2.5 text-xs text-text placeholder:text-muted focus-ring transition-colors font-mono"
               autoFocus
               required
             />
-            <p className="mt-1.5 text-[11px] text-[rgba(255,255,255,0.35)]">
+            <p className="mt-1.5 text-xs text-muted">
               Starter files (README.md, index.js, package.json) will be seeded automatically.
             </p>
           </div>

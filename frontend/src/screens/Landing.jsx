@@ -67,7 +67,7 @@ export const Landing = () => {
   };
 
   return (
-    <div className="relative min-h-screen w-full bg-transparent text-white selection:bg-primary selection:text-[#070707] overflow-x-hidden flex flex-col justify-between">
+    <div className="relative min-h-screen w-full bg-transparent text-text selection:bg-primary selection:text-primary-fg overflow-x-hidden flex flex-col justify-between">
       {/* Sticky Translucent tile Header with Three-Bars Button */}
       <LandingNav
         isOpen={isSheetOpen}

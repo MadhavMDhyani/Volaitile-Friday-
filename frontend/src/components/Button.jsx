@@ -12,28 +12,24 @@ export const Button = ({
   ...props
 }) => {
   const baseClasses =
-    'relative inline-flex items-center justify-center font-medium select-none rounded-full transition-all duration-150 ease-out focus-ring active:scale-[0.98] disabled:opacity-50 disabled:pointer-events-none disabled:active:scale-100 cursor-pointer';
+    'relative inline-flex items-center justify-center font-medium select-none rounded-[6px] transition-colors duration-150 ease-out focus-ring disabled:opacity-50 disabled:pointer-events-none cursor-pointer';
 
   const variantClasses = {
-    // Primary: solid --primary with dark text (#070707) and faint mint glow on hover
     primary:
-      'bg-primary text-[#070707] border border-primary/50 shadow-[0_2px_12px_rgba(51,188,101,0.25)] hover:shadow-[0_0_22px_rgba(93,255,217,0.45)] hover:border-glow/60',
-    // Secondary: glass style, border turns --accent on hover
+      'bg-primary text-primary-fg border border-primary hover:bg-primary-hover hover:border-primary-hover',
     secondary:
-      'bg-glass-bg text-white border border-glass-border backdrop-blur-md hover:border-accent hover:text-white shadow-[0_1px_0_rgba(0,0,0,0.4)]',
-    // Danger: glass style with accent/alert
+      'bg-surface text-text border border-border hover:border-border-strong hover:bg-raised',
     danger:
-      'bg-glass-bg text-red-400 border border-red-500/30 backdrop-blur-md hover:border-red-400 hover:text-red-300 shadow-[0_1px_0_rgba(0,0,0,0.4)]',
-    // Ghost: transparent, subtle glass hover
+      'bg-danger-bg text-danger border border-danger-border hover:border-danger',
     ghost:
-      'bg-transparent text-text-muted border border-transparent hover:bg-glass-bg hover:text-white hover:border-glass-border',
+      'bg-transparent text-muted border border-transparent hover:bg-raised hover:text-text hover:border-border',
   };
 
   const sizeClasses = {
-    xs: 'px-2 py-1 text-xs gap-1.5',
+    xs: 'px-2.5 py-1 text-xs gap-1.5',
     sm: 'px-3 py-1.5 text-xs gap-1.5',
     md: 'px-4 py-2 text-sm gap-2',
-    lg: 'px-5 py-2.5 text-base gap-2.5',
+    lg: 'px-5 py-2.5 text-base gap-2',
     icon: 'p-2 text-base justify-center',
     'icon-sm': 'p-1.5 text-sm justify-center',
   };
@@ -83,5 +79,3 @@ export const Button = ({
 };
 
 export default Button;
-
-

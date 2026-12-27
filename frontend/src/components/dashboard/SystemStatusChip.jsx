@@ -51,8 +51,8 @@ export const SystemStatusChip = () => {
 
   if (status === 'checking' || status === 'waking') {
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-glass-border bg-glass-bg px-2.5 py-0.5 text-[11px] font-mono text-text-muted">
-        <span className="h-1.5 w-1.5 rounded-full bg-text-muted animate-pulse" />
+      <div className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-2.5 py-0.5 text-xs font-mono text-muted">
+        <span className="h-1.5 w-1.5 rounded-full bg-muted" />
         {status === 'waking' ? 'Waking up...' : 'Checking health...'}
       </div>
     );
@@ -61,11 +61,11 @@ export const SystemStatusChip = () => {
   if (status === 'normal') {
     return (
       <div
-        className="inline-flex items-center gap-1.5 rounded-full border border-primary/40 bg-primary/10 px-2.5 py-0.5 text-[11px] font-mono text-primary shadow-[0_0_10px_rgba(51,188,101,0.2)]"
+        className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-bg px-2.5 py-0.5 text-xs font-mono text-success"
         title="All system components and datastores are healthy"
         aria-label="System status: All systems normal"
       >
-        <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgba(51,188,101,0.7)]" />
+        <span className="h-1.5 w-1.5 rounded-full bg-success" />
         <span className="hidden sm:inline">All systems normal</span>
         <span className="sm:hidden">Normal</span>
       </div>
@@ -74,15 +74,14 @@ export const SystemStatusChip = () => {
 
   return (
     <div
-      className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 px-2.5 py-0.5 text-[11px] font-mono text-accent"
+      className="inline-flex items-center gap-1.5 rounded-full border border-warning-border bg-warning-bg px-2.5 py-0.5 text-xs font-mono text-warning"
       title="System running with degraded dependencies"
       aria-label="System status: Degraded"
     >
-      <span className="h-1.5 w-1.5 rounded-full bg-accent" />
+      <span className="h-1.5 w-1.5 rounded-full bg-warning" />
       Degraded
     </div>
   );
 };
 
 export default SystemStatusChip;
-

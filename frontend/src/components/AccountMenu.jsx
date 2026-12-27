@@ -37,40 +37,40 @@ export const AccountMenu = () => {
         <button
           type="button"
           onClick={() => setIsOpen((prev) => !prev)}
-          className="flex items-center gap-2 rounded-full border border-glass-border bg-glass-bg px-2.5 py-1.5 text-xs text-white transition-all hover:border-accent hover:bg-white/[0.10] focus-ring backdrop-blur-sm"
+          className="flex items-center gap-2 rounded-[6px] border border-border bg-surface px-2.5 py-1.5 text-xs text-text transition-colors hover:border-border-strong hover:bg-raised focus-ring cursor-pointer"
           aria-expanded={isOpen}
           aria-haspopup="true"
           aria-label="Account options"
         >
-          <div className="flex h-5 w-5 items-center justify-center rounded-full bg-primary font-mono text-[10px] font-medium text-[#070707]">
+          <div className="flex h-5 w-5 items-center justify-center rounded-[4px] bg-primary font-mono text-xs font-medium text-primary-fg">
             {initial}
           </div>
           <span className="inline font-mono font-medium max-w-[160px] truncate text-left">
             {user?.email || 'Account'}
           </span>
           <i
-            className={`ri-arrow-down-s-line text-text-muted text-sm transition-transform duration-150 ${
-              isOpen ? 'rotate-180 text-white' : ''
+            className={`ri-arrow-down-s-line text-muted text-sm transition-transform duration-150 ${
+              isOpen ? 'rotate-180 text-text' : ''
             }`}
           />
         </button>
 
         {isOpen && (
           <div
-            className="absolute right-0 mt-2 w-56 rounded-2xl tile bg-[#070707]/90 backdrop-blur-xl border border-glass-border py-1.5 text-xs text-white modal-shadow animate-scale-in z-40"
+            className="absolute right-0 mt-2 w-56 rounded-[10px] border border-border bg-surface py-1.5 text-xs text-text animate-scale-in z-40"
             role="menu"
             aria-orientation="vertical"
           >
-            <div className="border-b border-white/8 px-3 py-2">
-              <span className="block text-[10px] uppercase tracking-wider text-[rgba(255,255,255,0.35)]">Signed in as</span>
-              <span className="block font-mono text-xs font-medium truncate text-white mt-0.5">{user?.email}</span>
+            <div className="border-b border-border px-3 py-2">
+              <span className="block text-xs text-muted">Signed in as</span>
+              <span className="block font-mono text-xs font-medium truncate text-text mt-0.5">{user?.email}</span>
             </div>
 
             <div className="py-1">
               <Link
                 to="/dashboard"
                 onClick={() => setIsOpen(false)}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[rgba(255,255,255,0.55)] transition-colors hover:bg-white/[0.06] hover:text-white focus-ring"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-raised hover:text-text focus-ring"
                 role="menuitem"
               >
                 <i className="ri-dashboard-line text-sm" />
@@ -80,14 +80,14 @@ export const AccountMenu = () => {
               <Link
                 to="/"
                 onClick={() => setIsOpen(false)}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[rgba(255,255,255,0.55)] transition-colors hover:bg-white/[0.06] hover:text-white focus-ring"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-raised hover:text-text focus-ring"
                 role="menuitem"
               >
                 <i className="ri-folder-3-line text-sm" />
                 <span>Projects</span>
               </Link>
 
-              <div className="my-1 border-t border-white/8" />
+              <div className="my-1 border-t border-border" />
 
               <button
                 type="button"
@@ -95,7 +95,7 @@ export const AccountMenu = () => {
                   setIsOpen(false);
                   setIsPasswordModalOpen(true);
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[rgba(255,255,255,0.55)] transition-colors hover:bg-white/[0.06] hover:text-white focus-ring"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-raised hover:text-text focus-ring"
                 role="menuitem"
               >
                 <i className="ri-lock-password-line text-sm" />
@@ -108,7 +108,7 @@ export const AccountMenu = () => {
                   setIsOpen(false);
                   logout();
                 }}
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[rgba(255,255,255,0.55)] transition-colors hover:bg-[rgba(18,220,239,0.08)] hover:text-[#12DCEF] focus-ring"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-muted transition-colors hover:bg-danger-bg hover:text-danger focus-ring"
                 role="menuitem"
               >
                 <i className="ri-logout-box-r-line text-sm" />
@@ -128,4 +128,3 @@ export const AccountMenu = () => {
 };
 
 export default AccountMenu;
-

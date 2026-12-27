@@ -61,85 +61,68 @@ export const Register = () => {
   }
 
   return (
-    <div className="min-h-screen bg-transparent px-8 py-12 text-white flex items-center justify-center font-sans">
+    <div className="min-h-screen bg-bg px-4 py-8 sm:px-8 sm:py-12 text-text flex items-center justify-center font-sans">
       <div className="w-full max-w-4xl">
-        <div className="grid w-full overflow-hidden rounded-3xl tile grid-cols-[1.1fr_0.9fr]">
-          {/* Brand Info Panel (Desktop) - 60ms stagger entrance */}
-          <div className="flex flex-col justify-between p-10 border-r border-white/10 bg-white/[0.02]">
+        <div className="grid w-full overflow-hidden rounded-[10px] border border-border bg-surface md:grid-cols-[1.05fr_0.95fr]">
+          <div className="flex flex-col justify-between p-6 sm:p-10 border-b md:border-b-0 md:border-r border-border bg-raised">
             <div>
-              <div className="animate-fade-up" style={{ animationDelay: '0ms' }}>
-                <Logo size="md" to={null} />
-              </div>
+              <Logo size="md" to="/" />
 
               <div className="mt-8">
-                <h1
-                  className="text-2xl font-medium leading-snug tracking-tight text-white animate-fade-up"
-                  style={{ animationDelay: '60ms' }}
-                >
+                <h1 className="text-2xl font-medium leading-snug tracking-tight text-text">
                   Create an account to start collaborating.
                 </h1>
-                <p
-                  className="mt-3 text-sm leading-relaxed text-text-muted animate-fade-up"
-                  style={{ animationDelay: '120ms' }}
-                >
-                  Set up your developer profile to create repositories, invite teammates, and run code reviews.
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  Set up your developer profile to create workspaces, invite teammates, and run code reviews.
                 </p>
               </div>
 
-              <ul
-                className="mt-8 space-y-2.5 text-xs text-[rgba(255,255,255,0.55)] animate-fade-up"
-                style={{ animationDelay: '180ms' }}
-              >
+              <ul className="mt-8 space-y-2.5 text-sm text-muted">
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Unlimited projects with auto-seeded starter files</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Projects seeded with README.md, index.js, and package.json</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Interactive code generation & AI security reviews</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Code generation, structured reviews, and multi-file diffs</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Granular owner permissions and team controls</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Owner permissions and collaborator management</span>
                 </li>
               </ul>
             </div>
 
-            <div
-              className="mt-8 rounded-xl tile-deep p-3 text-xs text-[rgba(255,255,255,0.55)] font-mono animate-fade-up"
-              style={{ animationDelay: '240ms' }}
-            >
-              Passwords are encrypted with bcrypt before saving.
+            <div className="mt-8 rounded-[6px] border border-border bg-surface p-3 text-xs text-muted font-mono">
+              Passwords are hashed with bcrypt before storage.
             </div>
           </div>
 
-          {/* Form Panel - Fades in */}
-          <div className="flex flex-col justify-center p-10 animate-fade-in">
+          <div className="flex flex-col justify-center p-6 sm:p-10">
             <div className="mb-6">
-              <h2 className="text-2xl font-medium tracking-tight text-white">
+              <h2 className="text-2xl font-medium tracking-tight text-text">
                 Create your account
               </h2>
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="mt-1 text-sm text-muted">
                 Enter your details to initialize your workspace.
               </p>
             </div>
 
-            {/* Error Banner */}
             {errorMessage && (
               <div
                 role="alert"
                 aria-live="polite"
-                className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300 animate-fade-in"
+                className="mb-5 flex items-start gap-2.5 rounded-[6px] border border-danger-border bg-danger-bg p-3 text-xs text-danger"
               >
-                <i className="ri-error-warning-line text-base leading-none mt-0.5 text-red-300" />
+                <i className="ri-error-warning-line text-base leading-none mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold text-red-300">Registration error</p>
-                  <p className="mt-0.5 text-text-muted">{errorMessage}</p>
+                  <p className="font-medium">Registration error</p>
+                  <p className="mt-0.5 text-text">{errorMessage}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setErrorMessage('')}
-                  className="text-red-300 hover:text-white p-0.5 focus-ring rounded"
+                  className="text-danger hover:text-text p-0.5 focus-ring rounded-[4px]"
                   aria-label="Dismiss error"
                 >
                   <i className="ri-close-line text-sm" />
@@ -149,7 +132,7 @@ export const Register = () => {
 
             <form onSubmit={submitHandler} className="space-y-4" noValidate>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-text-muted" htmlFor="email">
+                <label className="mb-1.5 block text-xs font-medium text-muted" htmlFor="email">
                   Email address
                 </label>
                 <input
@@ -161,16 +144,16 @@ export const Register = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="developer@company.com"
-                  className="w-full tile-input px-3.5 py-2.5 text-sm text-white placeholder:text-text-muted transition-colors duration-150 focus-ring"
+                  className="w-full tile-input px-3.5 py-2.5 text-sm text-text placeholder:text-muted transition-colors duration-150 focus-ring"
                 />
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-xs font-medium text-text-muted" htmlFor="password">
+                  <label className="block text-xs font-medium text-muted" htmlFor="password">
                     Password
                   </label>
-                  <span className="text-[11px] text-[rgba(255,255,255,0.35)]">8–72 characters</span>
+                  <span className="text-xs text-muted">8–72 characters</span>
                 </div>
                 <div className="relative">
                   <input
@@ -184,12 +167,12 @@ export const Register = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Choose a strong password"
-                    className="w-full tile-input pl-3.5 pr-10 py-2.5 text-sm text-white placeholder:text-text-muted transition-colors duration-150 focus-ring"
+                    className="w-full tile-input pl-3.5 pr-10 py-2.5 text-sm text-text placeholder:text-muted transition-colors duration-150 focus-ring"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-white transition-colors focus:outline-none"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted hover:text-text transition-colors focus-ring rounded-[6px]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     <i className={showPassword ? 'ri-eye-off-line text-base' : 'ri-eye-line text-base'} />
@@ -198,11 +181,11 @@ export const Register = () => {
 
                 {password && (
                   <div className="mt-2 space-y-1">
-                    <div className="flex justify-between text-[11px] text-[rgba(255,255,255,0.35)]">
+                    <div className="flex justify-between text-xs text-muted">
                       <span>Strength:</span>
-                      <span className="font-mono text-white">{strength.label}</span>
+                      <span className="font-mono text-text">{strength.label}</span>
                     </div>
-                    <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+                    <div className="h-1.5 w-full rounded-full bg-raised overflow-hidden">
                       <div
                         className="h-full bg-primary transition-[width] duration-200"
                         style={{ width: `${strength.percent}%` }}
@@ -225,9 +208,9 @@ export const Register = () => {
               </div>
             </form>
 
-            <div className="mt-6 border-t border-glass-border pt-4 text-center text-xs text-text-muted">
+            <div className="mt-6 border-t border-border pt-4 text-center text-sm text-muted">
               Already have an account?{' '}
-              <Link to="/login" className="font-medium text-glow hover:text-accent focus-ring rounded transition-colors">
+              <Link to="/login" className="font-medium text-primary hover:underline focus-ring rounded-[4px]">
                 Sign in here
               </Link>
             </div>
@@ -239,4 +222,3 @@ export const Register = () => {
 };
 
 export default Register;
-

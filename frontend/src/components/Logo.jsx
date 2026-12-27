@@ -8,36 +8,40 @@ export const Logo = ({ size = 'md', to = '/', showWordmark = true, className = '
   };
 
   const wordmarkSizes = {
-    sm: 'text-sm tracking-wide pt-[1px]',
-    md: 'text-base tracking-wide pt-[2px]',
-    lg: 'text-lg tracking-wide pt-[3px]',
+    sm: 'text-sm tracking-tight',
+    md: 'text-base tracking-tight',
+    lg: 'text-lg tracking-tight',
   };
 
   const icon = (
-    <svg
-      viewBox="0 0 32 32"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className={`${sizeClasses[size] || sizeClasses.md} shrink-0 transition-transform duration-200 group-hover:scale-105`}
+    <span
+      className={`inline-flex items-center justify-center rounded-[6px] bg-primary text-primary-fg ${
+        sizeClasses[size] || sizeClasses.md
+      } shrink-0`}
       aria-hidden="true"
     >
-      {/* Minimal simple mark in #33BC65 */}
-      <path
-        d="M5 8 L16 26 L27 8"
-        stroke="#33BC65"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M10 8 L16 18 L22 8"
-        stroke="#33BC65"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        opacity="0.8"
-      />
-    </svg>
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        className="h-4 w-4"
+      >
+        <path
+          d="M5 6.5 L12 18.5 L19 6.5"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <path
+          d="M9.5 6.5 L12 11 L14.5 6.5"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </span>
   );
 
   const content = (
@@ -45,7 +49,7 @@ export const Logo = ({ size = 'md', to = '/', showWordmark = true, className = '
       {icon}
       {showWordmark && (
         <span
-          className={`font-sans font-medium tracking-tight text-white leading-none transition-colors duration-150 group-hover:text-white ${
+          className={`font-title font-semibold text-text leading-none ${
             wordmarkSizes[size] || wordmarkSizes.md
           }`}
         >
@@ -60,7 +64,7 @@ export const Logo = ({ size = 'md', to = '/', showWordmark = true, className = '
       <Link
         to={to}
         onClick={onClick}
-        className="group inline-flex items-center focus-ring rounded-lg p-0.5"
+        className="inline-flex items-center focus-ring rounded-[6px] p-0.5 hover:text-text"
         aria-label="Volaitile Friday Home"
       >
         {content}

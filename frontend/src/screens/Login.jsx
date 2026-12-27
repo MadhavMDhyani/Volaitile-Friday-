@@ -43,85 +43,68 @@ export const Login = () => {
   }
 
   return (
-    <div className="min-h-screen bg-transparent px-8 py-12 text-white flex items-center justify-center font-sans">
+    <div className="min-h-screen bg-bg px-4 py-8 sm:px-8 sm:py-12 text-text flex items-center justify-center font-sans">
       <div className="w-full max-w-4xl">
-        <div className="grid w-full overflow-hidden rounded-3xl tile grid-cols-[1.1fr_0.9fr]">
-          {/* Brand Info Panel (Desktop) - 60ms stagger entrance */}
-          <div className="flex flex-col justify-between p-10 border-r border-white/[0.08] bg-tile-raised">
+        <div className="grid w-full overflow-hidden rounded-[10px] border border-border bg-surface md:grid-cols-[1.05fr_0.95fr]">
+          <div className="flex flex-col justify-between p-6 sm:p-10 border-b md:border-b-0 md:border-r border-border bg-raised">
             <div>
-              <div className="animate-fade-up" style={{ animationDelay: '0ms' }}>
-                <Logo size="md" to={null} />
-              </div>
+              <Logo size="md" to="/" />
 
               <div className="mt-8">
-                <h1
-                  className="text-2xl font-medium leading-snug tracking-tight text-white animate-fade-up"
-                  style={{ animationDelay: '60ms' }}
-                >
+                <h1 className="text-2xl font-medium leading-snug tracking-tight text-text">
                   Developer workspace for shared projects.
                 </h1>
-                <p
-                  className="mt-3 text-sm leading-relaxed text-text-muted animate-fade-up"
-                  style={{ animationDelay: '120ms' }}
-                >
-                  Sign in to access your projects, edit files in the cloud IDE, and collaborate with your team.
+                <p className="mt-3 text-base leading-relaxed text-muted">
+                  Sign in to open your projects, edit files together in real time, and ask Friday AI.
                 </p>
               </div>
 
-              <ul
-                className="mt-8 space-y-2.5 text-xs text-[rgba(255,255,255,0.55)] animate-fade-up"
-                style={{ animationDelay: '180ms' }}
-              >
+              <ul className="mt-8 space-y-2.5 text-sm text-muted">
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Cloud file explorer with synchronized editor</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Cloud file explorer with synchronized Monaco editor</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Friday AI assistant with Gemini intelligence</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Friday AI chat, code review, and multi-file edits</span>
                 </li>
                 <li className="flex items-center gap-2">
-                  <i className="ri-check-line text-primary text-sm" />
-                  <span>Team room messaging and role permissions</span>
+                  <i className="ri-check-line text-primary text-base" />
+                  <span>Team room chat and member access controls</span>
                 </li>
               </ul>
             </div>
 
-            <div
-              className="mt-8 rounded-xl tile-deep p-3 text-xs text-[rgba(255,255,255,0.55)] font-mono animate-fade-up"
-              style={{ animationDelay: '240ms' }}
-            >
-              Secured with JWT authentication and strict access policies.
+            <div className="mt-8 rounded-[6px] border border-border bg-surface p-3 text-xs text-muted font-mono">
+              Authenticated with JWT sessions and project-level access checks.
             </div>
           </div>
 
-          {/* Form Panel - Fades in */}
-          <div className="flex flex-col justify-center p-10 animate-fade-in">
+          <div className="flex flex-col justify-center p-6 sm:p-10">
             <div className="mb-6">
-              <h2 className="text-2xl font-medium tracking-tight text-white">
+              <h2 className="text-2xl font-medium tracking-tight text-text">
                 Sign in to workspace
               </h2>
-              <p className="mt-1 text-xs text-text-muted">
+              <p className="mt-1 text-sm text-muted">
                 Enter your credentials to continue.
               </p>
             </div>
 
-            {/* Error Banner */}
             {errorMessage && (
               <div
                 role="alert"
                 aria-live="polite"
-                className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300 animate-fade-in"
+                className="mb-5 flex items-start gap-2.5 rounded-[6px] border border-danger-border bg-danger-bg p-3 text-xs text-danger"
               >
                 <i className="ri-error-warning-line text-base leading-none mt-0.5" />
                 <div className="flex-1">
-                  <p className="font-semibold">Sign in error</p>
-                  <p className="mt-0.5 text-text-muted">{errorMessage}</p>
+                  <p className="font-medium">Sign in error</p>
+                  <p className="mt-0.5 text-text">{errorMessage}</p>
                 </div>
                 <button
                   type="button"
                   onClick={() => setErrorMessage('')}
-                  className="text-red-300 hover:text-white p-0.5 focus-ring rounded"
+                  className="text-danger hover:text-text p-0.5 focus-ring rounded-[4px]"
                   aria-label="Dismiss error"
                 >
                   <i className="ri-close-line text-sm" />
@@ -131,7 +114,7 @@ export const Login = () => {
 
             <form onSubmit={submitHandler} className="space-y-4" noValidate>
               <div>
-                <label className="mb-1.5 block text-xs font-medium text-text-muted" htmlFor="email">
+                <label className="mb-1.5 block text-xs font-medium text-muted" htmlFor="email">
                   Email address
                 </label>
                 <input
@@ -143,13 +126,13 @@ export const Login = () => {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="name@company.com"
-                  className="w-full tile-input px-3.5 py-2.5 text-sm text-white placeholder:text-text-muted transition-colors duration-150 focus-ring"
+                  className="w-full tile-input px-3.5 py-2.5 text-sm text-text placeholder:text-muted transition-colors duration-150 focus-ring"
                 />
               </div>
 
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="block text-xs font-medium text-text-muted" htmlFor="password">
+                  <label className="block text-xs font-medium text-muted" htmlFor="password">
                     Password
                   </label>
                 </div>
@@ -163,12 +146,12 @@ export const Login = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Enter password"
-                    className="w-full tile-input pl-3.5 pr-10 py-2.5 text-sm text-white placeholder:text-text-muted transition-colors duration-150 focus-ring"
+                    className="w-full tile-input pl-3.5 pr-10 py-2.5 text-sm text-text placeholder:text-muted transition-colors duration-150 focus-ring"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-text-muted hover:text-white transition-colors focus:outline-none"
+                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-muted hover:text-text transition-colors focus-ring rounded-[6px]"
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
                   >
                     <i className={showPassword ? 'ri-eye-off-line text-base' : 'ri-eye-line text-base'} />
@@ -189,9 +172,9 @@ export const Login = () => {
               </div>
             </form>
 
-            <div className="mt-6 border-t border-glass-border pt-4 text-center text-xs text-text-muted">
+            <div className="mt-6 border-t border-border pt-4 text-center text-sm text-muted">
               Don&apos;t have an account?{' '}
-              <Link to="/register" className="font-medium text-glow hover:text-accent focus-ring rounded transition-colors">
+              <Link to="/register" className="font-medium text-primary hover:underline focus-ring rounded-[4px]">
                 Create one now
               </Link>
             </div>
@@ -203,4 +186,3 @@ export const Login = () => {
 };
 
 export default Login;
-

@@ -25,21 +25,21 @@ export class ErrorBoundary extends Component {
         this.state.error?.message?.includes('App is not configured');
 
       return (
-        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-[#070707] px-4 text-white font-sans">
-          <div className="w-full max-w-md rounded-2xl border border-white/[0.18] bg-white/[0.06] backdrop-blur-md p-6 text-center modal-shadow">
-            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl border border-white/[0.18] bg-white/[0.06] text-white mb-4">
+        <div className="flex min-h-screen w-full flex-col items-center justify-center bg-bg px-4 text-text font-sans">
+          <div className="w-full max-w-md rounded-[10px] border border-border bg-surface p-6 text-center">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-[6px] border border-border bg-raised text-text mb-4">
               <i
                 className={`text-2xl ${
-                  isConfigError ? 'ri-settings-5-line' : 'ri-error-warning-line text-primary'
+                  isConfigError ? 'ri-settings-5-line' : 'ri-error-warning-line text-danger'
                 }`}
               />
             </div>
 
-            <h1 className="text-xl font-bold tracking-tight text-white">
+            <h1 className="text-xl font-medium tracking-tight text-text">
               {isConfigError ? 'App is not configured' : 'Something went wrong'}
             </h1>
 
-            <p className="mt-2 text-xs text-[rgba(255,255,255,0.55)] leading-relaxed">
+            <p className="mt-2 text-sm text-muted leading-relaxed">
               {isConfigError
                 ? 'The production application is missing the VITE_API_BASE_URL environment variable. Please configure it in your hosting deployment settings.'
                 : this.state.error?.message || 'An unexpected client error occurred while rendering the workspace.'}

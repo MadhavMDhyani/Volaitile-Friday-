@@ -2,11 +2,11 @@
   className = '',
   width,
   height,
-  rounded = 'rounded-md',
+  rounded = 'rounded-[6px]',
 }) => {
   return (
     <div
-      className={`skeleton-shimmer border border-white/10 ${rounded} ${className}`}
+      className={`skeleton-shimmer border border-border ${rounded} ${className}`}
       style={{
         width: width,
         height: height,
@@ -17,7 +17,7 @@
 };
 
 export const ProjectCardSkeleton = () => (
-  <div className="flex flex-col justify-between rounded-2xl tile p-5 h-44">
+  <div className="flex flex-col justify-between rounded-[10px] tile p-5 h-44">
     <div>
       <div className="flex items-center justify-between">
         <Skeleton width="60%" height="20px" />
@@ -28,7 +28,7 @@ export const ProjectCardSkeleton = () => (
         <Skeleton width="70%" height="12px" />
       </div>
     </div>
-    <div className="flex items-center justify-between border-t border-white/10 pt-3">
+    <div className="flex items-center justify-between border-t border-border pt-3">
       <Skeleton width="80px" height="14px" />
       <Skeleton width="60px" height="14px" />
     </div>
@@ -36,8 +36,8 @@ export const ProjectCardSkeleton = () => (
 );
 
 export const FileItemSkeleton = () => (
-  <div className="flex items-center gap-2.5 px-3 py-2 border-b border-white/10">
-    <Skeleton width="16px" height="16px" rounded="rounded" />
+  <div className="flex items-center gap-2.5 px-3 py-2 border-b border-border">
+    <Skeleton width="16px" height="16px" rounded="rounded-[4px]" />
     <Skeleton width="70%" height="14px" />
   </div>
 );
@@ -48,9 +48,8 @@ export const MessageSkeleton = () => (
       <Skeleton width="20px" height="20px" rounded="rounded-full" />
       <Skeleton width="120px" height="14px" />
     </div>
-    <Skeleton width="80%" height="32px" rounded="rounded-lg" />
+    <Skeleton width="80%" height="32px" rounded="rounded-[6px]" />
   </div>
 );
 
 export default Skeleton;
-

@@ -6,12 +6,12 @@ export const FinalCTA = ({ compact = false }) => {
     <section className={`${compact ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
       <div className={`mx-auto ${compact ? 'max-w-4xl' : 'max-w-5xl'} px-4 sm:px-6 lg:px-8`}>
         <Reveal delay={0} transformOnly={true}>
-          <div className={`relative rounded-3xl tile border border-primary/30 ${compact ? 'p-6 sm:p-10' : 'p-8 sm:p-14'} text-center overflow-hidden shadow-[0_32px_64px_-16px_rgba(0,0,0,0.9),0_0_40px_rgba(51,188,101,0.08)]`}>
+          <div className={`relative rounded-3xl tile border border-primary/30 ${compact ? 'p-6 sm:p-10' : 'p-8 sm:p-14'} text-center overflow-hidden shadow-[0_32px_64px_-16px_var(--scrim),0_0_40px_var(--primary-tint)]`}>
             {/* Soft green radial flare in background */}
             <div
               className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full pointer-events-none opacity-20 blur-[80px]"
               style={{
-                background: 'radial-gradient(circle, rgba(51,188,101,0.6) 0%, rgba(18,220,239,0.2) 40%, transparent 70%)',
+                background: 'radial-gradient(circle, var(--primary-tint) 0%, var(--primary-tint) 40%, transparent 70%)',
               }}
               aria-hidden="true"
             />
@@ -21,7 +21,7 @@ export const FinalCTA = ({ compact = false }) => {
               START IN SECONDS
             </span>
 
-            <h2 className={`${compact ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'} font-medium tracking-tight text-white leading-tight max-w-2xl mx-auto`}>
+            <h2 className={`${compact ? 'text-2xl sm:text-4xl' : 'text-3xl sm:text-5xl'} font-medium tracking-tight text-text leading-tight max-w-2xl mx-auto`}>
               Ready to build faster with your team?
             </h2>
 
@@ -32,7 +32,7 @@ export const FinalCTA = ({ compact = false }) => {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
               <Link
                 to="/register"
-                className="w-full sm:w-auto h-12 px-8 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-[#070707] hover:shadow-[0_0_24px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                className="w-full sm:w-auto h-12 px-8 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-fg hover:shadow-[0_0_24px_var(--primary-tint)] transition-all focus-ring"
               >
                 Create your account
                 <i className="ri-arrow-right-line ml-1.5 text-base" />
@@ -40,7 +40,7 @@ export const FinalCTA = ({ compact = false }) => {
 
               <Link
                 to="/login"
-                className="w-full sm:w-auto h-12 px-7 inline-flex items-center justify-center rounded-full text-sm font-medium text-white tile hover:border-accent transition-all focus-ring"
+                className="w-full sm:w-auto h-12 px-7 inline-flex items-center justify-center rounded-full text-sm font-medium text-text tile hover:border-accent transition-all focus-ring"
               >
                 Sign in to workspace
               </Link>

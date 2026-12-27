@@ -1,14 +1,14 @@
+import { DARK_PALETTE } from '../config/palette';
+
 export const COLLABORATOR_PALETTE = [
-  '#33BC65',
-  '#12DCEF',
+  DARK_PALETTE.primary,
+  '#38BDF8',
   '#F59E0B',
   '#EC4899',
-  '#8B5CF6',
-  '#3B82F6',
+  '#A78BFA',
+  '#4ADE80',
   '#FB7185',
-  '#14B8A6',
-  '#F97316',
-  '#A855F7',
+  '#2DD4BF',
 ];
 
 export const buildCollabRoomName = (projectId, fileId) => {
@@ -70,12 +70,12 @@ export const deriveCollaboratorColor = (userId) => {
 export const hexToRgba = (hex, alpha = 0.24) => {
   const normalized = String(hex || '').replace('#', '');
   if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
-    return `rgba(18, 220, 239, ${alpha})`;
+    return `color-mix(in srgb, ${DARK_PALETTE.primary} ${Math.round(alpha * 100)}%, transparent)`;
   }
   const r = parseInt(normalized.slice(0, 2), 16);
   const g = parseInt(normalized.slice(2, 4), 16);
   const b = parseInt(normalized.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  return `rgb(${r} ${g} ${b} / ${alpha})`;
 };
 
 export const escapeCssContent = (value) =>

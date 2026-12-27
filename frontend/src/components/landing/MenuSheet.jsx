@@ -324,7 +324,7 @@ export const MenuSheet = ({
     >
       {/* Scrim — tints page (page itself is blurred by body.menu-open) */}
       <div
-        className={`fixed inset-0 bg-[#070707]/75 backdrop-blur-sm ${backdropTransition}`}
+        className={`fixed inset-0 bg-bg backdrop-blur-sm ${backdropTransition}`}
         onClick={onClose}
         aria-hidden="true"
       />
@@ -334,10 +334,10 @@ export const MenuSheet = ({
         className={`flex relative z-10 w-[92vw] max-w-[960px] h-[82vh] max-h-[82vh] rounded-3xl tile overflow-hidden ${desktopPanelTransform}`}
       >
         {/* Left Column: Vertical ARIA Tabs with Sliding Active Indicator */}
-        <div className="w-64 shrink-0 border-r border-white/10 p-5 flex flex-col justify-between bg-tile-raised">
+        <div className="w-64 shrink-0 border-r border-border p-5 flex flex-col justify-between bg-tile-raised">
           <div>
             {/* Header Brand */}
-            <div className="flex items-center justify-between pb-5 border-b border-white/10 mb-5">
+            <div className="flex items-center justify-between pb-5 border-b border-border mb-5">
               <Logo size="sm" to="/" onClick={onClose} />
               <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-semibold">
                 MENU
@@ -385,11 +385,11 @@ export const MenuSheet = ({
                     className={`relative z-10 min-h-[44px] w-full px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors focus-ring text-left cursor-pointer ${
                       isActive
                         ? 'text-primary font-semibold'
-                        : 'text-[rgba(255,255,255,0.55)] hover:text-white hover:bg-white/[0.04]'
+                        : 'text-muted hover:text-text hover:bg-raised'
                     }`}
                   >
                     <span className="flex items-center gap-2.5">
-                      <i className={`${tab.icon} text-base ${isActive ? 'text-primary' : 'text-[rgba(255,255,255,0.55)]'}`} />
+                      <i className={`${tab.icon} text-base ${isActive ? 'text-primary' : 'text-muted'}`} />
                       <span>{tab.label}</span>
                     </span>
                     {isActive && (
@@ -402,12 +402,12 @@ export const MenuSheet = ({
           </div>
 
           {/* Bottom Controls / Auth */}
-          <div className="pt-4 border-t border-white/10 flex flex-col gap-2">
+          <div className="pt-4 border-t border-border flex flex-col gap-2">
             {user ? (
               <Link
                 to="/dashboard"
                 onClick={onClose}
-                className="w-full min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                className="w-full min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
               >
                 Open dashboard
               </Link>
@@ -416,21 +416,21 @@ export const MenuSheet = ({
                 <Link
                   to="/login"
                   onClick={onClose}
-                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium tile text-white hover:border-accent transition-all focus-ring"
+                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium tile text-text hover:border-accent transition-all focus-ring"
                 >
                   Log in
                 </Link>
                 <Link
                   to="/register"
                   onClick={onClose}
-                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
                 >
                   Get started
                 </Link>
               </div>
             )}
-            <div className="text-[10px] font-mono text-[rgba(255,255,255,0.35)] text-center pt-1">
-              Press <kbd className="px-1 py-0.5 rounded bg-white/10 text-[rgba(255,255,255,0.55)]">Esc</kbd> to close
+            <div className="text-[10px] font-mono text-muted text-center pt-1">
+              Press <kbd className="px-1 py-0.5 rounded bg-raised text-muted">Esc</kbd> to close
             </div>
           </div>
         </div>
@@ -438,10 +438,10 @@ export const MenuSheet = ({
         {/* Right Column: Tab Content Area */}
         <div className="flex-1 flex flex-col min-w-0 bg-tile overflow-hidden">
           {/* Top Bar with Title and Close Button */}
-          <div className="h-14 px-6 border-b border-white/10 flex items-center justify-between shrink-0 bg-tile-raised">
+          <div className="h-14 px-6 border-b border-border flex items-center justify-between shrink-0 bg-tile-raised">
             <h2
               id={titleId}
-              className="text-sm font-semibold text-white flex items-center gap-2"
+              className="text-sm font-semibold text-text flex items-center gap-2"
             >
               <i className={`${activeTabMeta.icon} text-primary text-base`} />
               <span>{activeTabMeta.label}</span>
@@ -452,7 +452,7 @@ export const MenuSheet = ({
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl tile text-[rgba(255,255,255,0.55)] hover:text-white transition-all focus-ring cursor-pointer"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl tile text-muted hover:text-text transition-all focus-ring cursor-pointer"
             >
               <i className="ri-close-line text-lg" />
             </button>

@@ -31,7 +31,7 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
             <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
               SIMPLE WORKFLOW
             </span>
-            <TitleTag className={`mt-2 font-medium tracking-tight text-white leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
+            <TitleTag className={`mt-2 font-medium tracking-tight text-text leading-tight ${compact ? 'text-2xl sm:text-3xl' : 'text-3xl sm:text-4xl'}`}>
               From zero to shipping in 3 steps
             </TitleTag>
             <p className="mt-3 text-xs sm:text-sm text-text-muted leading-relaxed">
@@ -43,18 +43,18 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
         <div className={`grid grid-cols-1 md:grid-cols-3 ${compact ? 'gap-3.5' : 'gap-6'}`}>
           {steps.map((step, idx) => (
             <Reveal key={step.num} delay={idx * 100} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-white/30 transition-all duration-200`}>
+              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-border transition-all duration-200`}>
                 <div>
                   <div className={`flex items-center justify-between ${compact ? 'mb-4' : 'mb-6'}`}>
                     <span className="font-mono text-2xl font-medium text-primary tabular-nums">
                       {step.num}
                     </span>
-                    <div className="flex h-9 w-9 items-center justify-center rounded-full tile border-glass-border text-white">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-full tile border-glass-border text-text">
                       <i className={`${step.icon} text-base`} />
                     </div>
                   </div>
 
-                  <h3 className="text-base sm:text-lg font-medium text-white">
+                  <h3 className="text-base sm:text-lg font-medium text-text">
                     {step.title}
                   </h3>
                   <p className="mt-2 text-xs sm:text-sm text-text-muted leading-relaxed">
@@ -62,7 +62,7 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-white/[0.08] pt-2.5 text-[10px] font-mono text-[rgba(255,255,255,0.35)] uppercase tracking-wider">
+                <div className="mt-4 border-t border-border pt-2.5 text-[10px] font-mono text-muted uppercase tracking-wider">
                   Step {idx + 1} of 3
                 </div>
               </div>

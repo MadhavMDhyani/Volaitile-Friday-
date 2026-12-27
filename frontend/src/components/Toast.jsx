@@ -38,19 +38,19 @@ export const ToastItem = ({ toast, onDismiss }) => {
 
   const typeConfig = {
     success: {
-      icon: 'ri-check-line text-primary',
-      border: 'border-glass-border',
-      bar: 'bg-primary',
+      icon: 'ri-check-line text-success',
+      border: 'border-border',
+      bar: 'bg-success',
     },
     error: {
-      icon: 'ri-error-warning-line text-red-400',
-      border: 'border-glass-border',
-      bar: 'bg-red-400',
+      icon: 'ri-error-warning-line text-danger',
+      border: 'border-border',
+      bar: 'bg-danger',
     },
     info: {
-      icon: 'ri-information-line text-accent',
-      border: 'border-glass-border',
-      bar: 'bg-accent',
+      icon: 'ri-information-line text-primary',
+      border: 'border-border',
+      bar: 'bg-primary',
     },
   };
 
@@ -60,20 +60,20 @@ export const ToastItem = ({ toast, onDismiss }) => {
     <div
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
-      className={`group relative flex w-full max-w-sm overflow-hidden rounded-[20px] tile p-3.5 text-sm text-white modal-shadow animate-slide-in-up transition-transform duration-150 active:scale-[0.99] select-none`}
+      className="group relative flex w-full max-w-sm overflow-hidden rounded-[10px] border border-border bg-surface p-3.5 text-sm text-text animate-slide-in-up select-none"
       role="status"
       aria-live="polite"
     >
       <div className="flex w-full items-start gap-3">
         <i className={`${config.icon} text-lg leading-tight mt-0.5`} />
         <div className="flex-1 pr-2">
-          {toast.title && <div className="font-semibold text-xs text-white mb-0.5">{toast.title}</div>}
-          <div className="text-xs text-[rgba(255,255,255,0.55)] leading-snug break-words">{toast.message}</div>
+          {toast.title && <div className="font-medium text-xs text-text mb-0.5">{toast.title}</div>}
+          <div className="text-xs text-muted leading-snug break-words">{toast.message}</div>
         </div>
         <button
           type="button"
           onClick={() => onDismiss(toast.id)}
-          className="text-[rgba(255,255,255,0.55)] hover:text-white p-1 rounded-md hover:bg-white/8 transition-colors focus-ring"
+          className="text-muted hover:text-text p-1 rounded-[6px] hover:bg-raised transition-colors focus-ring"
           aria-label="Dismiss notification"
         >
           <i className="ri-close-line text-sm" />
@@ -81,7 +81,7 @@ export const ToastItem = ({ toast, onDismiss }) => {
       </div>
 
       {/* Progress Bar */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-white/8">
+      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-raised">
         <div
           className={`h-full ${config.bar} transition-[width] duration-75 ease-linear`}
           style={{ width: `${progress}%` }}

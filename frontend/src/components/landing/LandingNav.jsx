@@ -49,7 +49,7 @@ export const LandingNav = ({
       id="landing-nav-header"
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
         scrolled
-          ? 'bg-[#070707]/80 backdrop-blur-md border-b border-glass-border'
+          ? 'bg-bg backdrop-blur-md border-b border-glass-border'
           : 'bg-transparent border-b border-transparent'
       }`}
     >
@@ -64,7 +64,7 @@ export const LandingNav = ({
           {user ? (
             <Link
               to="/dashboard"
-              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
             >
               Open dashboard
             </Link>
@@ -72,13 +72,13 @@ export const LandingNav = ({
             <>
               <Link
                 to="/login"
-                className="inline-flex h-10 px-4 items-center justify-center rounded-full text-xs font-medium text-white tile hover:border-accent transition-all focus-ring"
+                className="inline-flex h-10 px-4 items-center justify-center rounded-full text-xs font-medium text-text tile hover:border-accent transition-all focus-ring"
               >
                 Log in
               </Link>
               <Link
                 to="/register"
-                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-[#070707] hover:shadow-[0_0_20px_rgba(93,255,217,0.45)] transition-all focus-ring"
+                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
               >
                 Get started
               </Link>
@@ -93,7 +93,7 @@ export const LandingNav = ({
             aria-label={isOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={isOpen}
             aria-controls="menu-sheet"
-            className="min-h-[44px] min-w-[44px] h-11 w-11 inline-flex flex-col items-center justify-center gap-1.5 rounded-full tile text-[rgba(255,255,255,0.55)] hover:text-white hover:border-accent transition-all focus-ring cursor-pointer"
+            className="min-h-[44px] min-w-[44px] h-11 w-11 inline-flex flex-col items-center justify-center gap-1.5 rounded-full tile text-muted hover:text-text hover:border-accent transition-all focus-ring cursor-pointer"
           >
             {/* Animated three bars using CSS transforms only */}
             <span

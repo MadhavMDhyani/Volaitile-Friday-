@@ -58,9 +58,9 @@ const ScreenFallback = () => (
       <Skeleton width="40%" height="28px" />
       <Skeleton width="60%" height="16px" />
       <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <Skeleton height="160px" rounded="rounded-lg" />
-        <Skeleton height="160px" rounded="rounded-lg" />
-        <Skeleton height="160px" rounded="rounded-lg" />
+        <Skeleton height="160px" rounded="rounded-[6px]" />
+        <Skeleton height="160px" rounded="rounded-[6px]" />
+        <Skeleton height="160px" rounded="rounded-[6px]" />
       </div>
     </div>
   </div>

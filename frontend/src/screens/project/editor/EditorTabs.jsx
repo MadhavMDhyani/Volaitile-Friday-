@@ -68,14 +68,14 @@ export const EditorTabs = ({
               {/* Active top accent bar */}
               {isActive && (
                 <span
-                  className="absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-primary via-glow to-accent"
+                  className="absolute inset-x-0 top-0 h-[2px] bg-primary"
                   aria-hidden="true"
                 />
               )}
 
               <i className={`${icon} ${colorClass} shrink-0 text-xs`} aria-hidden="true" />
 
-              <span className="truncate flex-1 text-[11px]">{file.name}</span>
+              <span className="truncate flex-1 text-xs">{file.name}</span>
 
               {/* Unsaved / Error / Close action slot */}
               <div className="flex items-center gap-1 shrink-0">

@@ -61,13 +61,13 @@ export const Benefits = ({ asH1 = false, isPage = false, compact = false }) => {
               transformOnly={true}
               className={!compact && idx === 0 ? 'lg:col-span-2' : ''}
             >
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-start hover:border-border transition-all duration-200`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-start hover:border-border transition-all duration-200`}>
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-2xl tile border-border text-primary">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[10px] tile border-border text-primary">
                       <i className={`${b.icon} text-base`} />
                     </div>
-                    <span className="text-[10px] font-mono text-muted border border-border rounded-full px-2.5 py-0.5 bg-raised">
+                    <span className="text-xs font-mono text-muted border border-border rounded-full px-2.5 py-0.5 bg-raised">
                       {b.badge}
                     </span>
                   </div>

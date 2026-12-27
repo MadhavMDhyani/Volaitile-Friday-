@@ -324,14 +324,14 @@ export const MenuSheet = ({
     >
       {/* Scrim — tints page (page itself is blurred by body.menu-open) */}
       <div
-        className={`fixed inset-0 bg-bg backdrop-blur-sm ${backdropTransition}`}
+        className={`fixed inset-0 bg-bg  ${backdropTransition}`}
         onClick={onClose}
         aria-hidden="true"
       />
 
       {/* Desktop Centered tile Panel */}
       <div
-        className={`flex relative z-10 w-[92vw] max-w-[960px] h-[82vh] max-h-[82vh] rounded-3xl tile overflow-hidden ${desktopPanelTransform}`}
+        className={`flex relative z-10 w-[92vw] max-w-[960px] h-[82vh] max-h-[82vh] rounded-[10px] tile overflow-hidden ${desktopPanelTransform}`}
       >
         {/* Left Column: Vertical ARIA Tabs with Sliding Active Indicator */}
         <div className="w-64 shrink-0 border-r border-border p-5 flex flex-col justify-between bg-tile-raised">
@@ -339,7 +339,7 @@ export const MenuSheet = ({
             {/* Header Brand */}
             <div className="flex items-center justify-between pb-5 border-b border-border mb-5">
               <Logo size="sm" to="/" onClick={onClose} />
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-semibold">
+              <span className="text-xs font-mono px-2 py-0.5 rounded-full border border-primary/30 bg-primary/10 text-primary font-semibold">
                 MENU
               </span>
             </div>
@@ -355,7 +355,7 @@ export const MenuSheet = ({
               {/* Sliding Active Tab Indicator (pure transform) */}
               <div
                 aria-hidden="true"
-                className={`absolute left-0 right-0 rounded-xl bg-primary/15 border border-primary/40 shadow-[0_0_16px_rgb(var(--accent-rgb)/0.18)] pointer-events-none ${
+                className={`absolute left-0 right-0 rounded-[6px] bg-primary/15 border border-primary/40  pointer-events-none ${
                   prefersReducedMotion
                     ? ''
                     : 'transition-transform duration-200 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)]'
@@ -382,7 +382,7 @@ export const MenuSheet = ({
                     tabIndex={isActive ? 0 : -1}
                     onClick={() => onTabChange(tab.id)}
                     onKeyDown={(e) => handleTabKeyDown(e, idx)}
-                    className={`relative z-10 min-h-[44px] w-full px-3.5 py-2.5 rounded-xl text-xs font-medium flex items-center justify-between transition-colors focus-ring text-left cursor-pointer ${
+                    className={`relative z-10 min-h-[44px] w-full px-3.5 py-2.5 rounded-[6px] text-xs font-medium flex items-center justify-between transition-colors focus-ring text-left cursor-pointer ${
                       isActive
                         ? 'text-primary font-semibold'
                         : 'text-muted hover:text-text hover:bg-raised'
@@ -393,7 +393,7 @@ export const MenuSheet = ({
                       <span>{tab.label}</span>
                     </span>
                     {isActive && (
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_rgb(var(--accent-rgb)/0.8)]" />
+                      <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                     )}
                   </button>
                 );
@@ -407,7 +407,7 @@ export const MenuSheet = ({
               <Link
                 to="/dashboard"
                 onClick={onClose}
-                className="w-full min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
+                className="w-full min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg transition-all focus-ring"
               >
                 Open dashboard
               </Link>
@@ -423,13 +423,13 @@ export const MenuSheet = ({
                 <Link
                   to="/register"
                   onClick={onClose}
-                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
+                  className="flex-1 min-h-[44px] inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg transition-all focus-ring"
                 >
                   Get started
                 </Link>
               </div>
             )}
-            <div className="text-[10px] font-mono text-muted text-center pt-1">
+            <div className="text-xs font-mono text-muted text-center pt-1">
               Press <kbd className="px-1 py-0.5 rounded bg-raised text-muted">Esc</kbd> to close
             </div>
           </div>
@@ -452,7 +452,7 @@ export const MenuSheet = ({
               type="button"
               onClick={onClose}
               aria-label="Close menu"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl tile text-muted hover:text-text transition-all focus-ring cursor-pointer"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-[6px] tile text-muted hover:text-text transition-all focus-ring cursor-pointer"
             >
               <i className="ri-close-line text-lg" />
             </button>

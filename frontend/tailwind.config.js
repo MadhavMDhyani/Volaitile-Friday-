@@ -8,17 +8,15 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans:  ['"Neue Montreal"', '"Inter"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        sans:  ['"Instrument Sans"', 'system-ui', 'sans-serif'],
         mono:  ['"IBM Plex Mono"', 'monospace'],
-        title: ['"Neue Montreal"', '"Inter"', '"Helvetica Neue"', 'Arial', 'sans-serif'],
+        title: ['"Bricolage Grotesque"', '"Instrument Sans"', 'sans-serif'],
       },
       fontWeight: {
         normal: '400',
         medium: '500',
-        semibold: '500',
-        bold: '500',
-        extrabold: '500',
-        black: '500',
+        semibold: '600',
+        bold: '700',
       },
       colors: {
         bg:               'var(--bg)',

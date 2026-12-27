@@ -6,7 +6,7 @@ export const FinalCTA = ({ compact = false }) => {
     <section className={`${compact ? 'py-12 sm:py-16' : 'py-20 sm:py-28'} relative`}>
       <div className={`mx-auto ${compact ? 'max-w-4xl' : 'max-w-5xl'} px-4 sm:px-6 lg:px-8`}>
         <Reveal delay={0} transformOnly={true}>
-          <div className={`relative rounded-3xl tile border border-primary/30 ${compact ? 'p-6 sm:p-10' : 'p-8 sm:p-14'} text-center overflow-hidden shadow-[0_32px_64px_-16px_var(--scrim),0_0_40px_var(--primary-tint)]`}>
+          <div className={`relative rounded-[10px] tile border border-primary/30 ${compact ? 'p-6 sm:p-10' : 'p-8 sm:p-14'} text-center overflow-hidden `}>
             {/* Soft green radial flare in background */}
             <div
               className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] rounded-full pointer-events-none opacity-20 blur-[80px]"
@@ -32,7 +32,7 @@ export const FinalCTA = ({ compact = false }) => {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4">
               <Link
                 to="/register"
-                className="w-full sm:w-auto h-12 px-8 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-fg hover:shadow-[0_0_24px_var(--primary-tint)] transition-all focus-ring"
+                className="w-full sm:w-auto h-12 px-8 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-fg transition-all focus-ring"
               >
                 Create your account
                 <i className="ri-arrow-right-line ml-1.5 text-base" />

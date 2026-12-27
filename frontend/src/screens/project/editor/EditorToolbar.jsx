@@ -48,7 +48,7 @@ export const EditorToolbar = ({
     switch (saveStatus) {
       case 'saving':
         return (
-          <span className="flex items-center gap-1.5 text-accent font-mono text-[11px]">
+          <span className="flex items-center gap-1.5 text-accent font-mono text-xs">
             <svg
               className="animate-spin h-3 w-3 text-current"
               xmlns="http://www.w3.org/2000/svg"
@@ -63,14 +63,14 @@ export const EditorToolbar = ({
         );
       case 'unsaved':
         return (
-          <span className="flex items-center gap-1.5 text-text-secondary font-mono text-[11px]">
+          <span className="flex items-center gap-1.5 text-text-secondary font-mono text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
             <span>Unsaved changes</span>
           </span>
         );
       case 'error':
         return (
-          <span className="flex items-center gap-1.5 text-red-400 font-mono text-[11px]">
+          <span className="flex items-center gap-1.5 text-red-400 font-mono text-xs">
             <i className="ri-error-warning-line text-xs" />
             <span>Save failed</span>
             {onRetrySave && (
@@ -87,7 +87,7 @@ export const EditorToolbar = ({
       case 'saved':
       default:
         return (
-          <span className="flex items-center gap-1.5 text-text-muted font-mono text-[11px]">
+          <span className="flex items-center gap-1.5 text-text-muted font-mono text-xs">
             <i className="ri-check-line text-xs text-primary" />
             <span>Saved</span>
           </span>
@@ -103,7 +103,7 @@ export const EditorToolbar = ({
           <button
             type="button"
             onClick={onToggleSidebar}
-            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white hover:border-white/20 transition-colors focus-ring cursor-pointer"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[6px] border border-white/[0.08] bg-white/[0.03] text-text-muted hover:text-white hover:border-white/20 transition-colors focus-ring cursor-pointer"
             title={`${isSidebarCollapsed ? 'Show Explorer' : 'Hide Explorer'} (${formatShortcut('Ctrl+B')})`}
             aria-label={isSidebarCollapsed ? 'Show file explorer' : 'Hide file explorer'}
           >
@@ -111,7 +111,7 @@ export const EditorToolbar = ({
           </button>
         )}
 
-        <div className="flex items-center gap-1.5 min-w-0 font-mono text-[11px]">
+        <div className="flex items-center gap-1.5 min-w-0 font-mono text-xs">
           {projectName && (
             <>
               <span className="max-w-[160px] truncate text-text-muted">
@@ -126,7 +126,7 @@ export const EditorToolbar = ({
           >
             {activeFile.path || activeFile.name}
           </span>
-          <span className="inline-flex shrink-0 items-center rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-[10px] text-text-secondary">
+          <span className="inline-flex shrink-0 items-center rounded-md border border-white/[0.1] bg-white/[0.04] px-1.5 py-0.5 text-xs text-text-secondary">
             {getLanguageDisplayName(language)}
           </span>
         </div>
@@ -203,9 +203,9 @@ export const EditorToolbar = ({
           />
 
           {isSettingsOpen && (
-            <div className="absolute right-0 top-9 z-50 w-64 rounded-2xl border border-glass-border bg-raised/95 p-3.5 shadow-2xl backdrop-blur-xl animate-scale-in text-xs">
+            <div className="absolute right-0 top-9 z-50 w-64 rounded-[10px] border border-glass-border bg-raised/95 p-3.5 animate-scale-in text-xs">
               <div className="mb-2.5 flex items-center justify-between border-b border-white/[0.08] pb-2">
-                <span className="font-mono text-[11px] font-medium uppercase tracking-wider text-text-secondary">
+                <span className="font-mono text-xs font-medium uppercase tracking-wider text-text-secondary">
                   Editor Settings
                 </span>
                 <button
@@ -233,7 +233,7 @@ export const EditorToolbar = ({
                     >
                       -
                     </button>
-                    <span className="w-8 text-center text-[11px]">{settings.fontSize}px</span>
+                    <span className="w-8 text-center text-xs">{settings.fontSize}px</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -250,7 +250,7 @@ export const EditorToolbar = ({
                 {/* Tab Size & Indentation */}
                 <div className="flex items-center justify-between">
                   <span className="text-text-secondary">Indentation</span>
-                  <div className="flex items-center gap-1 font-mono text-[11px]">
+                  <div className="flex items-center gap-1 font-mono text-xs">
                     <button
                       type="button"
                       onClick={() => onUpdateSettings({ tabSize: 2, insertSpaces: true })}

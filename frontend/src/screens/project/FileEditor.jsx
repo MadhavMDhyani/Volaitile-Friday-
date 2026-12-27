@@ -646,7 +646,7 @@ export const FileEditor = ({
         />
 
         <div className="flex flex-1 flex-col items-center justify-center p-8 text-center text-text-faint bg-bg">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/[0.1] bg-surface text-primary/70 mb-4 shadow-tile">
+          <div className="flex h-16 w-16 items-center justify-center rounded-[10px] border border-white/[0.1] bg-surface text-primary/70 mb-4">
             <i className="ri-code-box-line text-3xl" />
           </div>
           <p className="text-sm font-medium text-white">Volaitile Friday IDE</p>

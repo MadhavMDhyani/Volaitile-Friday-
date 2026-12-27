@@ -85,15 +85,15 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
         <Reveal delay={100} immediate={compact} transformOnly={true}>
           <div
             ref={containerRef}
-            className="rounded-3xl tile border border-border p-5 sm:p-7 shadow-[0_24px_48px_var(--scrim)]"
+            className="rounded-[10px] tile border border-border p-5 sm:p-7"
           >
             {/* Header */}
             <div className="flex items-center justify-between border-b border-border pb-3 mb-4 text-xs font-mono">
               <div className="flex items-center gap-2">
-                <span className="h-2 w-2 rounded-full bg-primary shadow-[0_0_8px_var(--glow)] animate-pulse" />
+                <span className="h-2 w-2 rounded-full bg-primary animate-pulse" />
                 <span className="font-medium text-text">Friday AI Room Assistant</span>
               </div>
-              <span className="text-[10px] text-muted rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5">
+              <span className="text-xs text-muted rounded-full border border-primary/30 bg-primary/10 px-2 py-0.5">
                 Gemini
               </span>
             </div>
@@ -102,20 +102,20 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
             <div className="space-y-4">
               {/* User question */}
               <div className="flex flex-col items-end">
-                <span className="text-[10px] font-mono text-muted mb-1">lead-dev@company.com</span>
-                <div className="rounded-2xl border border-glass-border bg-glass-bg px-4 py-2.5 text-xs text-text max-w-[90%] sm:max-w-[80%] shadow-tile">
+                <span className="text-xs font-mono text-muted mb-1">lead-dev@company.com</span>
+                <div className="rounded-[10px] border border-glass-border bg-glass-bg px-4 py-2.5 text-xs text-text max-w-[90%] sm:max-w-[80%]">
                   {current.user}
                 </div>
               </div>
 
               {/* Friday AI response with layout-contained typewriter text */}
               <div className="flex flex-col items-start">
-                <span className="inline-flex items-center gap-1.5 text-[10px] font-mono text-primary mb-1 font-medium">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono text-primary mb-1 font-medium">
                   <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                   Friday AI
                 </span>
                 <div
-                  className="rounded-2xl border border-primary/20 bg-primary/5 px-4 py-3 text-xs text-muted leading-relaxed max-w-[92%] sm:max-w-[85%] shadow-tile min-h-[72px]"
+                  className="rounded-[10px] border border-primary/20 bg-primary/5 px-4 py-3 text-xs text-muted leading-relaxed max-w-[92%] sm:max-w-[85%] min-h-[72px]"
                   style={{ contain: 'layout paint' }}
                 >
                   <p className="whitespace-pre-wrap">
@@ -129,7 +129,7 @@ export const ChatDemo = ({ isPage = false, compact = false }) => {
             </div>
 
             {/* Sub-label */}
-            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-[10px] font-mono text-muted">
+            <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-xs font-mono text-muted">
               <span>Type @friday or /help in any project chat</span>
               <span className="text-primary">Replies are shared with the whole room</span>
             </div>

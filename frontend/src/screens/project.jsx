@@ -168,25 +168,25 @@ export const Project = () => {
       <div className="flex h-screen w-full flex-col bg-bg text-white font-sans">
         <div className="flex h-12 items-center justify-between border-b border-white/[0.08] bg-surface px-4">
           <div className="flex items-center gap-3">
-            <Skeleton width="28px" height="28px" rounded="rounded-lg" />
+            <Skeleton width="28px" height="28px" rounded="rounded-[6px]" />
             <Skeleton width="150px" height="18px" />
           </div>
-          <Skeleton width="140px" height="28px" rounded="rounded-lg" />
+          <Skeleton width="140px" height="28px" rounded="rounded-[6px]" />
         </div>
 
         <div className="flex flex-1 overflow-hidden">
           <div className="w-60 border-r border-white/[0.08] bg-surface p-3 space-y-2">
             <Skeleton width="60%" height="16px" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
-            <Skeleton width="100%" height="28px" rounded="rounded-lg" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
+            <Skeleton width="100%" height="28px" rounded="rounded-[6px]" />
           </div>
           <div className="flex-1 bg-bg p-4">
-            <Skeleton width="100%" height="100%" rounded="rounded-2xl" />
+            <Skeleton width="100%" height="100%" rounded="rounded-[10px]" />
           </div>
           <div className="w-96 border-l border-white/[0.08] bg-surface p-4 space-y-3">
             <Skeleton width="50%" height="18px" />
-            <Skeleton width="100%" height="64px" rounded="rounded-xl" />
+            <Skeleton width="100%" height="64px" rounded="rounded-[6px]" />
           </div>
         </div>
       </div>

@@ -922,7 +922,7 @@ export const FilesPanel = ({
           >
         {/* Files Header & Add Button */}
         <div className="flex h-10 shrink-0 items-center justify-between border-b border-white/[0.08] px-3.5">
-          <span className="text-[11px] font-mono uppercase tracking-wider text-text-muted font-medium flex items-center gap-1.5">
+          <span className="text-xs font-mono uppercase tracking-wider text-text-muted font-medium flex items-center gap-1.5">
             <i className="ri-folder-open-line text-xs text-primary" />
             Explorer ({files.length})
           </span>
@@ -934,7 +934,7 @@ export const FilesPanel = ({
               setNewFilePath('');
               setIsNewFileModalOpen(true);
             }}
-            className="flex h-6 w-6 items-center justify-center rounded-lg border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-white hover:border-primary/40 transition-all focus-ring"
+            className="flex h-6 w-6 items-center justify-center rounded-[6px] border border-white/[0.1] bg-white/[0.04] text-text-muted hover:text-white hover:border-primary/40 transition-all focus-ring"
             title="Create new file"
             aria-label="Create new file"
           >
@@ -946,9 +946,9 @@ export const FilesPanel = ({
         <div className="flex-1 overflow-y-auto py-1.5">
           {loading ? (
             <div className="space-y-1.5 p-2.5">
-              <div className="h-7 w-full rounded-lg bg-white/[0.04] skeleton-shimmer" />
-              <div className="h-7 w-full rounded-lg bg-white/[0.04] skeleton-shimmer" />
-              <div className="h-7 w-full rounded-lg bg-white/[0.04] skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
+              <div className="h-7 w-full rounded-[6px] bg-white/[0.04] skeleton-shimmer" />
             </div>
           ) : files.length > 0 ? (
             <ul className="space-y-0.5 px-2" role="list">
@@ -962,7 +962,7 @@ export const FilesPanel = ({
                   <li
                     key={file._id}
                     onClick={() => openFileTab(file._id)}
-                    className={`group relative flex items-center justify-between rounded-xl px-2.5 py-1.5 text-xs font-mono transition-colors duration-150 cursor-pointer ${
+                    className={`group relative flex items-center justify-between rounded-[6px] px-2.5 py-1.5 text-xs font-mono transition-colors duration-150 cursor-pointer ${
                       isActive
                         ? 'bg-white/[0.08] text-white font-medium border border-primary/30'
                         : 'text-text-muted hover:bg-white/[0.04] hover:text-white border border-transparent'
@@ -971,7 +971,7 @@ export const FilesPanel = ({
                     {/* Active Bar indicator */}
                     {isActive && (
                       <span
-                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-gradient-to-b from-primary to-accent"
+                        className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-raised"
                         aria-hidden="true"
                       />
                     )}
@@ -1128,7 +1128,7 @@ export const FilesPanel = ({
       >
         <form onSubmit={handleCreateFile} className="space-y-4">
           {newFileError && (
-            <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
+            <div className="rounded-[6px] border border-red-500/30 bg-red-500/10 p-2.5 text-xs text-red-300">
               {newFileError}
             </div>
           )}
@@ -1149,7 +1149,7 @@ export const FilesPanel = ({
                 setNewFileError('');
               }}
               placeholder="e.g. server.js or utils/helper.js"
-              className="w-full rounded-xl tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
+              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
               autoFocus
               required
             />
@@ -1168,9 +1168,9 @@ export const FilesPanel = ({
               value={newFilePath}
               onChange={(e) => setNewFilePath(e.target.value)}
               placeholder="Defaults to file name (no leading slash)"
-              className="w-full rounded-xl tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
+              className="w-full rounded-[6px] tile-input px-3.5 py-2.5 text-xs text-white placeholder:text-text-muted transition-all font-mono"
             />
-            <p className="mt-1 text-[11px] text-text-faint">
+            <p className="mt-1 text-xs text-text-faint">
               No &apos;..&apos;, no leading slashes, max 200 characters.
             </p>
           </div>

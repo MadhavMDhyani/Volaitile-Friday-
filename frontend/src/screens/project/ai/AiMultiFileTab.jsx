@@ -178,7 +178,7 @@ export const AiMultiFileTab = ({
 
   return (
     <div className="space-y-3 animate-fade-in">
-      <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-3 text-xs leading-relaxed text-text-muted">
+      <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-3 text-xs leading-relaxed text-text-muted">
         <div className="flex items-center gap-1.5 font-medium text-white mb-1">
           <i className="ri-git-branch-line text-accent" />
           Safe Multi-File Planning
@@ -192,7 +192,7 @@ export const AiMultiFileTab = ({
           onChange={(e) => setInstruction(e.target.value)}
           placeholder="e.g. Add input validation middleware in backend and connect the API error handling in frontend..."
           rows={4}
-          className="w-full rounded-xl border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
+          className="w-full rounded-[6px] border border-white/[0.12] bg-bg p-3 font-sans text-xs text-white placeholder-white/25 outline-none focus:border-accent transition-all resize-none"
         />
 
         <Button
@@ -209,7 +209,7 @@ export const AiMultiFileTab = ({
       </form>
 
       {planError && (
-        <div className="rounded-xl border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
+        <div className="rounded-[6px] border border-red-500/30 bg-red-500/10 p-3 text-xs text-red-300">
           <i className="ri-error-warning-line mr-1.5" />
           {planError}
         </div>
@@ -219,8 +219,8 @@ export const AiMultiFileTab = ({
         <div className="space-y-3 animate-fade-up">
           {/* Context Chips */}
           {Array.isArray(plan.usedContextFiles) && plan.usedContextFiles.length > 0 && (
-            <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] p-2.5 space-y-1.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-text-faint block">
+            <div className="rounded-[6px] border border-white/[0.08] bg-white/[0.02] p-2.5 space-y-1.5">
+              <span className="font-mono text-xs uppercase tracking-wider text-text-faint block">
                 Context Analyzed ({plan.usedContextFiles.length} files)
               </span>
               <div className="flex flex-wrap gap-1">
@@ -229,7 +229,7 @@ export const AiMultiFileTab = ({
                     key={`${cf.fileId}-${cf.path}`}
                     type="button"
                     onClick={() => onJumpToFileLine?.(cf.path, cf.startLine || 1)}
-                    className="rounded-md border border-white/[0.1] bg-bg px-2 py-0.5 font-mono text-[10px] text-text-secondary hover:border-accent/50 hover:text-white cursor-pointer"
+                    className="rounded-md border border-white/[0.1] bg-bg px-2 py-0.5 font-mono text-xs text-text-secondary hover:border-accent/50 hover:text-white cursor-pointer"
                   >
                     {cf.path}
                     {cf.startLine ? `:L${cf.startLine}-${cf.endLine}` : ''}
@@ -240,15 +240,15 @@ export const AiMultiFileTab = ({
           )}
 
           {/* Plan Summary */}
-          <div className="rounded-xl border border-white/[0.1] bg-bg p-3 text-xs space-y-2">
-            <div className="flex items-center justify-between text-[10px] font-mono text-text-muted">
+          <div className="rounded-[6px] border border-white/[0.1] bg-bg p-3 text-xs space-y-2">
+            <div className="flex items-center justify-between text-xs font-mono text-text-muted">
               <span className="flex items-center gap-1.5">
                 <span className="h-1.5 w-1.5 rounded-full bg-primary" />
                 {plan.model} · {plan.latencyMs}ms
               </span>
               <span>{plan.operations.length} proposal(s)</span>
             </div>
-            <p className="text-[11px] text-text-secondary leading-relaxed">{plan.summary}</p>
+            <p className="text-xs text-text-secondary leading-relaxed">{plan.summary}</p>
           </div>
 
           {/* Proposed File Operations */}
@@ -259,12 +259,12 @@ export const AiMultiFileTab = ({
                 return (
                   <div
                     key={op.id}
-                    className="rounded-xl border border-white/[0.1] bg-bg p-2.5 space-y-2 text-xs"
+                    className="rounded-[6px] border border-white/[0.1] bg-bg p-2.5 space-y-2 text-xs"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 min-w-0">
                         <span
-                          className={`rounded px-1.5 py-0.2 font-mono text-[9px] uppercase shrink-0 ${
+                          className={`rounded px-1.5 py-0.2 font-mono text-xs uppercase shrink-0 ${
                             op.type === 'create'
                               ? 'bg-primary/20 text-primary'
                               : op.type === 'delete'
@@ -276,14 +276,14 @@ export const AiMultiFileTab = ({
                         >
                           {op.type}
                         </span>
-                        <span className="font-mono text-[11px] text-white truncate">
+                        <span className="font-mono text-xs text-white truncate">
                           {op.filePath}
                           {op.newPath ? ` → ${op.newPath}` : ''}
                         </span>
                       </div>
 
                       <span
-                        className={`font-mono text-[10px] shrink-0 ${
+                        className={`font-mono text-xs shrink-0 ${
                           op.decision === 'accepted'
                             ? 'text-primary'
                             : op.decision === 'applied'
@@ -298,11 +298,11 @@ export const AiMultiFileTab = ({
                     </div>
 
                     {op.rationale && (
-                      <p className="text-[11px] text-text-muted">{op.rationale}</p>
+                      <p className="text-xs text-text-muted">{op.rationale}</p>
                     )}
 
                     {isDestructive && op.decision === 'accepted' && (
-                      <label className="flex items-center gap-2 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200 cursor-pointer">
+                      <label className="flex items-center gap-2 rounded-[6px] border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-xs text-amber-200 cursor-pointer">
                         <input
                           type="checkbox"
                           checked={deleteConfirmedIds.has(op.id)}
@@ -353,7 +353,7 @@ export const AiMultiFileTab = ({
                       <button
                         type="button"
                         onClick={() => handleDecision(op.id, 'rejected')}
-                        className="rounded-lg border border-white/[0.1] px-2 py-1 font-mono text-[10px] text-text-muted hover:text-red-300 cursor-pointer"
+                        className="rounded-[6px] border border-white/[0.1] px-2 py-1 font-mono text-xs text-text-muted hover:text-red-300 cursor-pointer"
                       >
                         Reject
                       </button>
@@ -372,7 +372,7 @@ export const AiMultiFileTab = ({
               })}
 
               {/* Batch Controls */}
-              <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.1] bg-white/[0.02] p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] border border-white/[0.1] bg-white/[0.02] p-2.5">
                 <div className="flex items-center gap-1.5">
                   <Button
                     variant="ghost"
@@ -430,13 +430,13 @@ export const AiMultiFileTab = ({
 
           {/* Conflict / Partial Failure Status */}
           {applyReport?.conflicts?.length > 0 && (
-            <div className="rounded-xl border border-amber-400/40 bg-amber-400/10 p-3 text-xs text-amber-200 space-y-1.5">
+            <div className="rounded-[6px] border border-amber-400/40 bg-amber-400/10 p-3 text-xs text-amber-200 space-y-1.5">
               <div className="font-medium flex items-center gap-1.5">
                 <i className="ri-alert-line" />
                 Concurrent Modifications Detected
               </div>
               {applyReport.conflicts.map((c) => (
-                <p key={c.id} className="text-[11px] font-mono">
+                <p key={c.id} className="text-xs font-mono">
                   • {c.filePath}: {c.reason}
                 </p>
               ))}

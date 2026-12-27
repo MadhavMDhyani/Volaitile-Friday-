@@ -80,7 +80,7 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
       <div>
         <Reveal delay={40} immediate={compact}>
           <div className="mb-3">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
               CORE ARCHITECTURE
             </span>
             <h3 className="text-lg font-medium tracking-tight text-text">
@@ -92,13 +92,13 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
           {PILLARS.map((pillar, idx) => (
             <Reveal key={pillar.title} delay={idx * 60} immediate={compact} transformOnly={true}>
-              <div className="h-full rounded-3xl tile p-4 sm:p-5 flex flex-col justify-between hover:border-border transition-all duration-200">
+              <div className="h-full rounded-[10px] tile p-4 sm:p-5 flex flex-col justify-between hover:border-border transition-all duration-200">
                 <div>
                   <div className="flex items-center justify-between mb-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl tile border-primary/30 text-primary shadow-[0_0_16px_var(--primary-tint)]">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-[6px] tile border-primary/30 text-primary">
                       <i className={`${pillar.icon} text-lg`} />
                     </div>
-                    <span className="text-[10px] font-mono rounded-full border border-border bg-raised px-2 py-0.5 text-muted">
+                    <span className="text-xs font-mono rounded-full border border-border bg-raised px-2 py-0.5 text-muted">
                       {pillar.badge}
                     </span>
                   </div>
@@ -116,8 +116,8 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
       {/* Audience & Fit */}
       <div>
         <Reveal delay={80} immediate={compact}>
-          <div className="rounded-3xl tile border border-border p-5 sm:p-6">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-medium">
+          <div className="rounded-[10px] tile border border-border p-5 sm:p-6">
+            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
               AUDIENCE &amp; FIT
             </span>
             <h3 className="mt-1 text-lg font-medium tracking-tight text-text">
@@ -126,7 +126,7 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
             <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-muted leading-relaxed">
               {AUDIENCE_ITEMS.map((item) => (
                 <div key={item.title} className="flex items-start gap-3">
-                  <div className="flex h-7 w-7 items-center justify-center rounded-lg tile text-primary shrink-0 mt-0.5">
+                  <div className="flex h-7 w-7 items-center justify-center rounded-[6px] tile text-primary shrink-0 mt-0.5">
                     <i className={`${item.icon} text-sm`} />
                   </div>
                   <div>
@@ -144,7 +144,7 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
       <div>
         <Reveal delay={100} immediate={compact}>
           <div className="mb-3">
-            <span className="text-[11px] font-mono uppercase tracking-wider text-primary font-medium">
+            <span className="text-xs font-mono uppercase tracking-wider text-primary font-medium">
               TECH STACK
             </span>
             <h3 className="text-lg font-medium tracking-tight text-text">
@@ -155,12 +155,12 @@ export const AboutSection = ({ compact = false, asH1 = false }) => {
             {TECH_STACK.map((tech) => (
               <div
                 key={tech.name}
-                className="rounded-xl tile border border-border p-3 text-left flex flex-col justify-center"
+                className="rounded-[6px] tile border border-border p-3 text-left flex flex-col justify-center"
               >
                 <span className="font-mono text-xs font-medium text-text">
                   {tech.name}
                 </span>
-                <span className="text-[10px] text-muted mt-0.5">{tech.role}</span>
+                <span className="text-xs text-muted mt-0.5">{tech.role}</span>
               </div>
             ))}
           </div>

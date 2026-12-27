@@ -57,7 +57,7 @@ export const FAQ = ({ asH1 = false, isPage = false, compact = false }) => {
 
             return (
               <Reveal key={item.q} delay={idx * 60} immediate={compact} transformOnly={true}>
-                <div className="rounded-3xl tile border border-border overflow-hidden transition-all duration-200">
+                <div className="rounded-[10px] tile border border-border overflow-hidden transition-all duration-200">
                   <button
                     id={headerId}
                     type="button"

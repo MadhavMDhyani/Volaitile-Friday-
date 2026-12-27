@@ -12,7 +12,7 @@ export const Footer = () => {
           <div className="flex items-center gap-3 order-2 sm:order-1 text-center sm:text-left">
             <Logo size="sm" to="/" />
             <span className="hidden sm:inline text-muted">|</span>
-            <span className="text-muted text-[11px] sm:text-xs">
+            <span className="text-muted text-xs sm:text-xs">
               &copy; {currentYear} Volaitile Friday
             </span>
           </div>

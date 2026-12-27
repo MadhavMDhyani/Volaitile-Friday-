@@ -49,7 +49,7 @@ export const LandingNav = ({
       id="landing-nav-header"
       className={`fixed top-0 left-0 right-0 z-40 transition-all duration-200 ${
         scrolled
-          ? 'bg-bg backdrop-blur-md border-b border-glass-border'
+          ? 'bg-bg  border-b border-glass-border'
           : 'bg-transparent border-b border-transparent'
       }`}
     >
@@ -64,7 +64,7 @@ export const LandingNav = ({
           {user ? (
             <Link
               to="/dashboard"
-              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
+              className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg transition-all focus-ring"
             >
               Open dashboard
             </Link>
@@ -78,7 +78,7 @@ export const LandingNav = ({
               </Link>
               <Link
                 to="/register"
-                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg hover:shadow-[0_0_20px_var(--primary-tint)] transition-all focus-ring"
+                className="h-10 px-4 inline-flex items-center justify-center rounded-full text-xs font-medium bg-primary text-primary-fg transition-all focus-ring"
               >
                 Get started
               </Link>

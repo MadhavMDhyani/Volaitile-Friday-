@@ -43,7 +43,7 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
         <div className={`grid grid-cols-1 md:grid-cols-3 ${compact ? 'gap-3.5' : 'gap-6'}`}>
           {steps.map((step, idx) => (
             <Reveal key={step.num} delay={idx * 100} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-border transition-all duration-200`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-7'} flex flex-col justify-between hover:border-border transition-all duration-200`}>
                 <div>
                   <div className={`flex items-center justify-between ${compact ? 'mb-4' : 'mb-6'}`}>
                     <span className="font-mono text-2xl font-medium text-primary tabular-nums">
@@ -62,7 +62,7 @@ export const HowItWorks = ({ asH1 = false, isPage = false, compact = false }) =>
                   </p>
                 </div>
 
-                <div className="mt-4 border-t border-border pt-2.5 text-[10px] font-mono text-muted uppercase tracking-wider">
+                <div className="mt-4 border-t border-border pt-2.5 text-xs font-mono text-muted uppercase tracking-wider">
                   Step {idx + 1} of 3
                 </div>
               </div>

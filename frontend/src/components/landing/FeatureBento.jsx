@@ -26,13 +26,13 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 1: Friday AI Assistant (Lg: 8 cols) */}
           <div className="md:col-span-3 lg:col-span-8">
             <Reveal delay={60} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
                   <div className="flex items-center justify-between mb-4">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-primary">
+                    <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary">
                       <i className="ri-robot-2-line text-xl" />
                     </div>
-                    <span className="text-[10px] font-mono rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-muted">
+                    <span className="text-xs font-mono rounded-full border border-primary/30 bg-primary/10 px-2.5 py-1 text-muted">
                       Google Gemini + Offline Fallback
                     </span>
                   </div>
@@ -46,14 +46,14 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                 </div>
 
                 {/* Sub-card interactive visual snippet */}
-                <div className="mt-6 rounded-xl tile-deep border-0 p-3.5 font-mono text-xs">
-                  <div className="flex items-center justify-between border-b border-border pb-2 text-[10px] text-muted">
+                <div className="mt-6 rounded-[6px] tile-deep border-0 p-3.5 font-mono text-xs">
+                  <div className="flex items-center justify-between border-b border-border pb-2 text-xs text-muted">
                     <span className="flex items-center gap-1.5 text-primary">
                       <span className="h-1.5 w-1.5 rounded-full bg-primary animate-pulse" />
                       POST /ai/chat
                     </span>
                   </div>
-                  <div className="pt-2 text-[11px] text-text flex items-center justify-between">
+                  <div className="pt-2 text-xs text-text flex items-center justify-between">
                     <span className="text-muted">Models: Fast · Balanced · Deep</span>
                     <span className="text-primary font-medium">Rate limit: 20 req/min</span>
                   </div>
@@ -65,9 +65,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 2: Real-time Room Chat (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
             <Reveal delay={120} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-muted mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-muted mb-4">
                     <i className="ri-chat-3-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">
@@ -78,7 +78,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   </p>
                 </div>
 
-                <div className="mt-6 flex items-center gap-2 font-mono text-[11px] text-muted border-t border-border pt-3">
+                <div className="mt-6 flex items-center gap-2 font-mono text-xs text-muted border-t border-border pt-3">
                   <span className="h-2 w-2 rounded-full bg-white" />
                   <span>Live room broadcasts over Socket.IO</span>
                 </div>
@@ -89,9 +89,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 3: Cloud File Workspace (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
             <Reveal delay={180} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-primary mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
                     <i className="ri-file-code-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">
@@ -102,7 +102,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   </p>
                 </div>
 
-                <div className="mt-6 text-[11px] font-mono text-muted border-t border-border pt-3 flex items-center justify-between">
+                <div className="mt-6 text-xs font-mono text-muted border-t border-border pt-3 flex items-center justify-between">
                   <span>Capacity: Up to 100 files</span>
                   <span>Max 200 KB/file</span>
                 </div>
@@ -113,9 +113,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 4: Team Management & Roles (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
             <Reveal delay={240} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-primary mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
                     <i className="ri-team-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">
@@ -126,7 +126,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   </p>
                 </div>
 
-                <div className="mt-6 text-[11px] font-mono text-muted border-t border-border pt-3">
+                <div className="mt-6 text-xs font-mono text-muted border-t border-border pt-3">
                   Compound index security: owner + name
                 </div>
               </div>
@@ -136,9 +136,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 5: Security by Default (Lg: 4 cols) */}
           <div className="md:col-span-3 lg:col-span-4">
             <Reveal delay={300} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-muted mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-muted mb-4">
                     <i className="ri-shield-check-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">
@@ -149,7 +149,7 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
                   </p>
                 </div>
 
-                <div className="mt-6 text-[11px] font-mono text-muted/80 border-t border-border pt-3 flex items-center gap-1.5">
+                <div className="mt-6 text-xs font-mono text-muted/80 border-t border-border pt-3 flex items-center gap-1.5">
                   <i className="ri-lock-line" />
                   <span>Redis blacklist validation</span>
                 </div>
@@ -160,9 +160,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
           {/* Card 6: Developer Utilities & Self-Hosting (Lg: 12 cols split) */}
           <div className="md:col-span-3 lg:col-span-6">
             <Reveal delay={360} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-primary mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-primary mb-4">
                     <i className="ri-tools-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">
@@ -183,9 +183,9 @@ export const FeatureBento = ({ asH1 = false, isPage = false, compact = false }) 
 
           <div className="md:col-span-3 lg:col-span-6">
             <Reveal delay={420} immediate={compact} transformOnly={true}>
-              <div className={`h-full rounded-3xl tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
+              <div className={`h-full rounded-[10px] tile ${compact ? 'p-4 sm:p-5' : 'p-6 sm:p-8'} flex flex-col justify-between`}>
                 <div>
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-tile-raised text-text mb-4">
+                  <div className="flex h-11 w-11 items-center justify-center rounded-[6px] bg-tile-raised text-text mb-4">
                     <i className="ri-server-line text-xl" />
                   </div>
                   <h3 className="text-lg font-medium tracking-tight text-text">

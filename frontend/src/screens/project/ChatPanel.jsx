@@ -518,14 +518,14 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                         return (
                           <span className="inline-flex items-center gap-1">
                             <span
-                              className="text-[9px] rounded-full border border-primary/30 bg-primary/10 px-2 py-0.2 text-primary font-mono cursor-default"
+                              className="text-xs rounded-full border border-primary/30 bg-primary/10 px-2 py-0.2 text-primary font-mono cursor-default"
                               title={latencyMs ? `Latency: ${latencyMs}ms` : undefined}
                             >
                               {label}
                             </span>
                             {isFallback && (
                               <span
-                                className="text-[9px] text-primary-hover font-mono lowercase italic"
+                                className="text-xs text-primary-hover font-mono lowercase italic"
                                 title={`Requested ${requestedModel}`}
                               >
                                 fallback used
@@ -538,9 +538,9 @@ export const ChatPanel = ({ projectId, currentUserId, socketControls }) => {
                   ) : (
                     <span className="font-mono truncate max-w-[150px] sm:max-w-[220px]" title={senderEmail}>{senderEmail}</span>
                   )}
-                  {formattedTime && <span className="text-[10px] text-white/35 tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
+                  {formattedTime && <span className="text-xs text-white/35 tabular-nums shrink-0 ml-0.5">{formattedTime}</span>}
                   {isOptimistic && (
-                    <span className="text-[9px] text-primary/70 italic shrink-0">sending...</span>
+                    <span className="text-xs text-primary/70 italic shrink-0">sending...</span>
                   )}
                 </div>
 

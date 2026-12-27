@@ -69,7 +69,7 @@ const renderInline = (str) => {
       return (
         <code
           key={idx}
-          className="rounded-md border border-white/[0.1] bg-white/[0.06] px-1.5 py-0.5 font-mono text-[11px] text-accent/90"
+          className="rounded-md border border-white/[0.1] bg-white/[0.06] px-1.5 py-0.5 font-mono text-xs text-accent/90"
         >
           {token.slice(1, -1)}
         </code>
@@ -231,7 +231,7 @@ export const MarkdownRenderer = ({
       const spaceIdx = trimmed.indexOf(' ');
       parts.push(
         <div key={`oli-${index}`} className="flex items-start gap-2 ml-1 my-0.5">
-          <span className="font-mono text-[10px] text-primary shrink-0 mt-0.5">
+          <span className="font-mono text-xs text-primary shrink-0 mt-0.5">
             {trimmed.slice(0, spaceIdx)}
           </span>
           <span className="flex-1">{renderInline(trimmed.slice(spaceIdx + 1))}</span>

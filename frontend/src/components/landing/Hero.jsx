@@ -49,8 +49,8 @@ export const Hero = () => {
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 text-center pointer-events-none">
         {/* Subtle Pill Tag */}
-        <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full tile-pill px-3 py-1 text-[11px] sm:text-xs text-muted border border-border mb-2 sm:mb-3 max-w-full animate-fade-in pointer-events-auto">
-          <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_8px_var(--glow)] shrink-0" />
+        <div className="inline-flex items-center gap-1.5 sm:gap-2 rounded-full tile-pill px-3 py-1 text-xs sm:text-xs text-muted border border-border mb-2 sm:mb-3 max-w-full animate-fade-in pointer-events-auto">
+          <span className="h-1.5 w-1.5 rounded-full bg-primary shrink-0" />
           <span className="font-mono text-muted font-medium whitespace-nowrap">Volaitile Friday</span>
           <span className="text-muted hidden sm:inline">&middot;</span>
           <span className="truncate hidden sm:inline">Real-time developer workspaces</span>
@@ -61,7 +61,7 @@ export const Hero = () => {
           <h1 className="text-3xl sm:text-5xl lg:text-6xl font-medium tracking-tight text-text leading-[1.08] max-w-4xl mx-auto">
             Code together.{' '}
             <span className="block sm:inline">Ask Friday.{' '}</span>
-            <span className="text-primary font-medium drop-shadow-[0_0_24px_var(--primary-tint)]">
+            <span className="text-primary font-medium drop-">
               Ship faster.
             </span>
           </h1>
@@ -81,7 +81,7 @@ export const Hero = () => {
         <div className="mt-4 sm:mt-5 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 animate-fade-up pointer-events-auto" style={{ animationDelay: '180ms' }}>
           <Link
             to="/register"
-            className="w-full sm:w-auto h-11 px-7 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-fg hover:shadow-[0_0_24px_var(--primary-tint)] transition-all focus-ring"
+            className="w-full sm:w-auto h-11 px-7 inline-flex items-center justify-center rounded-full text-sm font-medium bg-primary text-primary-fg transition-all focus-ring"
           >
             Get started free
             <i className="ri-arrow-right-line ml-1.5 text-base" />
@@ -96,7 +96,7 @@ export const Hero = () => {
         </div>
 
         {/* Tech Stack Chips (Plain Text) */}
-        <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-[11px] font-mono text-muted animate-fade-in pointer-events-auto" style={{ animationDelay: '240ms' }}>
+        <div className="mt-4 sm:mt-5 flex flex-wrap items-center justify-center gap-2 sm:gap-3 text-xs font-mono text-muted animate-fade-in pointer-events-auto" style={{ animationDelay: '240ms' }}>
           <span className="text-text-muted uppercase tracking-wider mr-1">Built with</span>
           {techStack.map((tech) => (
             <span

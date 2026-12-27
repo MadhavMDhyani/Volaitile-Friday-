@@ -16,7 +16,7 @@ export const BottomWorkspacePanel = ({
       aria-label="Workspace problems and console"
     >
       {/* Header Tabs */}
-      <div className="flex h-8 shrink-0 items-center justify-between border-b border-white/[0.08] bg-surface px-3 text-[11px] font-mono">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-white/[0.08] bg-surface px-3 text-xs font-mono">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -29,7 +29,7 @@ export const BottomWorkspacePanel = ({
           >
             <span>Problems</span>
             <span
-              className={`rounded-full px-1.5 py-0.2 text-[10px] tabular-nums ${
+              className={`rounded-full px-1.5 py-0.2 text-xs tabular-nums ${
                 problems.length > 0
                   ? 'bg-red-500/20 text-red-300'
                   : 'bg-white/[0.06] text-text-muted'
@@ -49,7 +49,7 @@ export const BottomWorkspacePanel = ({
             }`}
           >
             <span>Workspace Log</span>
-            <span className="rounded-full bg-white/[0.06] px-1.5 py-0.2 text-[10px] text-text-muted tabular-nums">
+            <span className="rounded-full bg-white/[0.06] px-1.5 py-0.2 text-xs text-text-muted tabular-nums">
               {logs.length}
             </span>
           </button>
@@ -60,7 +60,7 @@ export const BottomWorkspacePanel = ({
             <button
               type="button"
               onClick={onClearLogs}
-              className="rounded px-2 py-0.5 text-[10px] text-text-muted hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
+              className="rounded px-2 py-0.5 text-xs text-text-muted hover:bg-white/[0.06] hover:text-white transition-colors cursor-pointer"
             >
               Clear
             </button>
@@ -78,7 +78,7 @@ export const BottomWorkspacePanel = ({
       </div>
 
       {/* Tab Body */}
-      <div className="flex-1 overflow-y-auto p-2 font-mono text-[11px]">
+      <div className="flex-1 overflow-y-auto p-2 font-mono text-xs">
         {activeTab === 'problems' ? (
           problems.length === 0 ? (
             <div className="flex h-full items-center justify-center text-text-faint">
@@ -91,7 +91,7 @@ export const BottomWorkspacePanel = ({
                   <button
                     type="button"
                     onClick={() => onJumpToLine?.(p.lineNumber, p.column)}
-                    className="flex w-full items-center justify-between gap-3 rounded-lg px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="flex w-full items-center justify-between gap-3 rounded-[6px] px-2.5 py-1.5 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
                   >
                     <div className="flex items-center gap-2 min-w-0">
                       <i
@@ -103,7 +103,7 @@ export const BottomWorkspacePanel = ({
                       />
                       <span className="truncate text-text-secondary">{p.message}</span>
                     </div>
-                    <span className="shrink-0 text-[10px] text-text-faint tabular-nums">
+                    <span className="shrink-0 text-xs text-text-faint tabular-nums">
                       Ln {p.lineNumber}, Col {p.column}
                     </span>
                   </button>
@@ -122,11 +122,11 @@ export const BottomWorkspacePanel = ({
                 key={entry.id}
                 className="flex items-start gap-2.5 rounded px-2 py-1 text-text-secondary"
               >
-                <span className="shrink-0 text-[10px] text-text-faint tabular-nums">
+                <span className="shrink-0 text-xs text-text-faint tabular-nums">
                   {entry.time}
                 </span>
                 <span
-                  className={`shrink-0 text-[10px] uppercase ${
+                  className={`shrink-0 text-xs uppercase ${
                     entry.level === 'error'
                       ? 'text-red-400'
                       : entry.level === 'success'

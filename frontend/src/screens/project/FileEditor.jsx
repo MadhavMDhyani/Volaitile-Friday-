@@ -35,6 +35,8 @@ const getInitialSettings = () => {
     minimap: true,
     lineNumbers: true,
     renderWhitespace: false,
+    formatOnType: true,
+    inlineErrors: true,
   };
   if (typeof window === 'undefined') return defaults;
   try {
@@ -82,6 +84,11 @@ export const FileEditor = ({
   const toast = useToast();
   const editorApiRef = useRef(null);
   const pendingJumpRef = useRef(null);
+  const activeFileIdRef = useRef(activeFile?._id);
+
+  useEffect(() => {
+    activeFileIdRef.current = activeFile?._id;
+  }, [activeFile?._id]);
 
   const [settings, setSettings] = useState(getInitialSettings);
   const [copied, setCopied] = useState(false);
@@ -177,12 +184,12 @@ export const FileEditor = ({
     editorApiRef.current = api;
     if (api && pendingJumpRef.current) {
       const target = pendingJumpRef.current;
-      if (!target.fileId || target.fileId === activeFile?._id) {
+      if (!target.fileId || target.fileId === activeFileIdRef.current) {
         pendingJumpRef.current = null;
         setTimeout(() => api.revealPosition(target.lineNumber || 1, 1), 60);
       }
     }
-  }, [activeFile?._id]);
+  }, []);
 
   const liveContentByPath = useMemo(() => {
     const map = {};
@@ -245,26 +252,36 @@ export const FileEditor = ({
     }
   }, [draftContent, toast]);
 
+  const handleFormatResult = useCallback(
+    (res) => {
+      if (res?.ok) {
+        toast.success('Document formatted');
+        appendLog('Editor', `Formatted ${activeFile?.name || 'document'}`, 'success');
+      } else {
+        const msg = res?.reason || 'Unable to format document';
+        toast.error(msg);
+        appendLog('Editor', `Format skipped (${activeFile?.name || 'document'}): ${msg}`, 'error');
+      }
+    },
+    [activeFile?.name, appendLog, toast]
+  );
+
   const handleFormatDocument = useCallback(async () => {
     const api = editorApiRef.current;
     if (!api) return;
     const res = await api.formatDocument();
-    if (res?.ok) {
-      toast.success('Document formatted');
-      appendLog('Editor', `Formatted ${activeFile?.name || 'document'}`, 'success');
-    } else {
-      toast.info(res?.reason || 'No formatter available for this language');
-    }
-  }, [activeFile?.name, appendLog, toast]);
+    handleFormatResult(res);
+  }, [handleFormatResult]);
 
   const handleAskFridayAction = useCallback(
-    (mode, selectedCode) => {
+    (mode, selectedCode, meta = null) => {
       const code = selectedCode ?? editorApiRef.current?.getSelectedText?.() ?? '';
       setIsAiAssistantOpen(true);
       setAiActionRequest({
         id: Date.now(),
         mode,
         code,
+        ...(meta || {}),
       });
       appendLog('Friday AI', `Triggered ${mode} for ${activeFile?.name || 'file'}`, 'info');
     },
@@ -434,7 +451,10 @@ export const FileEditor = ({
       if (inOtherInput || inMonaco) return;
 
       // Fallback shortcuts when focus is outside Monaco
-      if (mod && !e.shiftKey && (key === 'f' || code === 'KeyF') && activeFile) {
+      if (mod && e.altKey && !e.shiftKey && (key === 'l' || code === 'KeyL') && activeFile) {
+        e.preventDefault();
+        handleFormatDocument();
+      } else if (mod && !e.shiftKey && (key === 'f' || code === 'KeyF') && activeFile) {
         e.preventDefault();
         editorApiRef.current?.openFind();
       } else if (mod && !e.shiftKey && (key === 'h' || code === 'KeyH') && activeFile) {
@@ -521,7 +541,7 @@ export const FileEditor = ({
         id: 'format',
         category: 'Edit',
         label: 'Format Document',
-        shortcut: 'Alt+Shift+F',
+        shortcut: 'Ctrl+Alt+L',
         icon: 'ri-magic-line',
         action: handleFormatDocument,
       },
@@ -780,6 +800,7 @@ export const FileEditor = ({
               onCursorChange={setCursorState}
               onMarkersChange={setMarkers}
               onAskFridayAction={handleAskFridayAction}
+              onFormatResult={handleFormatResult}
               onEditorApiReady={handleEditorApiReady}
             />
           </Suspense>

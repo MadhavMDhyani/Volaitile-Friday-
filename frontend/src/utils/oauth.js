@@ -20,6 +20,8 @@ const OAUTH_ERROR_MESSAGES = {
     'Could not read your verified email address from the provider.',
   invalid_email: 'The email returned by the provider is invalid.',
   missing_code: 'No authorization code was received from the provider.',
+  oauth_rate_limited:
+    'Too many sign-in attempts. Please try again in 15 minutes.',
   oauth_failed: 'Sign-in failed. Please try again.',
 };
 

@@ -1,5 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import axiosInstance, { setAuthToken, setUnauthorizedCallback } from '../config/axios';
+import getErrorMessage from '../utils/getErrorMessage';
 import socket from '../lib/socket';
 import { UserContext } from './UserContext';
 
@@ -89,9 +90,11 @@ export const UserProvider = ({ children }) => {
           localStorage.removeItem('token');
           setServerError('');
         } else {
-          // Network error or 5xx: keep the token, mark server unreachable
           setServerError(
-            'Unable to reach the server. Please check your network connection or verify the backend is running.'
+            getErrorMessage(
+              err,
+              'Unable to reach the server. Please check your network connection or verify the backend is running.'
+            )
           );
         }
       } finally {

@@ -1,4 +1,5 @@
 import { DARK_PALETTE } from '../config/palette';
+import { getApiBaseUrl } from '../config/apiBaseUrl.js';
 
 export const COLLABORATOR_PALETTE = [
   DARK_PALETTE.primary,
@@ -17,7 +18,7 @@ export const buildCollabRoomName = (projectId, fileId) => {
 };
 
 export const getCollabWebSocketUrl = (readOnlyQuery = false) => {
-  const configured = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000';
+  const configured = getApiBaseUrl();
   let httpBase = configured;
 
   if (configured.startsWith('/')) {

@@ -1,14 +1,8 @@
 import axios from 'axios';
-
-const isProduction = import.meta.env.PROD;
-const apiBaseUrl = import.meta.env.VITE_API_BASE_URL;
-
-if (isProduction && !apiBaseUrl) {
-  throw new Error('App is not configured');
-}
+import { getApiBaseUrl } from './apiBaseUrl.js';
 
 const axiosInstance = axios.create({
-  baseURL: apiBaseUrl || 'http://localhost:3000',
+  baseURL: getApiBaseUrl(),
 });
 
 let onUnauthorizedCallback = null;

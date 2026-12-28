@@ -4,20 +4,36 @@ import { getSystemHealth } from '../service/health.service.js';
 
 const router = Router();
 
+const MONGO_STATE_MAP = {
+    0: 'disconnected',
+    1: 'connected',
+    2: 'connecting',
+    3: 'disconnecting',
+};
+
 router.get('/', (req, res) => {
-    const isDbConnected = mongoose.connection.readyState === 1;
+    const mongoState = mongoose.connection.readyState;
+    const isDbConnected = mongoState === 1;
+    const dbState = MONGO_STATE_MAP[mongoState] || 'unknown';
     const isProduction = process.env.NODE_ENV === 'production';
 
     if (isProduction) {
         return res.status(isDbConnected ? 200 : 503).json({
             status: isDbConnected ? 'healthy' : 'degraded',
-            db: isDbConnected ? 'connected' : 'disconnected',
+            db: dbState,
+            database: dbState,
+            readyState: mongoState,
         });
     }
 
     const health = getSystemHealth();
     const statusCode = health.status === 'healthy' ? 200 : 503;
-    return res.status(statusCode).json(health);
+    return res.status(statusCode).json({
+        ...health,
+        db: dbState,
+        database: dbState,
+        readyState: mongoState,
+    });
 });
 
 router.get('/ping', (req, res) => {

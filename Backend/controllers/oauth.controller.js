@@ -2,18 +2,13 @@ import crypto from 'crypto';
 import { validationResult } from 'express-validator';
 import userModel from '../models/user.models.js';
 import redisService from '../service/redis.service.js';
+import { getFrontendUrl, getRedirectBase } from '../config/env.js';
 
 const ALLOWED_PROVIDERS = new Set(['google', 'github']);
 const OAUTH_COOKIE_NAME = 'vf_oauth_tx';
 const OAUTH_CODE_PREFIX = 'oauth:code:';
 const OAUTH_CODE_TTL_SECONDS = 60;
 const OAUTH_COOKIE_MAX_AGE_MS = 10 * 60 * 1000;
-
-const getRedirectBase = () =>
-    (process.env.OAUTH_REDIRECT_BASE || 'http://localhost:3000').trim().replace(/\/+$/, '');
-
-const getFrontendUrl = () =>
-    (process.env.FRONTEND_URL || 'http://localhost:5173').trim().replace(/\/+$/, '');
 
 const getBaseCookieOptions = () => ({
     httpOnly: true,
@@ -49,7 +44,11 @@ const constantTimeEqual = (a, b) => {
 };
 
 const redirectLoginError = (res, shortCode) => {
-    return res.redirect(`${getFrontendUrl()}/login?error=${encodeURIComponent(shortCode)}`);
+    const frontendUrl = getFrontendUrl();
+    if (!frontendUrl) {
+        return res.status(500).json({ error: 'FRONTEND_URL is not configured on the server.' });
+    }
+    return res.redirect(`${frontendUrl}/login?error=${encodeURIComponent(shortCode)}`);
 };
 
 const getProviderCredentials = (provider) => {
@@ -191,6 +190,11 @@ export const oauthStartController = async (req, res) => {
         return redirectLoginError(res, 'oauth_unavailable');
     }
 
+    const redirectBase = getRedirectBase();
+    if (!redirectBase) {
+        return redirectLoginError(res, 'oauth_unavailable');
+    }
+
     const state = crypto.randomBytes(32).toString('base64url');
     const cookiePayload = Buffer.from(
         JSON.stringify({ state, challenge, provider })
@@ -201,7 +205,7 @@ export const oauthStartController = async (req, res) => {
         maxAge: OAUTH_COOKIE_MAX_AGE_MS,
     });
 
-    const callbackUrl = `${getRedirectBase()}/users/oauth/${provider}/callback`;
+    const callbackUrl = `${redirectBase}/users/oauth/${provider}/callback`;
 
     if (provider === 'google') {
         const params = new URLSearchParams({
@@ -269,7 +273,13 @@ export const oauthCallbackController = async (req, res) => {
         return redirectLoginError(res, 'oauth_unavailable');
     }
 
-    const callbackUrl = `${getRedirectBase()}/users/oauth/${provider}/callback`;
+    const redirectBase = getRedirectBase();
+    const frontendUrl = getFrontendUrl();
+    if (!redirectBase || !frontendUrl) {
+        return redirectLoginError(res, 'oauth_unavailable');
+    }
+
+    const callbackUrl = `${redirectBase}/users/oauth/${provider}/callback`;
 
     try {
         const identity =
@@ -337,7 +347,7 @@ export const oauthCallbackController = async (req, res) => {
         );
 
         return res.redirect(
-            `${getFrontendUrl()}/oauth/callback?code=${encodeURIComponent(oneTimeCode)}`
+            `${frontendUrl}/oauth/callback?code=${encodeURIComponent(oneTimeCode)}`
         );
     } catch (err) {
         console.error(`OAuth ${provider} callback error:`, err.message);

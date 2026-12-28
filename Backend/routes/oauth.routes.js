@@ -5,13 +5,33 @@ import * as oauthController from '../controllers/oauth.controller.js';
 
 const router = Router();
 
+const getFrontendUrl = () =>
+    (process.env.FRONTEND_URL || 'http://localhost:5173').trim().replace(/\/+$/, '');
+
+// TEMP: remove after proxy check
+router.use((req, _res, next) => {
+    console.log('[oauth-proxy-check]', {
+        path: req.path,
+        ip: req.ip,
+        xForwardedFor: req.headers['x-forwarded-for'] || null,
+    });
+    next();
+});
+
 const oauthLimiter = rateLimit({
     windowMs: 15 * 60 * 1000,
-    max: process.env.NODE_ENV === 'production' ? 30 : 150,
+    max: process.env.NODE_ENV === 'production' ? 100 : 150,
     standardHeaders: true,
     legacyHeaders: false,
     skip: () => process.env.NODE_ENV === 'test',
-    message: { error: 'Too many OAuth requests, please try again later.' },
+    handler: (req, res) => {
+        if (req.method === 'GET') {
+            return res.redirect(`${getFrontendUrl()}/login?error=oauth_rate_limited`);
+        }
+        return res.status(429).json({
+            error: 'Too many sign-in attempts. Please try again in 15 minutes.',
+        });
+    },
 });
 
 router.use(oauthLimiter);

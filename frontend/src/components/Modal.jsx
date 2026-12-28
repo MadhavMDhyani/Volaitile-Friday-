@@ -16,6 +16,12 @@ export const Modal = ({
   const [prevIsOpen, setPrevIsOpen] = useState(isOpen);
   const modalRef = useRef(null);
   const previousFocusRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+
+  // Keep latest onClose callback without re-running the focus/keydown effect
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
 
   // Synchronize open / close lifecycle during render
   if (isOpen !== prevIsOpen) {
@@ -55,7 +61,7 @@ export const Modal = ({
     const handleKeyDown = (e) => {
       if (e.key === 'Escape') {
         e.stopPropagation();
-        onClose();
+        onCloseRef.current?.();
         return;
       }
 
@@ -82,14 +88,16 @@ export const Modal = ({
       }
     };
 
-    // Auto-focus first input or button inside modal
+    // Auto-focus first field inside modal, falling back to first button
     const focusTimer = setTimeout(() => {
-      const focusable = modalRef.current?.querySelectorAll(
-        'input:not([disabled]), button:not([disabled]), textarea:not([disabled]), [href]'
+      const modal = modalRef.current;
+      if (!modal || modal.contains(document.activeElement)) return;
+
+      const firstField = modal.querySelector(
+        'input:not([disabled]):not([type="hidden"]), textarea:not([disabled]), select:not([disabled])'
       );
-      if (focusable && focusable.length > 0) {
-        focusable[0].focus();
-      }
+      const fallbackButton = modal.querySelector('button:not([disabled])');
+      (firstField || fallbackButton)?.focus();
     }, 50);
 
     window.addEventListener('keydown', handleKeyDown);
@@ -97,7 +105,7 @@ export const Modal = ({
       clearTimeout(focusTimer);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isRendered, onClose]);
+  }, [isRendered]);
 
   if (!isRendered) return null;
 

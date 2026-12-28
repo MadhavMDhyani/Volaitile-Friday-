@@ -1,5 +1,5 @@
 import './config/env.js';
-import { getAllowedOrigins } from './config/env.js';
+import { getAllowedOrigins, normalizeSingleUrl } from './config/env.js';
 import express from 'express';
 import morgan from 'morgan';
 import helmet from 'helmet';
@@ -60,7 +60,8 @@ app.use(
     cors({
         origin: (origin, callback) => {
             if (!origin) return callback(null, true);
-            if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+            const normalizedOrigin = normalizeSingleUrl(origin);
+            if (allowedOrigins.includes(normalizedOrigin)) {
                 return callback(null, true);
             }
             const corsError = new Error(`Origin ${origin} not allowed by CORS`);
@@ -68,6 +69,9 @@ app.use(
             return callback(corsError);
         },
         credentials: true,
+        methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+        optionsSuccessStatus: 204,
     })
 );
 

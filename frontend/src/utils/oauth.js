@@ -1,4 +1,5 @@
 import axiosInstance from '../config/axios';
+import { getApiBaseUrl } from '../config/apiBaseUrl.js';
 
 const OAUTH_VERIFIER_STORAGE_KEY = 'vf_oauth_pkce_verifier';
 const exchangeInFlight = new Map();
@@ -58,7 +59,7 @@ export const startOAuthFlow = async (provider) => {
   const { verifier, challenge } = await createPkcePair();
   window.sessionStorage.setItem(OAUTH_VERIFIER_STORAGE_KEY, verifier);
   const baseUrl = String(
-    axiosInstance.defaults.baseURL || import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+    axiosInstance.defaults.baseURL || getApiBaseUrl()
   ).replace(/\/+$/, '');
   const startUrl = `${baseUrl}/users/oauth/${encodeURIComponent(
     provider

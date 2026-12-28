@@ -1,11 +1,4 @@
-const getApiBaseUrl = () => {
-  const isProduction = import.meta.env?.PROD;
-  const configured = import.meta.env?.VITE_API_BASE_URL;
-  if (isProduction && !configured) {
-    throw new Error('App is not configured');
-  }
-  return (configured || 'http://localhost:3000').replace(/\/+$/, '');
-};
+import { getApiBaseUrl } from '../config/apiBaseUrl.js';
 
 export const parseSseEventsFromChunk = (buffer) => {
   const events = [];

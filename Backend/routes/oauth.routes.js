@@ -2,11 +2,9 @@ import { Router } from 'express';
 import rateLimit from 'express-rate-limit';
 import { body } from 'express-validator';
 import * as oauthController from '../controllers/oauth.controller.js';
+import { getFrontendUrl } from '../config/env.js';
 
 const router = Router();
-
-const getFrontendUrl = () =>
-    (process.env.FRONTEND_URL || 'http://localhost:5173').trim().replace(/\/+$/, '');
 
 // TEMP: remove after proxy check
 router.use((req, _res, next) => {
@@ -26,7 +24,10 @@ const oauthLimiter = rateLimit({
     skip: () => process.env.NODE_ENV === 'test',
     handler: (req, res) => {
         if (req.method === 'GET') {
-            return res.redirect(`${getFrontendUrl()}/login?error=oauth_rate_limited`);
+            const frontendUrl = getFrontendUrl();
+            if (frontendUrl) {
+                return res.redirect(`${frontendUrl}/login?error=oauth_rate_limited`);
+            }
         }
         return res.status(429).json({
             error: 'Too many sign-in attempts. Please try again in 15 minutes.',

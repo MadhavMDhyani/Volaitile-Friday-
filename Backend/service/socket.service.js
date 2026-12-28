@@ -1,6 +1,6 @@
 import { Server } from 'socket.io';
 import jwt from 'jsonwebtoken';
-import { getAllowedOrigins } from '../config/env.js';
+import { getAllowedOrigins, normalizeSingleUrl } from '../config/env.js';
 import redisService from './redis.service.js';
 import { verifyProjectMember } from '../middleware/projectAccess.js';
 import { saveAndBroadcastMessage, MAX_MESSAGE_LENGTH, isAiTrigger } from './message.service.js';
@@ -110,7 +110,8 @@ export const initSocket = (server) => {
         cors: {
             origin: (origin, callback) => {
                 if (!origin) return callback(null, true);
-                if (allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+                const normalizedOrigin = normalizeSingleUrl(origin);
+                if (allowedOrigins.includes(normalizedOrigin)) {
                     return callback(null, true);
                 }
                 return callback(new Error(`Origin ${origin} not allowed by CORS`));
